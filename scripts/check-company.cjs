@@ -145,3 +145,12 @@ const removed = goalModel.applyGoalCommand(credited, { action: 'removeEntry', id
 assert.equal(central.centralState(removed, [desk], day).tradeEntries.length, 1)
 assert.throws(() => operate(removed, payout), central.CentralConflict)
 console.log('Passed: private project registration, trading desk updates, signed cash entries and duplicate protection.')
+
+const launched = apply(stateForOperation(), {action: 'startOperation', projectId: project.id})
+function stateForOperation() {
+  return { openingCents: 1500000, targetCents: 65000000, entries: [], opportunities: [] }
+}
+assert.equal(apply(launched, {action: 'startOperation', projectId: project.id}), launched)
+const reviewed = apply(launched, {action: 'operationStep', projectId: project.id, step: 1, done: true})
+assert.deepEqual(Array.from(reviewed.operations[project.id].done), [1])
+assert.deepEqual(reviewed.entries, [])

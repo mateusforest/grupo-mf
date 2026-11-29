@@ -70,18 +70,19 @@ export async function collectProjectHealth() {
   return results
 }
 
-export async function getProjectIntegrations() {
+export async function getProjectIntegrations(slugs?: string[]) {
+  const sources = INTEGRATED_PROJECTS.filter(p => !slugs || slugs.includes(p.slug))
   const db = createSupabaseAdminClient()
   const { data: products, error } = await db
     .from('mf_products')
     .select('id,slug')
     .in(
       'slug',
-      INTEGRATED_PROJECTS.map((p) => p.slug),
+      sources.map((p) => p.slug),
     )
   if (error) throw error
   return Promise.all(
-    INTEGRATED_PROJECTS.map(async (project) => {
+    sources.map(async (project) => {
       const product = products?.find((p) => p.slug === project.slug)
       if (!product) return { ...project, id: null, health: null, report: null }
       // Per-product limits avoid starving quieter projects as telemetry grows.

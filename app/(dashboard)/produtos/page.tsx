@@ -37,7 +37,7 @@ function formatDate(value: string | null) {
   }).format(new Date(value))
 }
 
-const priority = ['eme-spatial', 'eme-select', 'atenda', 'central-de-trading', 'spatial-ai', 'ventra-mini', 'editormf']
+import { featuredIds as priority } from '@/lib/central/portfolio'
 
 export default async function ProductsPage() {
   const products = await getDashboardProducts()

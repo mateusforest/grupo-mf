@@ -5,6 +5,7 @@ import type { FormEvent } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Plus, RefreshCw, X } from 'lucide-react'
 import type { CentralState, CentralLead, CentralProject, LeadData, ProjectDetails } from '@/lib/central/types'
 import { GOAL_DEADLINE, todayInSaoPaulo } from '@/lib/meta-w'
+import { commercialPriority, featuredIds, operationSteps } from '@/lib/central/portfolio'
 import { ProviderPanel } from './provider-panel'
 import { TeamPanel } from './team-panel'
 import { TradeDeskPanel } from './trade-desk-panel'
@@ -12,7 +13,9 @@ import s from './central.module.css'
 
 type Readiness = CentralProject['readiness']
 type Stage = CentralLead['stage']
-type Command = { action: 'saveLead', lead: LeadData, previous?: CentralLead }
+type Command = { action: 'startOperation', projectId: string }
+  | { action: 'operationStep', projectId: string, step: number, done: boolean }
+  | { action: 'saveLead', lead: LeadData, previous?: CentralLead }
   | { action: 'addProject', project: CentralProject }
   | { action: 'editProject', id: string, changes: ProjectDetails, previous: ProjectDetails }
   | { action: 'transfer', id: string, previous: CentralLead, cents: number, date: string, hours: number }
@@ -58,7 +61,7 @@ function referenceUrl(reference?: string) {
   if (/^https?:\/\//i.test(reference) || /^\/(?!\/)/.test(reference)) return reference
 }
 
-export function CommercialCenter({ initial, view }: { initial: CentralState; view?: string }) {
+export function CommercialCenter({ initial, view, signals }: { initial: CentralState; view?: string; signals: Record<string, { health: string | null; checked: string | null; received: string | null }> }) {
   const [state, setState] = useState(initial)
   const [today, setToday] = useState(todayInSaoPaulo)
   const [filter, setFilter] = useState<Readiness | 'all' | 'trading'>(view === 'mesas' ? 'trading' : 'all')
@@ -114,8 +117,19 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
     if (form && !dialog.current?.open) dialog.current?.showModal()
   }, [form])
 
-  const projects = state.projects.filter(item => filter === 'all' || item.readiness === filter || (filter === 'trading' && item.kind === 'trading'))
+  const ordered = [...featuredIds.flatMap(id => state.projects.filter(p => p.id === id)), ...state.projects.filter(p => !featuredIds.includes(p.id))]
+  const projects = ordered.filter(item => filter === 'all' || item.readiness === filter || (filter === 'trading' && item.kind === 'trading'))
   const selected = projects.find(item => item.id === selectedId) ?? projects[0]
+  const archive = projects.filter(p => p.archivedDevelopment)
+  const active = projects.filter(p => !p.archivedDevelopment)
+  const source = commercialPriority.find(p => p.id === selected?.id)
+  const operation = selected && state.operations?.[selected.id]
+  const signal = selected && signals[selected.id]
+  function choose(id: string) {
+    setFilter('all')
+    setSelectedId(id)
+    document.getElementById('central-projects')?.scrollIntoView({ block: 'start' })
+  }
   const leads = state.leads.filter(item => item.projectId === selected?.id).sort(byNextContact)
   const due = state.leads.filter(item => item.stage !== 'closed' && item.nextContact <= today).sort(byNextContact)
   const reference = referenceUrl(selected?.reference)
@@ -154,13 +168,14 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
         setSelectedId(command.action === 'addProject' ? command.project.id : command.id)
         if (filter !== 'all') setFilter(command.action === 'addProject' ? command.project.readiness : command.changes.readiness)
       }
-      const messages = { transfer: 'Oportunidade prevista adicionada à Meta W.', editProject: 'Ficha comercial atualizada.', addProject: 'Ficha adicionada à carteira.', saveLead: 'Acompanhamento salvo.' }
+      const messages = { startOperation: 'Plano de operação iniciado.', operationStep: 'Etapa atualizada.', transfer: 'Oportunidade prevista adicionada à Meta W.', editProject: 'Ficha comercial atualizada.', addProject: 'Ficha adicionada à carteira.', saveLead: 'Acompanhamento salvo.' }
       setNotice(messages[command.action])
       dialog.current?.close()
       centralChannel.current?.postMessage('refresh')
       if (command.action === 'transfer') goalChannel.current?.postMessage('refresh')
     } catch (error) {
-      setFormError(errorText(error))
+      if (command.action === 'startOperation' || command.action === 'operationStep') setLoadError(errorText(error))
+      else setFormError(errorText(error))
     } finally {
       editing.current = false
       setSaving(false)
@@ -231,6 +246,15 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
       {loadError && <p role="alert" className={s.error}>{loadError} <button type="button" className={s.plainBtn} onClick={() => void refresh()}><RefreshCw size={13} aria-hidden /> Atualizar</button></p>}
       <div className={s.feedback} aria-live="polite" aria-atomic="true">{notice && <p className={s.message}>{notice}</p>}</div>
 
+      <section className={s.shell} aria-labelledby="priority-title">
+        <h2 id="priority-title">Potencial de faturamento até 25/12</h2>
+        <p className={s.sub}>Ordem comercial sugerida pela oferta demonstrável, pelo comprador identificado e pelo trabalho até o primeiro recebimento. Valores e demanda ainda exigem validação.</p>
+        <ol className={s.ranking}>{commercialPriority.filter(item => state.projects.some(p => p.id === item.id)).map(item => <li key={item.id}>
+          <button type="button" onClick={() => choose(item.id)}>{state.projects.find(p => p.id === item.id)?.name}</button>
+          <span>{item.reason}</span>
+        </li>)}</ol>
+      </section>
+
       <section className={s.shell} aria-labelledby="central-projects">
         <div className={s.sectionHead}><div><h2 id="central-projects">Carteira de projetos</h2><p className={s.sub}>Selecione um projeto para ver a oferta e seus contatos.</p></div>
           <button type="button" className={s.secondary} onClick={addProject}><Plus size={15} aria-hidden /> Cadastrar projeto ou mesa</button></div>
@@ -241,9 +265,14 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
               <option value="trading">Mesas de trade ({state.projects.filter(item => item.kind === 'trading').length})</option>
               {(Object.keys(readinessLabel) as Readiness[]).map(key => <option key={key} value={key}>{readinessLabel[key]} ({state.projects.filter(item => item.readiness === key).length})</option>)}
             </select></label>
-            <ul className={s.projectList} aria-label="Projetos">{projects.map(project => <li key={project.id}>
+            <ul className={s.projectList} aria-label="Projetos">{active.map(project => <li key={project.id}>
               <button className={s.projectBtn} type="button" aria-pressed={project.id === selected?.id} onClick={() => setSelectedId(project.id)}>{project.name}<ChevronRight size={15} aria-hidden /></button>
             </li>)}</ul>
+            {archive.length > 0 && <details className={s.archive}><summary>Arquivo · Em desenvolvimento ({archive.length})</summary>
+              <ul className={s.projectList}>{archive.map(p => <li key={p.id}><button type="button" className={s.projectBtn}
+                aria-pressed={p.id === selected?.id} onClick={() => setSelectedId(p.id)}>{p.name}</button></li>)}</ul>
+            </details>}
+
           </div>
           {selected ? <article className={s.projectBody} aria-label="Projeto selecionado">
             <span className={s.pill}>{readinessLabel[selected.readiness]}</span>
@@ -265,6 +294,33 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
           </article> : <p className={s.empty}>Nenhum projeto nesta etapa.</p>}
         </div>
       </section>
+
+      {selected && <section className={s.shell} aria-labelledby="operation-title">
+        <div className={s.sectionHead}><h2 id="operation-title">Mesa de operação · {selected.name}</h2>
+          {!operation && <button className={s.primary} disabled={saving} onClick={() => void save({ action: 'startOperation', projectId: selected.id })}>Iniciar operação</button>}
+        </div>
+        <p className={s.sub}>{operation ? 'Plano iniciado em ' + new Date(operation.started).toLocaleDateString('pt-BR') + ' · ' + operation.done.length + ' de 4 etapas concluídas.' : 'Inicie para abrir o plano de demonstração, marketing, prospecção e medição deste projeto.'}</p>
+        <dl className={s.commercialFacts}>
+          <div><dt>Arquivos e marketing</dt><dd>{source?.material ?? selected.evidence}</dd>
+            {source?.source && <a href={'https://github.com/mateusforest/' + source.source} target="_blank" rel="noreferrer">Abrir repositório</a>}
+          </div>
+          <div><dt>Métricas e integrações</dt><dd>{signal?.received ? 'Telemetria recebida em ' + new Date(signal.received).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) : 'Sem relatório de telemetria confirmado.'}</dd>
+            {signal?.checked && <small>Site: {signal.health} · {new Date(signal.checked).toLocaleDateString('pt-BR')}</small>}
+            <a href="/metricas">Consultar indicadores</a>
+          </div>
+          <div><dt>Execução por API</dt><dd>O painel da equipe mostra a disponibilidade de Claude e Codex. Cada rodada é iniciada separadamente.</dd><a href="#equipe">Ver conexões e briefing</a></div>
+        </dl>
+        <figure className={s.funnel}>
+          <figcaption>Contatos por etapa · {leads.length} registrados</figcaption>
+          {(Object.keys(stageLabel) as Stage[]).map(stage => {
+            const count = leads.filter(lead => lead.stage === stage).length
+            return <div key={stage}><span>{stageLabel[stage]}</span><meter min={0} max={Math.max(leads.length, 1)} value={count} aria-label={stageLabel[stage]} /><b>{count}</b></div>
+          })}
+        </figure>
+        {operation && <fieldset className={s.checklist} disabled={saving}><legend>Plano de trabalho</legend>{operationSteps.map((label, step) =>
+          <label key={label}><input type="checkbox" checked={operation.done.includes(step)}
+            onChange={e => void save({ action: 'operationStep', projectId: selected.id, step, done: e.target.checked })} />{label}</label>)}</fieldset>}
+      </section>}
 
       <section className={s.shell} aria-labelledby="central-agenda">
         <div className={s.sectionHead}><h2 className={s.sectionTitle} id="central-agenda"><CalendarDays size={19} aria-hidden /> Contatos para hoje</h2><span className={s.muted}>{dateLabel(today)}</span></div>

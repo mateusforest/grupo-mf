@@ -135,3 +135,18 @@
 .commercialFacts dd { line-height: 1.5; overflow-wrap: anywhere; }
 .projectBtn, .primary, .secondary { min-height: 44px; }
 .detail { grid-template-columns: 1fr; }
+
+.ranking { list-style: decimal; margin: 16px 0 0; padding-left: 2rem; columns: 2 290px; column-gap: 36px; }
+.ranking li { break-inside: avoid; padding: 8px 3px; }
+.ranking li::marker { color: var(--ice-blue); font-weight: 700; }
+.ranking button, .commercialFacts a { color: var(--ice-deep); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+.ranking span, .commercialFacts small, .commercialFacts a { display: block; font-size: .84rem; margin-top: 4px; }
+.archive { margin-top: 12px; padding: 10px; border-top: 1px solid var(--edge); }
+.archive summary, .checklist legend { font-weight: 600; }
+.checklist { display: grid; gap: 6px; padding-top: 8px; margin-top: 16px !important; }
+.checklist label { display: flex; gap: 8px; align-items: center; min-height: 38px; }
+
+.funnel { margin: 18px 0 0; }
+.funnel figcaption { font-weight: 600; margin-bottom: 6px; }
+.funnel div { display: grid; grid-template-columns: 95px minmax(50px, 300px) auto; align-items: center; gap: 10px; font-size: .81rem; }
+.funnel meter { width: 100%; accent-color: var(--ice-blue); }

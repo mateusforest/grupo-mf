@@ -20,6 +20,7 @@ export type GoalState = {
   commercialLeads?: StoredLead[]
   commercialProjects?: Record<string, ProjectDetails>
   privateProjects?: CentralProject[]
+  operations?: Record<string, import('./central/types').Operation>
   tradeDesks?: Record<string, DeskProfile>
 }
 

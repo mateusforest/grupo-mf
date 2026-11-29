@@ -62,6 +62,7 @@ export function centralState(goal: GoalState, projects: CentralProject[], today 
   const totals = summarize(goal, today)
   return {
     projects: [...projects, ...(goal.privateProjects ?? [])].map(p => ({ ...p, ...goal.commercialProjects?.[p.id] })),
+    operations: goal.operations ?? {},
     tradeDesks: goal.tradeDesks ?? {},
     tradeEntries: goal.entries.flatMap(entry => entry.deskProjectId ? [{ ...entry, deskProjectId: entry.deskProjectId }] : []),
     leads: (goal.commercialLeads ?? []).map(lead => leadView(goal, lead)),
@@ -93,6 +94,20 @@ const projectFields: (keyof ProjectDetails)[] = ['offer', 'buyer', 'nextAction',
 export function applyCentralCommand(goal: GoalState, catalog: CentralProject[], input: unknown, today = todayInSaoPaulo()): GoalState {
   const cmd = record(input)
   const projects = [...catalog, ...(goal.privateProjects ?? [])]
+  if (cmd.action === 'startOperation' || cmd.action === 'operationStep') {
+    const project = projects.find(p => p.id === cmd.projectId)
+    if (!project) throw new Error('Projeto não encontrado.')
+    const current = goal.operations?.[project.id]
+    if (cmd.action === 'startOperation' && current) return goal
+    let operation = current ?? { started: new Date().toISOString(), done: [] }
+    if (cmd.action === 'operationStep') {
+      const step = cmd.step
+      if (!current || typeof step !== 'number' || !Number.isInteger(step) || step < 0 || step > 3 || typeof cmd.done !== 'boolean') throw new Error('Etapa inválida.')
+      if (current.done.includes(step) === cmd.done) return goal
+      operation = { ...current, done: cmd.done ? [...current.done, step] : current.done.filter(n => n !== step) }
+    }
+    return { ...goal, operations: { ...goal.operations, [project.id]: operation } }
+  }
   if (cmd.action === 'addProject') {
     const row = record(cmd.project)
     if (typeof row.id !== 'string' || !/^privado-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row.id)) throw new Error('Identificador de cadastro inválido.')

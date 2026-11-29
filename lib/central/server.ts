@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { featuredIds } from './portfolio'
 import { brotliDecompressSync } from 'node:zlib'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { canUseTeamApi, canUseCommercialCenter } from '@/lib/company/owner'
@@ -23,8 +24,8 @@ async function portfolioFor(id: string) {
   const base = getPortfolio()
   if (id !== process.env.MF_CENTRAL_HUB_ID) return base
   const live = await memberProjects(id)
-  const names = new Map(live.map(p => [p.id, p.name]))
-  const catalog = base.map(p => names.has(p.id) ? { ...p, name: names.get(p.id)! } : p)
+  const names = new Map(live.map(p => [p.id, p]))
+  const catalog = base.map(p => names.has(p.id) ? { ...p, name: names.get(p.id)!.name, archivedDevelopment: names.get(p.id)!.archivedDevelopment } : p)
   return [...catalog, ...live.filter(p => !base.some(b => b.id === p.id || b.name.toLowerCase() === p.name.toLowerCase()))]
 }
 
@@ -52,13 +53,13 @@ export async function memberProjects(id: string): Promise<CentralProject[]> {
   if (!canUseTeamApi(id)) return []
   const db = createSupabaseAdminClient()
   const [catalog, tasks] = await Promise.all([
-    db.from('mf_products').select('slug,name,description').order('name'),
+    db.from('mf_products').select('slug,name,description,status').order('name'),
     db.from('mf_agent_tasks').select('prompt').eq('actor_id', id).order('created_at', { ascending: false }),
   ])
   if (catalog.error || tasks.error) throw catalog.error || tasks.error
   const projects = new Map<string, CentralProject>()
   for (const row of catalog.data) {
-    projects.set(row.name, { id: row.slug, name: row.name, offer: row.description?.slice(0, 600) || row.name,
+    projects.set(row.name, { id: row.slug, archivedDevelopment: row.status === 'development' && !featuredIds.includes(row.slug), name: row.name, offer: row.description?.slice(0, 600) || row.name,
       buyer: 'Público a confirmar', nextAction: 'Definir a próxima ação no briefing.', evidence: 'Catálogo do portal', readiness: 'qualify' })
   }
   const seen = new Set<string>()
@@ -70,9 +71,17 @@ export async function memberProjects(id: string): Promise<CentralProject[]> {
     const prev = projects.get(name)
     const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
     if (!slug || slug.length > 75) continue
-    projects.set(name, { id: prev?.id ?? 'task-' + slug, name, offer: prev?.offer ?? name,
+    projects.set(name, { archivedDevelopment: prev?.archivedDevelopment, id: prev?.id ?? 'task-' + slug, name, offer: prev?.offer ?? name,
       buyer: prev?.buyer ?? 'Público a confirmar', nextAction: action.slice(0, 600), readiness: 'qualify',
       evidence: 'Tarefa da conta', ...(name === 'Mesa de trade' ? { kind: 'trading' as const } : {}) })
+  }
+  const emerging = [
+    { name: 'Spatial AI', offer: 'Proposta de piloto exploratório para validar um caso de uso de IA espacial.', buyer: 'Hipótese: equipes que já trabalham com visualização espacial.', nextAction: 'Identificar a pasta e o responsável; gravar uma demonstração de uma tarefa e entrevistar um possível comprador.' },
+    { name: 'Ventra Mini', offer: 'Estudo visual do conceito Mini para discussão de aplicação.', buyer: 'Hipótese: estúdios de design e escritórios de arquitetura.', nextAction: 'Localizar os arquivos específicos do Mini e validar requisitos com um escritório antes de oferecer fabricação.' },
+  ]
+  for (const details of emerging) {
+    const project = projects.get(details.name)
+    if (project) projects.set(details.name, { ...project, ...details })
   }
   return [...projects.values()].sort((a, b) => Number(seen.has(b.name)) - Number(seen.has(a.name)) || a.name.localeCompare(b.name))
 }
