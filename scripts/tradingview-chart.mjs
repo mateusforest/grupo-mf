@@ -4,10 +4,11 @@ import { pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const win = /^BMFBOVESPA(?:_DLY)?:WIN1!$/
+const intervalOf = value => ({ D: '1D', W: '1W' }[value] ?? value)
 const result = (status, value) => ({ status, text: JSON.stringify(value) })
 let busy = false
 
-// Only the station imports this adapter. The portal can select one chart and three intervals.
+// Only the station imports this adapter. The portal can select the WIN chart and its interval.
 export async function desktopChart(command) {
   if (busy) return result(409, { detail: 'O Desktop está atualizando o gráfico.' })
   busy = true
@@ -22,17 +23,17 @@ export async function desktopChart(command) {
     let state = await getState()
     if (command) {
       if (!win.test(state.symbol)) await setSymbol({ symbol: 'BMFBOVESPA:WIN1!', _deps: deps })
-      if (state.resolution !== command.interval) await setTimeframe({ timeframe: command.interval, _deps: deps })
+      if (intervalOf(state.resolution) !== command.interval) await setTimeframe({ timeframe: command.interval, _deps: deps })
       for (let attempt = 0; attempt < 22; attempt++) {
         await sleep(250)
         state = await getState()
-        if (win.test(state.symbol) && state.resolution === command.interval) break
+        if (win.test(state.symbol) && intervalOf(state.resolution) === command.interval) break
       }
-      if (!win.test(state.symbol) || state.resolution !== command.interval) {
-        return result(422, { detail: 'O Desktop não confirmou o WIN no intervalo solicitado.' })
+      if (!win.test(state.symbol) || intervalOf(state.resolution) !== command.interval) {
+        return result(422, { detail: 'O Desktop não aplicou o intervalo. Para o WIN, os intervalos por minuto dependem do acesso intradiário no TradingView. Experimente Diário ou Semanal.' })
       }
     }
-    const info = { symbol: state.symbol, interval: state.resolution, delayed: state.symbol.includes('_DLY:') }
+    const info = { symbol: state.symbol, interval: intervalOf(state.resolution), delayed: state.symbol.includes('_DLY:') }
     if (!win.test(state.symbol)) return result(200, { ...info, observedAt: new Date().toISOString() })
     // TradingView renders its own chart into a canvas. No screen capture or other windows are shared.
     const image = await evaluateAsync(`(async () => {
