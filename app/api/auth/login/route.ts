@@ -1,7 +1,7 @@
 import { cookies } from 'next/headers'
 import { apiError, apiSuccess } from '@/lib/api-response'
 import { getAuthCookieOptions, MF_AUTH_ACCESS_COOKIE, MF_AUTH_REFRESH_COOKIE } from '@/lib/auth/cookies'
-import { isSupabaseConfigured } from '@/lib/supabase/config'
+import { getSupabasePublicConfig } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
 export async function POST(request: Request) {
@@ -18,22 +18,31 @@ export async function POST(request: Request) {
     password: string
   }>
 
-  const email = payload.email?.trim().toLowerCase()
-  const password = payload.password?.trim()
+  const email = typeof payload?.email === 'string' ? payload.email.trim().toLowerCase() : ''
+  const password = typeof payload?.password === 'string' ? payload.password : ''
 
   if (!email || !password) {
     return apiError('INVALID_PAYLOAD', 'Informe e-mail e senha.', 400)
   }
 
-  if (!isSupabaseConfigured()) {
+  if (!getSupabasePublicConfig()) {
     return apiError('SUPABASE_NOT_CONFIGURED', 'Supabase não configurado.', 503)
   }
 
   const supabase = createSupabaseServerClient()
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email,
-    password,
-  })
+  let result
+  try {
+    result = await supabase.auth.signInWithPassword({ email, password })
+  } catch {
+    return apiError('AUTH_UNAVAILABLE', 'O serviço de login está indisponível. Tente novamente em instantes.', 503)
+  }
+  const { data, error } = result
+  if (error?.status === 429) {
+    return apiError('LOGIN_RATE_LIMIT', 'Houve muitas tentativas de acesso. Aguarde alguns minutos antes de tentar de novo.', 429)
+  }
+  if (error && (!error.status || error.status >= 500 || error.name === 'AuthRetryableFetchError')) {
+    return apiError('AUTH_UNAVAILABLE', 'O serviço de login está indisponível. Tente novamente em instantes.', 503)
+  }
 
   if (error || !data.session || !data.user) {
     return apiError('INVALID_CREDENTIALS', 'E-mail ou senha inválidos.', 401)

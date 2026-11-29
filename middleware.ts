@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { MF_AUTH_ACCESS_COOKIE } from '@/lib/auth/cookies'
+import { MF_AUTH_ACCESS_COOKIE, MF_RECOVERY_VERIFIER_COOKIE } from '@/lib/auth/cookies'
 import { getSupabasePublicConfig } from '@/lib/supabase/config'
 
 const PUBLIC_ROUTES = new Set([
@@ -10,6 +10,8 @@ const PUBLIC_ROUTES = new Set([
   '/carreiras',
   '/parceiros',
   '/projetos/eme-select',
+  '/recuperar-senha',
+  '/redefinir-senha',
 ])
 
 function buildLoginUrl(request: NextRequest) {
@@ -25,6 +27,20 @@ function buildLoginUrl(request: NextRequest) {
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+  if (pathname === '/recuperar-senha' && process.env.VERCEL_ENV === 'production' &&
+    request.nextUrl.origin !== 'https://www.groupmf.com.br') {
+    return NextResponse.redirect(new URL(pathname, 'https://www.groupmf.com.br'), 307)
+  }
+  const code = request.nextUrl.searchParams.get('code')
+  if (request.method === 'GET' && (pathname === '/' || pathname === '/login') &&
+    code && code.length <= 256 && request.cookies.has(MF_RECOVERY_VERIFIER_COOKIE)) {
+    const destination = new URL('/api/auth/recovery/callback', request.url)
+    destination.searchParams.set('code', code)
+    const response = NextResponse.redirect(destination, 303)
+    response.headers.set('Cache-Control', 'private, no-store')
+    response.headers.set('Referrer-Policy', 'no-referrer')
+    return response
+  }
   const config = getSupabasePublicConfig()
   const accessToken = request.cookies.get(MF_AUTH_ACCESS_COOKIE)?.value
   const isPublicRoute = PUBLIC_ROUTES.has(pathname) || /^\/ecossistema\/[^/]+$/.test(pathname)

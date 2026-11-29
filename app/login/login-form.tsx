@@ -1,10 +1,9 @@
 'use client'
 
-import { BrandLogo } from '@/components/brand-logo'
+import { AccessFrame } from './access-frame'
 import { useRouter } from 'next/navigation'
 import { type FormEvent, useRef, useState } from 'react'
 import {
-  ArrowLeft,
   ArrowUpRight,
   Eye,
   EyeOff,
@@ -23,7 +22,7 @@ function loginDestination(value: string | undefined) {
   }
 }
 
-export function LoginForm({ redirectTo }: { redirectTo?: string }) {
+export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?: string; passwordUpdated?: boolean }) {
   const router = useRouter()
   const submitting = useRef(false)
   const [email, setEmail] = useState('')
@@ -65,38 +64,12 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   }
 
   return (
-    <div className={'mf-public ' + styles.page}>
-      <header className={styles.header}>
-        <a href="/" className="mf-brand" aria-label="Grupo MF — início">
-          <BrandLogo priority />
-        </a>
-        <a href="/" className={styles.back}>
-          <ArrowLeft size={15} aria-hidden="true" /> Voltar ao site
-        </a>
-      </header>
-
-      <main id="conteudo" className={styles.main}>
-        <div className={styles.introduction}>
-          <p className="mf-eyebrow">Grupo MF / Gestão do ecossistema</p>
-          <h1>
-            Control <br />
-            <span>Center.</span>
-          </h1>
-          <p className={styles.description}>
-            Produtos, operação e resultados.
-            <br />
-            Uma visão integrada do Grupo MF.
-          </p>
-          <div className={styles.signature}>
-            Clareza para decidir. Espaço para crescer.
-          </div>
-        </div>
-
-        <section className={styles.panel} aria-labelledby="login-title">
+    <AccessFrame titleId="login-title">
           <p className="mf-eyebrow">Seu espaço de trabalho</p>
           <h2 id="login-title">Entre na sua conta.</h2>
-          <p className={styles.hint}>Use seu e-mail e senha para continuar.</p>
+          {passwordUpdated ? <p role="status" className={styles.success}>Senha atualizada. Entre com a nova senha para abrir a Central.</p> : <p className={styles.hint}>Use seu e-mail e senha para continuar.</p>}
           <form
+            method="post"
             onSubmit={handleSubmit}
             className={styles.form}
             aria-busy={loading}
@@ -120,7 +93,10 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
               />
             </div>
             <div className={styles.field}>
-              <label htmlFor="password">Senha</label>
+              <div className={styles.fieldHeading}>
+                <label htmlFor="password">Senha</label>
+                <a className={styles.inlineLink} href="/recuperar-senha">Esqueci minha senha</a>
+              </div>
               <div className={styles.password}>
                 <input
                   id="password"
@@ -174,13 +150,6 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           <p className={styles.accessNote}>
             Acesso exclusivo a pessoas autorizadas pelo Grupo MF.
           </p>
-        </section>
-      </main>
-
-      <footer className={styles.footer}>
-        <span>Grupo MF</span>
-        <span>Tecnologia. Inovação. Novos caminhos.</span>
-      </footer>
-    </div>
+    </AccessFrame>
   )
 }

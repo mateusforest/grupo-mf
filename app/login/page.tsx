@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ redirectTo?: string }>
+  searchParams: Promise<{ redirectTo?: string; status?: string }>
 }) {
   const user = await getAuthenticatedUser()
 
@@ -20,7 +20,7 @@ export default async function LoginPage({
     redirect('/')
   }
 
-  const { redirectTo } = await searchParams
+  const { redirectTo, status } = await searchParams
 
-  return <LoginForm redirectTo={redirectTo} />
+  return <LoginForm redirectTo={redirectTo} passwordUpdated={status === 'senha-alterada'} />
 }

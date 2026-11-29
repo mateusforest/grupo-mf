@@ -1,4 +1,4 @@
-import { Analytics } from '@vercel/analytics/next'
+import { PortalAnalytics } from '@/components/portal-analytics'
 import type { Metadata, Viewport } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -37,7 +37,7 @@ export default function RootLayout({
         <TooltipProvider delayDuration={0}>
           {children}
         </TooltipProvider>
-        {process.env.NODE_ENV === 'production' && <Analytics />}
+        {process.env.NODE_ENV === 'production' && <PortalAnalytics />}
       </body>
     </html>
   )

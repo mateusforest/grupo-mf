@@ -88,6 +88,41 @@
 .field {
   min-width: 0;
 }
+.fieldHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+.field .fieldHeading label { margin-bottom: 0; }
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  color: #2447bc;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.recoveryFooter { margin-top: 24px; }
+.linkHelp { border-top: 1px solid #dedfd9; margin-top: 20px; padding-top: 14px; }
+.linkHelp summary { color: #424a3d; font-size: 13px; cursor: pointer; }
+.linkHelp .form { margin-top: 16px; gap: 14px; }
+.success {
+  margin-top: 20px;
+  border-left: 2px solid #52753e;
+  padding-left: 12px;
+  color: #37542a;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
 .field label {
   display: block;
   margin-bottom: 10px;
