@@ -109,6 +109,14 @@ type ModelOutput = {
   choices?: { message?: { content?: string } }[]
 }
 
+export async function resolveProviderCredential(ownerId: string, status: ProviderStatus, gateway: string | null) {
+  ownerFolder(ownerId)
+  const key = status.source === 'vault' ? await readProviderKey(ownerId, status.id) :
+    status.source === 'env' ? getEnvValue(providers[status.id].key) : status.source === 'gateway' ? gateway : null
+  if (!key) throw new ProviderError(409, 'Configure o acesso ao provedor.')
+  return key
+}
+
 export async function generateProviderDraft(ownerId: string, id: ProviderId, gateway: string | null, body: Record<string, unknown>) {
   if (body.approveUsage !== true || typeof body.requestId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(body.requestId)) {
     throw new ProviderError(400, 'Confirme a geração e o uso de créditos.')
@@ -118,9 +126,7 @@ export async function generateProviderDraft(ownerId: string, id: ProviderId, gat
   if (!status.configured || status.source !== body.source || status.model !== body.model) {
     throw new ProviderError(409, 'A configuração mudou. Atualize os provedores antes de gerar.')
   }
-  const credential = status.source === 'vault' ? await readProviderKey(ownerId, id) :
-    status.source === 'env' ? requireEnvValue(providers[id].key) : gateway
-  if (!credential) throw new ProviderError(409, 'Configure o acesso ao provedor.')
+  const credential = await resolveProviderCredential(ownerId, status, gateway)
   // Reservar o clique antes do envio impede uma segunda cobrança no reenvio do mesmo pedido.
   const claim = await storage().upload(`central-provider-runs/${ownerId}/${body.requestId}.json`, Buffer.from('{"v":1}'), {
     contentType: 'application/json', cacheControl: '0', upsert: false,
@@ -132,6 +138,12 @@ export async function generateProviderDraft(ownerId: string, id: ProviderId, gat
     throw claim.error
   }
 
+  const draft = await requestProviderText(status, credential, systemPrompt, prompt)
+  return { draft, model: status.model, source: status.source }
+}
+
+export async function requestProviderText(status: ProviderStatus, credential: string, instructions: string, prompt: string) {
+  const id = status.id
   const viaGateway = status.source === 'gateway'
   const anthropic = id === 'anthropic' && !viaGateway
   const chat = viaGateway && id !== 'openai'
@@ -142,8 +154,8 @@ export async function generateProviderDraft(ownerId: string, id: ProviderId, gat
   const headers = new Headers({ 'Content-Type': 'application/json' })
   if (anthropic) { headers.set('x-api-key', credential); headers.set('anthropic-version', '2023-06-01') }
   else headers.set('Authorization', `Bearer ${credential}`)
-  const messages = [{ role: 'system', content: systemPrompt }, { role: 'user', content: prompt }]
-  const payload = anthropic ? { max_tokens: outputLimit, system: systemPrompt, messages: [messages[1]] }
+  const messages = [{ role: 'system', content: instructions }, { role: 'user', content: prompt }]
+  const payload = anthropic ? { max_tokens: outputLimit, system: instructions, messages: [messages[1]] }
     : chat ? { max_tokens: outputLimit, messages }
     : { max_output_tokens: outputLimit, input: messages, store: false, reasoning: { effort: 'low' } }
   let response: Response
@@ -164,5 +176,5 @@ export async function generateProviderDraft(ownerId: string, id: ProviderId, gat
   const blocks = anthropic ? result.content : result.output?.filter(o => o.type === 'message').flatMap(o => o.content ?? [])
   const draft = chat ? result.choices?.[0]?.message?.content : blocks?.filter(b => b.type === (anthropic ? 'text' : 'output_text')).map(b => b.text).join('\n')
   if (typeof draft !== 'string' || !draft.trim()) throw new ProviderError(502, 'O provedor não devolveu texto. A tentativa pode ter consumido créditos.')
-  return { draft: draft.trim(), model: status.model, source: status.source }
+  return draft.trim()
 }

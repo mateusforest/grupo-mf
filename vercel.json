@@ -1,4 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "crons": [{ "path": "/api/metrics/collect", "schedule": "0 * * * *" }]
+  "crons": [{ "path": "/api/metrics/collect", "schedule": "0 * * * *" }],
+  "functions": {
+    "app/api/queues/equipe/route.ts": {
+      "experimentalTriggers": [{ "type": "queue/v2beta", "topic": "central-equipe" }]
+    }
+  }
 }

@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Plus, RefreshCw, 
 import type { CentralState, CentralLead, CentralProject, LeadData, ProjectDetails } from '@/lib/central/types'
 import { GOAL_DEADLINE, todayInSaoPaulo } from '@/lib/meta-w'
 import { ProviderPanel } from './provider-panel'
+import { TeamPanel } from './team-panel'
 import s from './central.module.css'
 
 type Readiness = CentralProject['readiness']
@@ -270,6 +271,7 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
             </div>
           </li>)}</ul> : <p className={s.empty}>Este projeto ainda não tem contatos registrados.</p>}
         </section>
+        <TeamPanel key={`equipe-${selected.id}`} project={selected} />
         <ProviderPanel key={selected.id} project={selected} />
       </>}
 

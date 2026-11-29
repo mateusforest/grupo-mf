@@ -1,12 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ClipboardCopy, KeyRound } from 'lucide-react'
+import { KeyRound } from 'lucide-react'
 import type { DraftProject, ProviderId, ProviderStatus } from '@/lib/central/providers'
 import s from './central.module.css'
+import t from './team.module.css'
 
 const api = '/api/central/providers'
-const names = { anthropic: 'Claude · Anthropic', xai: 'Grok · xAI', openai: 'OpenAI · modelo de Codex' }
+const names = { anthropic: 'Anthropic · Claude', xai: 'xAI · Grok', openai: 'OpenAI · Codex' }
+const issuers = { anthropic: 'da Anthropic', xai: 'da xAI', openai: 'da OpenAI' }
 const sources = { vault: 'Chave do cofre', env: 'Chave do ambiente', gateway: 'Vercel AI Gateway', none: 'Aguardando chave' }
 type Reply = { providers?: ProviderStatus[]; draft?: string; error?: string }
 
@@ -25,13 +27,10 @@ export function ProviderPanel({ project }: { project: DraftProject }) {
   const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
   const [draft, setDraft] = useState<{ project: string; provider: string; text: string } | null>(null)
-  const [manualBriefing, setManualBriefing] = useState(false)
   const keyInput = useRef<HTMLInputElement>(null)
   const pending = useRef(false)
   const fields = { name: project.name, offer: project.offer, buyer: project.buyer, nextAction: project.nextAction }
   const projectRef = JSON.stringify(fields)
-  const briefing = [`Frente: ${fields.name}`, `Oferta: ${fields.offer}`, `Comprador: ${fields.buyer}`,
-    `Próxima ação: ${fields.nextAction}`, '', 'Prepare uma abordagem comercial e duas perguntas de qualificação para revisão pelo vendedor.'].join('\n')
   const current = providers?.find(p => p.id === selected)
 
   useEffect(() => {
@@ -50,7 +49,11 @@ export function ProviderPanel({ project }: { project: DraftProject }) {
       const response = await fetch(api, { method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       const result = await readReply(response)
-      if (result.providers) { setProviders(result.providers); setEditing(null) }
+      if (result.providers) {
+        setProviders(result.providers)
+        setEditing(null)
+        if (body.action === 'save' || body.action === 'remove') window.dispatchEvent(new Event('central-provider-updated'))
+      }
       if (typeof result.draft === 'string') setDraft({ project: projectRef, provider: String(body.model), text: result.draft })
       setFeedback(success)
     } catch (err) { setError(err instanceof Error ? err.message : 'A ação não foi concluída.') }
@@ -64,24 +67,17 @@ export function ProviderPanel({ project }: { project: DraftProject }) {
     keyInput.current.value = ''
     void action({ action: 'save', provider, key }, 'Chave salva no cofre.')
   }
-  async function copyBriefing() {
-    try { await navigator.clipboard.writeText(briefing); setFeedback('Briefing copiado. Cole-o no Claude Code ou no Codex.'); setManualBriefing(false) }
-    catch { setManualBriefing(true); setFeedback('Selecione e copie o briefing abaixo.') }
-  }
-
-  return <section className={`${s.shell} ${s.stack}`} aria-label="Provedores de inteligência artificial">
-    <div className={s.sectionHead}><div><h2>Assistentes comerciais</h2>
-      <p className={s.sub}>Gere um rascunho para {project.name} ou leve o briefing ao seu terminal.</p></div>
-      <button type="button" className={s.secondary} onClick={() => void copyBriefing()}><ClipboardCopy size={15} />Copiar briefing para Claude Code ou Codex</button>
-    </div>
-    {manualBriefing && <pre className={s.draft} tabIndex={0}>{briefing}</pre>}
+  return <details id="cofre-central" className={`${s.shell} ${t.vault}`}>
+    <summary>Cofre de credenciais e rascunho individual</summary>
+    <div className={s.stack}>
+    <p className={s.sub}>Escolha o provedor, cole a chave de API que ele emitiu e selecione “Salvar no cofre”.</p>
     {!providers && !error && <p className={s.muted} role="status">Consultando configurações…</p>}
     {providers && <div>
       {providers.map(provider => <div className={s.record} key={provider.id}>
         <div className={s.recordInfo}><h3>{names[provider.id]}</h3>
           <p>{sources[provider.source]} · {provider.model}</p>
           {editing === provider.id && <form className={s.form} onSubmit={event => saveKey(event, provider.id)}>
-            <fieldset disabled={busy}><label>Chave de API de {names[provider.id]}<input type="password" ref={keyInput} autoComplete="off"
+            <fieldset disabled={busy}><label>Chave de API {issuers[provider.id]}<input type="password" ref={keyInput} autoComplete="off"
               autoCapitalize="off" spellCheck={false} minLength={16} maxLength={2048} required autoFocus /></label>
               <div className={s.actions}><button className={s.primary} type="submit">Salvar no cofre</button>
                 <button className={s.plainBtn} type="button" onClick={() => setEditing(null)}>Cancelar</button></div>
@@ -89,7 +85,7 @@ export function ProviderPanel({ project }: { project: DraftProject }) {
         </div>
         <div className={s.actions}><button className={s.secondary} type="button" disabled={busy}
           onClick={() => { setEditing(editing === provider.id ? null : provider.id); setError(''); setFeedback('') }}>
-          <KeyRound size={14} />{provider.source === 'vault' ? 'Substituir chave' : 'Adicionar chave'}</button>
+          <KeyRound size={14} />{provider.source === 'vault' ? 'Substituir chave' : 'Cadastrar chave'} {issuers[provider.id]}</button>
           {provider.source === 'vault' && <button className={s.plainBtn} type="button" disabled={busy} onClick={() => {
             if (window.confirm(`Remover a chave de ${names[provider.id]} do cofre do portal?`)) void action({ action: 'remove', provider: provider.id }, 'Chave removida do cofre.')
           }}>Remover</button>}</div>
@@ -111,5 +107,6 @@ export function ProviderPanel({ project }: { project: DraftProject }) {
     {error && <div className={s.actions}><p className={s.error} role="alert">{error}</p>
       <button className={s.secondary} type="button" disabled={busy} onClick={() => { setError(''); setReload(n => n + 1) }}>Atualizar provedores</button></div>}
     {draft?.project === projectRef && <div><h3>Rascunho para revisão</h3><p className={s.muted}>{project.name} · {draft.provider}</p><div className={s.draft}>{draft.text}</div></div>}
-  </section>
+    </div>
+  </details>
 }
