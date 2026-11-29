@@ -8,16 +8,16 @@ export async function CommercialDashboardCard({ ownerId }: { ownerId: string }) 
   const goal = await readPersonalGoal(ownerId).catch(() => null)
   const totals = goal && summarize(goal)
   return (
-    <section aria-label="Central comercial e meta pessoal" className="mb-6 grid overflow-hidden rounded-xl border border-neutral-800 bg-[#161d17] text-white sm:grid-cols-[1.5fr_1fr]">
+    <section aria-label="Central comercial e meta pessoal" className="mb-6 grid overflow-hidden rounded-xl border border-sidebar-border bg-sidebar text-white sm:grid-cols-[1.5fr_1fr]">
       <div className="p-5 lg:p-7">
         <h2 className="text-2xl font-semibold tracking-tight">Central comercial</h2>
-        <p className="mt-1 text-sm text-[#c0c9bf]">Projetos, compradores e próximas ações até 25/12.</p>
+        <p className="mt-1 text-sm text-sidebar-foreground">Projetos, compradores e próximas ações até 25/12.</p>
         {goal && totals && <div className="mt-4 max-w-md">
-          <p className="text-sm">Entrada da BMW M3 CS <strong className="ml-2 text-[#abed7e]">{brl.format(totals.balance / 100)}</strong> de {brl.format(goal.targetCents / 100)}</p>
-          <progress aria-label="Progresso da entrada da BMW" className="mt-2 block h-2 w-full accent-[#abed7e]" max={100} value={totals.progress} />
+          <p className="text-sm">Entrada da BMW M3 CS <strong className="ml-2 text-[#a9e4f7]">{brl.format(totals.balance / 100)}</strong> de {brl.format(goal.targetCents / 100)}</p>
+          <progress aria-label="Progresso da entrada da BMW" className="mt-2 block h-2 w-full accent-[#a9e4f7]" max={100} value={totals.progress} />
         </div>}
         <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-          <Link className="rounded-md bg-[#abed7e] px-4 py-2 font-semibold text-[#132212] hover:bg-[#c3ff9a]" href="/central">Abrir central comercial</Link>
+          <Link className="rounded-md bg-[#a9e4f7] px-4 py-2 font-semibold text-[#0b2a3d] hover:bg-[#e6f8ff]" href="/central">Abrir central comercial</Link>
           <Link className="underline underline-offset-4" href="/meta-w">Ver Meta W</Link>
         </div>
       </div>

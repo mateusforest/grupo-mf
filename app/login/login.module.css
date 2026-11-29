@@ -17,18 +17,18 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid #dedfd9;
+  border-bottom: 1px solid #cbdfe8;
 }
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   gap: 10px;
-  color: #636861;
+  color: #496577;
   font-size: 12px;
 }
 .back:hover {
-  color: #315be8;
+  color: #104e6f;
 }
 .main {
   flex: 1;
@@ -46,11 +46,11 @@
   letter-spacing: -0.06em !important;
 }
 .introduction h1 span {
-  color: #315be8;
+  color: #104e6f;
 }
 .description {
   margin-top: 30px;
-  color: #636861;
+  color: #496577;
   font-size: 16px;
   line-height: 1.85;
 }
@@ -78,7 +78,7 @@
   margin-top: 14px;
   font-size: 13px;
   line-height: 1.8;
-  color: #636861;
+  color: #496577;
 }
 .form {
   display: grid;
@@ -102,7 +102,7 @@
   align-items: center;
   gap: 6px;
   width: fit-content;
-  color: #2447bc;
+  color: #104e6f;
   font: inherit;
   font-size: 13px;
   line-height: 1.6;
@@ -111,7 +111,7 @@
   text-underline-offset: 3px;
 }
 .recoveryFooter { margin-top: 24px; }
-.linkHelp { border-top: 1px solid #dedfd9; margin-top: 20px; padding-top: 14px; }
+.linkHelp { border-top: 1px solid #cbdfe8; margin-top: 20px; padding-top: 14px; }
 .linkHelp summary { color: #424a3d; font-size: 13px; cursor: pointer; }
 .linkHelp .form { margin-top: 16px; gap: 14px; }
 .success {
@@ -138,7 +138,7 @@
   border: 1px solid #cdd3c5;
   border-radius: 4px;
   background: #fff;
-  color: #232722;
+  color: #0b2a3d;
   font: inherit;
   font-size: 16px;
 }
@@ -161,12 +161,12 @@
   display: grid;
   place-items: center;
   border-radius: 3px;
-  color: #636861;
+  color: #496577;
   cursor: pointer;
 }
 .reveal:hover {
-  background: #f0f1ee;
-  color: #232722;
+  background: #e6f8ff;
+  color: #0b2a3d;
 }
 .form .submit {
   width: 100%;
@@ -190,10 +190,10 @@
 .accessNote {
   margin-top: 28px;
   padding-top: 24px;
-  border-top: 1px solid #dedfd9;
+  border-top: 1px solid #cbdfe8;
   font-size: 11px;
   line-height: 1.8;
-  color: #636861;
+  color: #496577;
 }
 .footer {
   display: flex;
@@ -201,10 +201,10 @@
   justify-content: space-between;
   gap: 10px 24px;
   padding-block: 25px;
-  border-top: 1px solid #dedfd9;
+  border-top: 1px solid #cbdfe8;
   font-size: 10px;
   line-height: 1.8;
-  color: #636861;
+  color: #496577;
 }
 .spinner {
   animation: spin 1s linear infinite;

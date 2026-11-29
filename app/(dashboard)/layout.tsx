@@ -14,7 +14,7 @@ export default async function DashboardLayout({
   return (
     <div className="min-h-screen bg-background">
       <Sidebar showPersonalGoal={showPersonalGoal} />
-      <div className="lg:pl-64 pl-16">
+      <div className="lg:pl-60 pl-16">
         <Header userEmail={user?.email ?? null} showPersonalGoal={showPersonalGoal} />
         <main className="p-4 lg:p-6">
           {children}

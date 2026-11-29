@@ -49,7 +49,7 @@
 }
 .tab[aria-selected='true'] {
   background: #fafbf8;
-  color: #232722;
+  color: #0b2a3d;
   border-color: #d8ddcf;
 }
 .tab[aria-selected='true'] > svg {
@@ -58,7 +58,7 @@
 }
 .tab:hover {
   background: #fafbf880;
-  color: #232722;
+  color: #0b2a3d;
 }
 .railNote {
   margin-top: auto;
@@ -213,7 +213,7 @@
 }
 .description {
   margin-top: 20px;
-  color: #636861;
+  color: #496577;
   font-size: 13px;
   line-height: 1.85;
 }

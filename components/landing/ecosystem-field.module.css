@@ -36,7 +36,7 @@
     stroke 0.3s;
 }
 .connections .connected {
-  stroke: #315be8;
+  stroke: #104e6f;
   opacity: 1;
   stroke-dasharray: none;
 }
@@ -116,7 +116,7 @@
 .captionDot {
   width: 5px;
   height: 5px;
-  background: #315be8;
+  background: #104e6f;
   border-radius: 50%;
 }
 .motion {

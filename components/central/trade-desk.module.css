@@ -7,7 +7,7 @@
 .totals dt { color: var(--muted); font-size: .75rem; }
 .totals dd { font-size: 1.06rem; font-weight: 620; overflow-wrap: anywhere; }
 .totals > div:last-child dd { color: var(--accent); }
-.conflict { padding: 12px; border: 1px solid #8d7048; border-radius: 7px; color: #f4d9b0; display: grid; gap: 10px; font-size: .83rem; }
+.conflict { padding: 12px; border: 1px solid #8d7048; border-radius: 7px; color: #884f0c; display: grid; gap: 10px; font-size: .83rem; }
 .submit { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; margin-top: 12px; }
 .history { list-style: none; padding: 0; margin: 0; }
 .history strong { overflow-wrap: anywhere; }

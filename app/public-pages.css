@@ -17,13 +17,13 @@
   letter-spacing: -0.04em;
 }
 .mf-development-strip > a > p {
-  color: #636861;
+  color: #496577;
   font-size: 13px;
   line-height: 1.8;
 }
 .mf-development-strip > a:hover > span,
 .mf-labs-project:hover h3 {
-  color: #315be8;
+  color: #104e6f;
 }
 .mf-labs-project {
   display: grid;
@@ -47,7 +47,7 @@
 .mf-labs-project > div > p:last-child {
   margin-top: 12px;
   max-width: 550px;
-  color: #636861;
+  color: #496577;
   font-size: 13px;
   line-height: 1.8;
 }
@@ -67,24 +67,24 @@
   border-top: 1px solid #d7dcd0;
 }
 .mf-next-line > p {
-  color: #636861;
+  color: #496577;
   font-size: 13px;
 }
 .mf-back-link {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #636861;
+  color: #496577;
   font-size: 11px;
   padding-block: 10px;
   margin-bottom: 42px;
 }
 .mf-back-link:hover {
-  color: #315be8;
+  color: #104e6f;
 }
 .mf-partner-project {
-  background: #fafaf8;
-  border-bottom: 1px solid #dedfd9;
+  background: #f4fafd;
+  border-bottom: 1px solid #cbdfe8;
 }
 .mf-partner-grid {
   display: grid;
@@ -115,7 +115,7 @@
   margin-top: 24px;
   font-size: 14px;
   line-height: 1.85;
-  color: #636861;
+  color: #496577;
 }
 .mf-partner-disclosure {
   margin-top: 22px;
@@ -130,7 +130,7 @@
 }
 .mf-contact-hero {
   padding: 28px 0 75px;
-  border-bottom: 1px solid #dedfd9;
+  border-bottom: 1px solid #cbdfe8;
 }
 .mf-contact-hero h1 {
   max-width: 1200px;
@@ -141,7 +141,7 @@
   letter-spacing: -0.06em;
 }
 .mf-contact-hero h1 span {
-  color: #315be8;
+  color: #104e6f;
 }
 .mf-contact-hero-bottom {
   display: grid;
@@ -154,7 +154,7 @@
   max-width: 580px;
   font-size: 15px;
   line-height: 1.85;
-  color: #636861;
+  color: #496577;
 }
 .mf-contact-hero-bottom .mf-button {
   margin-top: 28px;
@@ -170,7 +170,7 @@
   color: #606b57;
 }
 .mf-contact-section {
-  background: #f0f1ee;
+  background: #e6f8ff;
 }
 .mf-contact-grid {
   display: grid;
@@ -186,7 +186,7 @@
 .mf-contact-introduction {
   margin-top: 25px;
   max-width: 430px;
-  color: #636861;
+  color: #496577;
   font-size: 14px;
   line-height: 1.85;
 }
@@ -212,7 +212,7 @@
 }
 .mf-contact-principles li p {
   margin-top: 10px;
-  color: #636861;
+  color: #496577;
   font-size: 13px;
   line-height: 1.8;
   max-width: 350px;
@@ -238,7 +238,7 @@
 .mf-contact-panel > p:not(.mf-eyebrow) {
   margin-top: 15px;
   font-size: 13px;
-  color: #636861;
+  color: #496577;
   line-height: 1.8;
 }
 .mf-contact-form {
@@ -264,7 +264,7 @@
 }
 .mf-field label span {
   font-weight: 400;
-  color: #636861;
+  color: #496577;
   font-size: 10px;
 }
 .mf-form-input {
@@ -277,7 +277,7 @@
   padding: 11px 12px;
   font: inherit;
   font-size: 12px;
-  color: #232722;
+  color: #0b2a3d;
 }
 .mf-form-input::placeholder {
   color: #747b6e;
@@ -296,7 +296,7 @@ select.mf-form-input {
   margin-top: 22px;
   font-size: 11px;
   line-height: 1.8;
-  color: #636861;
+  color: #496577;
 }
 .mf-contact-form .mf-button {
   margin-top: 20px;
@@ -308,14 +308,14 @@ select.mf-form-input {
 .mf-direct-contact {
   margin-top: 26px;
   padding-top: 20px;
-  border-top: 1px solid #dedfd9;
+  border-top: 1px solid #cbdfe8;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   font-size: 10px;
-  color: #636861;
+  color: #496577;
 }
 .mf-direct-contact a {
   display: inline-flex;
@@ -340,7 +340,7 @@ select.mf-form-input {
 .mf-closing-grid > div > p:not(.mf-eyebrow) {
   margin-top: 23px;
   max-width: 480px;
-  color: #636861;
+  color: #496577;
   font-size: 14px;
   line-height: 1.85;
 }
@@ -370,7 +370,7 @@ select.mf-form-input {
   font-weight: 300;
 }
 .mf-detail-grid h1 > span {
-  color: #315be8;
+  color: #104e6f;
 }
 .mf-detail-headline {
   font-size: clamp(23px, 2.4vw, 33px);
@@ -384,7 +384,7 @@ select.mf-form-input {
   max-width: 520px;
   font-size: 14px;
   line-height: 1.9;
-  color: #636861;
+  color: #496577;
   margin-top: 23px;
 }
 .mf-detail-actions {
@@ -446,8 +446,8 @@ select.mf-form-input {
   bottom: 20px;
 }
 .mf-detail-proposal {
-  background: #f0f1ee;
-  border-block: 1px solid #dedfd9;
+  background: #e6f8ff;
+  border-block: 1px solid #cbdfe8;
 }
 .mf-principles {
   display: grid;
@@ -467,13 +467,13 @@ select.mf-form-input {
   max-width: 340px;
   font-size: 13px;
   line-height: 1.85;
-  color: #636861;
+  color: #496577;
   margin-top: 14px;
 }
 .mf-partner-note {
   margin-top: 55px;
   padding-top: 25px;
-  border-top: 1px solid #dedfd9;
+  border-top: 1px solid #cbdfe8;
   display: grid;
   grid-template-columns: 0.6fr 2fr;
   gap: 40px;
@@ -482,7 +482,7 @@ select.mf-form-input {
   max-width: 800px;
   font-size: 13px;
   line-height: 1.85;
-  color: #636861;
+  color: #496577;
 }
 .mf-partner-note strong {
   font-weight: 500;
@@ -511,7 +511,7 @@ select.mf-form-input {
 .mf-next-product-link > p {
   margin-top: 15px;
   font-size: 13px;
-  color: #636861;
+  color: #496577;
   line-height: 1.85;
 }
 @media (max-width: 1100px) {

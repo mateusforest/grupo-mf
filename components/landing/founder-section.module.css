@@ -83,11 +83,11 @@
 }
 .name a:hover {
   background: #ffffff80;
-  color: #315be8;
+  color: #104e6f;
 }
 .signature > p {
   font-size: 11px;
-  color: #636861;
+  color: #496577;
   line-height: 1.8;
 }
 @media (min-width: 1600px) {

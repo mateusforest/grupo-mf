@@ -209,7 +209,7 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
   return (
     <div className={`${s.central} ${s.stack}`}>
       <header className={s.top}>
-        <div><h1>Central comercial</h1><p className={s.sub}>Ofertas do grupo, contatos e próximos passos.</p></div>
+        <div><h1>Central comercial</h1></div>
         <nav className={s.actions} aria-label="Áreas relacionadas">
           <a className={s.navLink} href="/central?visao=mesas#central-projects">Mesas de trade</a>
           <a className={s.navLink} href="/central?visao=chaves#cofre-central">Chaves de API</a>
@@ -231,15 +231,6 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
       {loadError && <p role="alert" className={s.error}>{loadError} <button type="button" className={s.plainBtn} onClick={() => void refresh()}><RefreshCw size={13} aria-hidden /> Atualizar</button></p>}
       <div className={s.feedback} aria-live="polite" aria-atomic="true">{notice && <p className={s.message}>{notice}</p>}</div>
 
-      <section className={s.shell} aria-labelledby="central-agenda">
-        <div className={s.sectionHead}><h2 className={s.sectionTitle} id="central-agenda"><CalendarDays size={19} aria-hidden /> Contatos para hoje</h2><span className={s.muted}>{dateLabel(today)}</span></div>
-        {due.length ? <ul className={s.agenda}>{due.map(lead => <li key={lead.id} className={s.record}>
-          <div className={s.recordInfo}><h3>{lead.contact}</h3><p>{lead.nextAction}</p>
-            <small>{state.projects.find(item => item.id === lead.projectId)?.name} · <span className={lead.nextContact < today ? s.late : undefined}>{lead.nextContact < today ? `Pendente desde ${dateLabel(lead.nextContact)}` : 'Hoje'}</span></small></div>
-          <button className={s.secondary} type="button" onClick={() => editLead(lead)}>Abrir contato <ChevronRight size={14} aria-hidden /></button>
-        </li>)}</ul> : <p className={s.empty}>Nenhum retorno vencido ou marcado para hoje.</p>}
-      </section>
-
       <section className={s.shell} aria-labelledby="central-projects">
         <div className={s.sectionHead}><div><h2 id="central-projects">Carteira de projetos</h2><p className={s.sub}>Selecione um projeto para ver a oferta e seus contatos.</p></div>
           <button type="button" className={s.secondary} onClick={addProject}><Plus size={15} aria-hidden /> Cadastrar projeto ou mesa</button></div>
@@ -256,12 +247,16 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
           </div>
           {selected ? <article className={s.projectBody} aria-label="Projeto selecionado">
             <span className={s.pill}>{readinessLabel[selected.readiness]}</span>
-            <h3>{selected.name}</h3><p className={s.projectOffer}>{selected.offer}</p>
+            <h3>{selected.name}</h3>
+            <dl className={s.commercialFacts}>
+              <div><dt>{selected.kind === 'trading' ? 'Atividade' : 'O que vender'}</dt><dd>{selected.offer}</dd></div>
+              <div><dt>{selected.kind === 'trading' ? 'Contraparte' : 'Para quem'}</dt><dd>{selected.buyer}</dd></div>
+              <div><dt>Próximo passo</dt><dd>{selected.nextAction}</dd></div>
+            </dl>
             {reference === '/api/central/material' && <a href={reference} target="_blank" rel="noreferrer" aria-label="Ampliar a prancha de apresentação em uma nova aba">
               <img className={s.sampleImage} src={reference} alt="Prancha do conceito com vistas externas, rotor e indicação do fluxo de ar" loading="lazy" />
             </a>}
-            <dl className={s.detail}><div><dt>{selected.kind === 'trading' ? 'Contraparte' : 'Quem compra'}</dt><dd>{selected.buyer}</dd></div><div><dt>Evidência disponível</dt><dd>{selected.evidence}</dd></div></dl>
-            <div className={s.focus}><b>Próxima ação sugerida</b><p>{selected.nextAction}</p></div>
+            <dl className={s.detail}><div><dt>Evidência disponível</dt><dd>{selected.evidence}</dd></div></dl>
             <div className={s.actions}>
               <button type="button" className={s.primary} onClick={() => open({ kind: 'lead', project: selected, id: crypto.randomUUID() })}><Plus size={15} aria-hidden /> Adicionar contato</button>
               <button type="button" className={s.secondary} onClick={() => open({ kind: 'project', project: selected })}>Editar ficha</button>
@@ -269,6 +264,15 @@ export function CommercialCenter({ initial, view }: { initial: CentralState; vie
             </div>
           </article> : <p className={s.empty}>Nenhum projeto nesta etapa.</p>}
         </div>
+      </section>
+
+      <section className={s.shell} aria-labelledby="central-agenda">
+        <div className={s.sectionHead}><h2 className={s.sectionTitle} id="central-agenda"><CalendarDays size={19} aria-hidden /> Contatos para hoje</h2><span className={s.muted}>{dateLabel(today)}</span></div>
+        {due.length ? <ul className={s.agenda}>{due.map(lead => <li key={lead.id} className={s.record}>
+          <div className={s.recordInfo}><h3>{lead.contact}</h3><p>{lead.nextAction}</p>
+            <small>{state.projects.find(item => item.id === lead.projectId)?.name} · <span className={lead.nextContact < today ? s.late : undefined}>{lead.nextContact < today ? `Pendente desde ${dateLabel(lead.nextContact)}` : 'Hoje'}</span></small></div>
+          <button className={s.secondary} type="button" onClick={() => editLead(lead)}>Abrir contato <ChevronRight size={14} aria-hidden /></button>
+        </li>)}</ul> : <p className={s.empty}>Nenhum retorno vencido ou marcado para hoje.</p>}
       </section>
 
       {selected && <>
