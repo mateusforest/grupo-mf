@@ -11,6 +11,7 @@ export const LOCAL_METRICS = {
 } as const
 
 export const INTEGRATED_PROJECTS = [
+  { slug: 'atenda', name: 'Atenda', url: 'https://atendadot.com/', mode: 'live', note: 'Sonda da API de autenticação e do armazenamento privado do Atenda.' },
   { slug: 'central-de-trading', name: 'Central Trading', url: null, mode: 'local', note: 'Sessões, pesquisa e ferramentas da estação de trading.' },
   { slug: 'editormf', name: 'Editor MF', url: null, mode: 'local', note: 'Edição, calendário editorial e captação na estação de marketing.' },
   {

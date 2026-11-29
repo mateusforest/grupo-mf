@@ -20,6 +20,7 @@ export async function CommercialDashboardCard({ ownerId }: { ownerId: string }) 
           <Link className="rounded-md bg-[#a9e4f7] px-4 py-2 font-semibold text-[#0b2a3d] hover:bg-[#e6f8ff]" href="/central">Abrir central comercial</Link>
           <Link className="underline underline-offset-4" href="/meta-w">Ver Meta W</Link>
           <Link className="underline underline-offset-4" href="/clientes#prospeccao">Próximos contatos</Link>
+          <Link className="underline underline-offset-4" href="/diretor">Abrir Diretor IA</Link>
           <Link className="underline underline-offset-4" href="/financeiro#entrada-m3">Conferir valores</Link>
         </div>
       </div>

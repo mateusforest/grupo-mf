@@ -77,7 +77,7 @@ export async function memberProjects(id: string): Promise<CentralProject[]> {
   }
   const emerging = [
     { name: 'Spatial AI', offer: 'Proposta de piloto exploratório para validar um caso de uso de IA espacial.', buyer: 'Hipótese: equipes que já trabalham com visualização espacial.', nextAction: 'Identificar a pasta e o responsável; gravar uma demonstração de uma tarefa e entrevistar um possível comprador.' },
-    { name: 'Ventra Mini', offer: 'Estudo visual do conceito Mini para discussão de aplicação.', buyer: 'Hipótese: estúdios de design e escritórios de arquitetura.', nextAction: 'Localizar os arquivos específicos do Mini e validar requisitos com um escritório antes de oferecer fabricação.' },
+    { name: 'Ventra Mini', offer: 'Estudo visual do conceito Mini para discussão de aplicação.', buyer: 'Hipótese: estúdios de design e escritórios de arquitetura.', nextAction: 'Apresentar a simulação de fluxo a um escritório de arquitetura e validar os requisitos de um estudo de viabilidade.' },
   ]
   for (const details of emerging) {
     const project = projects.get(details.name)

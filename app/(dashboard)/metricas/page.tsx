@@ -18,7 +18,7 @@ export default async function MetricsPage() {
             Grupo MF · Fontes verificadas
           </p>
           <h1 className="mt-2 text-3xl font-semibold">
-            Métricas dos 16 projetos
+            Métricas dos {projects.length} projetos
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Sites verificados a cada hora. Dados dos bancos a cada 15 minutos.
@@ -72,7 +72,7 @@ export default async function MetricsPage() {
                   {stale
                     ? 'Verificação antiga'
                     : p.health?.status === 'online'
-                      ? 'Site online'
+                      ? 'Conexão disponível'
                       : p.health?.status === 'offline'
                         ? 'Sem resposta válida'
                         : p.health?.status === 'unstable'

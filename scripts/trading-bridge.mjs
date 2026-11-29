@@ -31,6 +31,10 @@ let active = 0
 
 async function execute(command) {
   const {method, path, body} = command
+  if (method === 'GET' && path === 'director:ventra-flow') {
+    const image = await readFile(join(process.env.LOCALAPPDATA, 'GrupoMF', 'Conectores', 'ventra-mini-trajetorias.png'))
+    return {status:200, text:image.toString('base64')}
+  }
   if (method === 'GET' && ['desk:view', 'desk:placar'].includes(path)) {
     const file = path === 'desk:view' ? 'desk.html' : 'placar.html'
     return {status:200, text:await readFile(join(process.argv[2],file),'utf8')}

@@ -7,7 +7,7 @@ export const commercialPriority = [
   { id: 'editormf', reason: 'Permite vender um pacote de vídeos antes de comercializar o editor.', source: '', material: 'EditorMF: pastas marketing, projects e exports localizadas.' },
   { id: 'central-de-trading', reason: 'Ferramenta interna; validar comprador para o software e escopo de demonstração.', source: 'central-trading', material: 'Central local e pasta painel-graficos identificadas.' },
   { id: 'spatial-ai', reason: 'Ainda falta demonstrar um caso de uso e validar um comprador.', source: '', material: 'Repositório e demonstração próprios pendentes de identificação.' },
-  { id: 'ventra-mini', reason: 'Conceito em validação; confirmar protótipo e interesse antes de estimar receita.', source: '', material: 'Pasta e protótipo específicos do Mini pendentes de identificação.' },
+  { id: 'ventra-mini', reason: 'Conceito em validação; confirmar protótipo e interesse antes de estimar receita.', source: '', material: 'Estudo do escoamento interno do Ventra Mini com trajetórias simuladas.' },
 ]
 
 export const operationSteps = ['Preparar demonstração e materiais', 'Revisar oferta e mensagem de marketing', 'Qualificar comprador e registrar contato', 'Revisar métricas e próxima ação']

@@ -1,26 +1,28 @@
 import 'server-only'
+import { healthService, probeProduct } from './product-probe'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import {
-  INTEGRATED_PROJECTS, LOCAL_METRICS,
+  INTEGRATED_PROJECTS,
   type OperationalReport,
 } from './integrations-config'
 
-export async function collectProjectHealth() {
+export async function collectProjectHealth(slugs?: readonly string[]) {
+  const selected = INTEGRATED_PROJECTS.filter(p => !slugs || slugs.includes(p.slug))
   const db = createSupabaseAdminClient()
   const { data: products, error } = await db
     .from('mf_products')
     .select('id,slug')
     .in(
       'slug',
-      INTEGRATED_PROJECTS.map((p) => p.slug),
+      selected.map((p) => p.slug),
     )
   if (error) throw error
   const results = []
   // Small batches keep the collector below serverless connection limits.
-  for (let start = 0; start < INTEGRATED_PROJECTS.length; start += 4) {
+  for (let start = 0; start < selected.length; start += 4) {
     results.push(
       ...(await Promise.all(
-        INTEGRATED_PROJECTS.slice(start, start + 4).map(async (project) => {
+        selected.slice(start, start + 4).map(async (project) => {
           const product = products?.find((p) => p.slug === project.slug)
           if (!product) return { slug: project.slug, status: 'missing' }
           if (!project.url) return { slug: project.slug, status: 'unpublished' }
@@ -29,25 +31,9 @@ export async function collectProjectHealth() {
             message = 'Não foi possível obter uma resposta em até 12 segundos.'
           try {
             // Only the reviewed fixed URLs above are fetched; never a user-supplied URL.
-            const response = await fetch(project.url, {
-              cache: 'no-store',
-              redirect: 'follow',
-              signal: AbortSignal.timeout(12_000),
-              headers: { 'user-agent': 'GrupoMF-Monitor/1.0' },
-            })
-            const protectedPage =
-              new URL(response.url).hostname === 'vercel.com' ||
-              response.status === 401 ||
-              response.status === 403
-            status = protectedPage
-              ? 'unstable'
-              : response.ok
-                ? 'online'
-                : 'offline'
-            message = protectedPage
-              ? 'Acesso protegido; disponibilidade interna não verificada.'
-              : `Página pública: HTTP ${response.status}. Não verifica banco, login ou pagamentos.`
-            await response.body?.cancel()
+            const check = await probeProduct(project.slug, project.url)
+            status = check.status
+            message = check.message
           } catch {
             /* Failure is recorded, never converted to a successful measurement. */
           }
@@ -55,7 +41,7 @@ export async function collectProjectHealth() {
             .from('mf_system_health')
             .insert({
               product_id: product.id,
-              service: 'website',
+              service: healthService(project.slug),
               status,
               latency_ms: Date.now() - began,
               message,
@@ -91,7 +77,7 @@ export async function getProjectIntegrations(slugs?: string[]) {
           .from('mf_system_health')
           .select('status,latency_ms,message,checked_at')
           .eq('product_id', product.id)
-          .eq('service', Object.hasOwn(LOCAL_METRICS, project.slug) ? 'api' : 'website')
+          .eq('service', healthService(project.slug))
           .order('checked_at', { ascending: false })
           .limit(1)
           .maybeSingle(),

@@ -40,8 +40,9 @@ for (const a of catalog.COMPANY_AGENTS) {
     id = manager.managerId
   }
 }
-assert.equal(config.INTEGRATED_PROJECTS.length, 16)
-assert.equal(new Set(config.INTEGRATED_PROJECTS.map((p) => p.slug)).size, 16)
+const slugs = new Set(config.INTEGRATED_PROJECTS.map(p => p.slug))
+assert.equal(slugs.size, config.INTEGRATED_PROJECTS.length)
+for (const slug of ['atenda','eme-select','eme-spatial','editormf','central-de-trading']) assert(slugs.has(slug))
 const valid = {
   version: 1,
   source: 'Supabase',

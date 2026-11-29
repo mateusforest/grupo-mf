@@ -1,0 +1,46 @@
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { getAuthenticatedUser } from '@/lib/auth/session'
+import { canUseCommercialCenter, canUseTeamApi } from '@/lib/company/owner'
+import { directorBoard, directorSettings } from '@/lib/company/director'
+import { DirectorControls } from '@/components/company/director-controls'
+
+export const dynamic = 'force-dynamic'
+export const metadata = { title:'Dot · Diretor IA | Grupo MF', robots:{index:false,follow:false} }
+const money = (cents:number) => (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
+const when = (iso:string) => new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})
+
+export default async function DirectorPage() {
+  const user = await getAuthenticatedUser()
+  if (!user || !canUseCommercialCenter(user.id)) notFound()
+  const [board,settings] = await Promise.all([directorBoard(user.id),directorSettings(user.id)])
+  return <div className="mf-workspace">
+    <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Operação dos sete projetos do Grupo MF</p></header>
+    <section className="rounded-xl bg-sidebar p-5 text-white"><h2 className="text-lg font-semibold">Entrada da BMW M3 CS · 25/12/2026</h2>
+      <p className="mt-2">{money(board.goal.balanceCents)} de {money(board.goal.targetCents)} · Faltam {money(board.goal.gapCents)}</p>
+      <progress aria-label="Entrada reservada" className="my-3 block h-2 w-full accent-[#a9e4f7]" value={board.goal.progress} max={100}/>
+      <Link href="/meta-w" className="text-sm underline">Conferir saldo e oportunidades</Link></section>
+    <section className="space-y-3 rounded-xl border bg-card p-5"><h2 className="text-lg font-semibold">Rotina do diretor</h2>
+      <p className="text-sm">Conexões públicas verificadas de hora em hora. Parecer diário por IA {settings.enabled?'ativado':'desativado'}.</p>
+      <p className="text-sm text-muted-foreground">Ao gerar ou ativar o parecer, a OpenAI recebe a meta, as fichas e os indicadores dos projetos pelo cofre da sua conta. Até uma chamada por dia, com consumo de créditos.</p>
+      <DirectorControls enabled={settings.enabled} canRun={canUseTeamApi(user.id)} />
+      {settings.runs.length ? <div className="space-y-2">{settings.runs.map((r,i)=><details key={r.date} open={i===0} className="rounded-md border p-3">
+        <summary className="cursor-pointer font-medium">{r.date.split('-').reverse().join('/')} · {r.status==='completed'?'Parecer disponível':r.status==='failed'?'Falha na análise':Date.now()-Date.parse(r.started)>120000?'Execução sem resultado confirmado':'Em análise'}</summary>
+        {r.text && <p className="mt-3 whitespace-pre-wrap text-sm">{r.text}</p>}</details>)}</div>:<p className="text-sm text-muted-foreground">Ainda não há parecer registrado nesta conta.</p>}
+    </section>
+    <section><h2 className="mb-3 text-xl font-semibold">Próximos passos por projeto</h2><div className="grid gap-3 lg:grid-cols-2">
+      {board.rows.map(row=><article key={row.slug} className="space-y-3 rounded-xl border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-semibold">{row.name}</h3><span className="rounded-md bg-muted px-2 py-1 text-xs">{row.label}</span></div>
+        <p className="text-sm">{row.evidence} {row.checked && <small className="text-muted-foreground">{when(row.checked)}</small>}</p>
+        <div><h4 className="text-xs font-semibold text-muted-foreground">Próximo passo comercial</h4><p>{row.next}</p></div>
+        {row.savedAction && row.savedAction!==row.next && <details className="text-sm"><summary>Ação registrada na ficha</summary><p>{row.savedAction}</p></details>}
+        <p className="text-sm text-muted-foreground">{row.contacts} contatos em aberto · {row.due} retornos até hoje</p>
+        <div className="flex flex-wrap gap-4 text-sm underline">
+          {row.inPortfolio && <Link href={'/central?projeto='+row.slug}>Abrir ficha</Link>}
+          {row.inPortfolio && <Link href={'/clientes?projeto='+row.slug+'#prospeccao'}>Trabalhar contatos</Link>}
+          {row.slug==='ventra-mini' && <a href="/api/diretor/material" target="_blank" rel="noreferrer">Abrir simulação de fluxo</a>}
+          {row.slug==='editormf' && <Link href="/editor-mf">Abrir editor</Link>}
+          {row.slug==='central-de-trading' && <Link href="/central-trading#mesa">Abrir mesa</Link>}
+        </div></article>)}</div></section>
+  </div>
+}

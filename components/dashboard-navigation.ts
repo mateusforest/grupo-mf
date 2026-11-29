@@ -19,6 +19,7 @@ import {
 
 const navigation = [
   { name: 'Overview', href: '/', icon: LayoutDashboard },
+  { name: 'Diretor IA', href: '/diretor', icon: Sparkles, ownerOnly: true },
   { name: 'Central comercial', href: '/central', icon: BriefcaseBusiness, ownerOnly: true },
   { name: 'Central Trading', href: '/central-trading', icon: CandlestickChart, ownerOnly: true },
   { name: 'Editor MF', href: '/editor-mf', icon: Clapperboard, ownerOnly: true },
