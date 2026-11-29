@@ -1,3 +1,5 @@
+import { getAuthenticatedUser } from '@/lib/auth/session'
+import { canUseTeamApi } from '@/lib/company/owner'
 import {
   Building2,
   Palette,
@@ -16,6 +18,7 @@ import { Separator } from '@/components/ui/separator'
 import { getDashboardSettingsData } from '@/lib/mf-control/settings'
 
 export default async function ConfiguracoesPage() {
+  const user = await getAuthenticatedUser()
   const settings = await getDashboardSettingsData()
 
   return (
@@ -27,6 +30,7 @@ export default async function ConfiguracoesPage() {
         </p>
       </div>
 
+      {canUseTeamApi(user?.id) && <a className="inline-flex rounded-md border px-4 py-2 font-medium" href="/empresa/equipe">Abrir equipe Claude + Codex</a>}
       <Tabs defaultValue="grupo" className="space-y-6">
         <TabsList className="flex-wrap">
           <TabsTrigger value="grupo" className="gap-2">

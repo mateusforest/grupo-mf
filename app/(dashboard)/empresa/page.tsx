@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
 import { CompanyConsole } from '@/components/company/company-console'
 import { getAuthenticatedUser } from '@/lib/auth/session'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi, isCompanyOwnerId } from '@/lib/company/owner'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { TASK_STATUS } from '@/lib/company/catalog'
 import { getCompanyTasks } from '@/lib/company/server'
@@ -18,6 +18,7 @@ export default async function CompanyPage() {
     if (error) throw error
     return <section className="space-y-4 p-6">
       <h1 className="text-2xl font-semibold">Minhas tarefas</h1>
+      {canUseTeamApi(user.id) && <a className="inline-flex rounded-md border px-4 py-2 font-medium" href="/empresa/equipe">Abrir equipe Claude + Codex</a>}
       {data.length === 0 && <p>Nenhuma tarefa registrada nesta conta.</p>}
       <ul className="space-y-3">{data.map(task => <li key={task.id} className="rounded-lg border p-4">
         <p>{task.prompt}</p>
@@ -44,6 +45,8 @@ export default async function CompanyPage() {
   const revenue = selected.filter((p) => p.revenue !== null),
     mrr = selected.filter((p) => p.mrr !== null)
   return (
+    <>
+    <a className="inline-flex rounded-md border px-4 py-2 font-medium" href="/empresa/equipe">Abrir equipe Claude + Codex</a>
     <CompanyConsole
       initialTasks={tasks}
       projects={projects}
@@ -59,6 +62,6 @@ export default async function CompanyPage() {
         process.env.MF_AGENT_MODEL &&
         (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN),
       )}
-    />
+    /></>
   )
 }

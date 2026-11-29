@@ -1,5 +1,5 @@
 import 'server-only'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi } from '@/lib/company/owner'
 import {
   listProviders, ProviderError, requestProviderText, resolveProviderCredential, type ProviderStatus,
 } from '@/lib/central/providers'
@@ -21,7 +21,7 @@ function availability(actor: TeamActor, status: ProviderStatus) {
 }
 
 export async function teamAvailability(ownerId: string, _gateway: string | null, protocol: TeamProtocol = 'api') {
-  if (!isCompanyOwnerId(ownerId)) throw new ProviderError(403, 'Acesso reservado ao titular.')
+  if (!canUseTeamApi(ownerId)) throw new ProviderError(403, 'Acesso reservado ao titular.')
   if (protocol === 'legacy') return []
   const statuses = await listProviders(ownerId, false, ['anthropic', 'openai'])
   return actors.map(actor => availability(actor, statuses.find(s => s.id === roles[actor].provider)!))
@@ -30,7 +30,7 @@ export async function teamAvailability(ownerId: string, _gateway: string | null,
 export async function runTeamStep({ ownerId, actor, instruction, context, protocol = 'api' }: {
   ownerId: string; actor: TeamActor | 'grok'; instruction: string; context: string; gateway: string | null; protocol?: TeamProtocol
 }) {
-  if (!isCompanyOwnerId(ownerId)) throw new ProviderError(403, 'Acesso reservado ao titular.')
+  if (!canUseTeamApi(ownerId)) throw new ProviderError(403, 'Acesso reservado ao titular.')
   if (protocol === 'legacy') throw new ProviderError(409, 'Esta rodada foi arquivada e está disponível para consulta.')
   if (protocol !== 'api' || (actor !== 'claude' && actor !== 'codex') || typeof instruction !== 'string' ||
       !instruction.trim() || instruction.length > 8000 || typeof context !== 'string' || context.length > 45000) {

@@ -1,6 +1,6 @@
 import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi } from '@/lib/company/owner'
 import {
   generateProviderDraft, listProviders, ProviderError,
   removeProviderKey, verifyDirectProvider, writeProviderKey,
@@ -20,7 +20,7 @@ function handleError(error: unknown) {
 async function owner() {
   const user = await getAuthenticatedUser({ throwOnUnavailable: true })
   if (!user) throw new ProviderError(401, 'Entre no portal para acessar a central.')
-  if (!isCompanyOwnerId(user.id)) throw new ProviderError(403, 'Acesso reservado ao titular.')
+  if (!canUseTeamApi(user.id)) throw new ProviderError(403, 'Acesso reservado ao titular.')
   return user.id
 }
 export async function GET() {

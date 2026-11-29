@@ -9,7 +9,7 @@ export const maxDuration = 240
 export function POST(request: Request) {
   return handleCallback<TeamWork>(async (work, metadata) => {
     if (metadata.topicName !== 'central-equipe') return
-    await processTeamWork(requireEnvValue('MF_COMPANY_OWNER_ID'), work)
+    await processTeamWork(work.accountId ?? requireEnvValue('MF_COMPANY_OWNER_ID'), work)
   }, {
     visibilityTimeoutSeconds: 240,
     retry: (_error, metadata) => ({ afterSeconds: Math.min(15 * metadata.deliveryCount, 180) }),

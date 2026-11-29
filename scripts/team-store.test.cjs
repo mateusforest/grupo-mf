@@ -52,7 +52,7 @@ function fixture() {
 
   const mocks = {
     'server-only': {},
-    '@/lib/company/owner': { isCompanyOwnerId: id => id === owner },
+    '@/lib/company/owner': { canUseTeamApi: id => id === owner, isCompanyOwnerId: id => id === owner },
     '@/lib/env': { requireEnvValue(name) { assert.equal(name, 'MF_GOAL_STORAGE_KEY'); return secret } },
     '@/lib/supabase/admin': { createSupabaseAdminClient: () => ({ storage: { from(name) {
       assert.equal(name, 'mf-personal-goals')

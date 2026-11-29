@@ -1,7 +1,8 @@
 import 'server-only'
 
 import { brotliDecompressSync } from 'node:zlib'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+import { canUseTeamApi, isCompanyOwnerId } from '@/lib/company/owner'
 import { requireEnvValue } from '@/lib/env'
 import { changePersonalGoal, GoalCommandError, readPersonalGoal } from '@/lib/meta-w-server'
 import { applyCentralCommand, CentralConflict, centralState, projectCatalog } from './core'
@@ -36,4 +37,33 @@ export async function updateCentral(ownerId: string, command: unknown): Promise<
     }
   })
   return goal ? centralState(goal, projects) : null
+}
+
+export async function memberProjects(id: string): Promise<CentralProject[]> {
+  if (!canUseTeamApi(id)) return []
+  const db = createSupabaseAdminClient()
+  const [catalog, tasks] = await Promise.all([
+    db.from('mf_products').select('slug,name,description').order('name'),
+    db.from('mf_agent_tasks').select('prompt').eq('actor_id', id).order('created_at', { ascending: false }),
+  ])
+  if (catalog.error || tasks.error) throw catalog.error || tasks.error
+  const projects = new Map<string, CentralProject>()
+  for (const row of catalog.data) {
+    projects.set(row.name, { id: row.slug, name: row.name, offer: row.description?.slice(0, 600) || row.name,
+      buyer: 'Público a confirmar', nextAction: 'Definir a próxima ação no briefing.', evidence: 'Catálogo do portal', readiness: 'qualify' })
+  }
+  const seen = new Set<string>()
+  for (const task of tasks.data) {
+    const match = /^([^|]{1,100}) \| (.+)/.exec(task.prompt)
+    if (!match || seen.has(match[1])) continue
+    const [, name, action] = match
+    seen.add(name)
+    const prev = projects.get(name)
+    const slug = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    if (!slug || slug.length > 75) continue
+    projects.set(name, { id: prev?.id ?? 'task-' + slug, name, offer: prev?.offer ?? name,
+      buyer: prev?.buyer ?? 'Público a confirmar', nextAction: action.slice(0, 600), readiness: 'qualify',
+      evidence: 'Tarefa da conta', ...(name === 'Mesa de trade' ? { kind: 'trading' as const } : {}) })
+  }
+  return [...projects.values()].sort((a, b) => Number(seen.has(b.name)) - Number(seen.has(a.name)) || a.name.localeCompare(b.name))
 }

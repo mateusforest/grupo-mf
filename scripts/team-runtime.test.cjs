@@ -18,7 +18,7 @@ function load(name, dependencies, fetch) {
 
 function fixture() {
   const owner = 'test-owner'
-  const ownerAuth = { isCompanyOwnerId: id => id === owner }
+  const ownerAuth = { canUseTeamApi: id => id === owner, isCompanyOwnerId: id => id === owner }
   const env = { ANTHROPIC_API_KEY: randomBytes(24).toString('hex'), OPENAI_API_KEY: randomBytes(24).toString('hex'),
     MF_GOAL_STORAGE_KEY: randomBytes(32).toString('hex') }
   const files = new Map()

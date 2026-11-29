@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { createCipheriv, createDecipheriv, hkdfSync, randomBytes, randomUUID } from 'node:crypto'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi } from '@/lib/company/owner'
 import { requireEnvValue } from '@/lib/env'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { TEAM_PROVIDERS, type TeamClaim, type TeamProject, type TeamRun, type TeamStep, type TeamStepResult } from './team-types'
@@ -23,7 +23,7 @@ export class TeamStoreError extends Error {
 }
 
 function validateOwnerProject(ownerId: string, projectId: string) {
-  if (!isCompanyOwnerId(ownerId)) throw new TeamStoreError(404, 'Equipe indisponível.')
+  if (!canUseTeamApi(ownerId)) throw new TeamStoreError(404, 'Equipe indisponível.')
   if (typeof projectId !== 'string' || projectId.length > 80 || !SLUG.test(projectId)) {
     throw new TeamStoreError(400, 'Projeto inválido.')
   }

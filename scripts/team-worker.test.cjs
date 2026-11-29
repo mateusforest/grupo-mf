@@ -4,10 +4,10 @@ const fs = require('node:fs')
 const path = require('node:path')
 const ts = require('typescript')
 
-function fixture() {
+function fixture(accountId) {
   const state = { protocol: 'api', id: 'session-id', projectId: 'fixture', project: { id: 'fixture', name: 'Projeto simulado', offer: 'Estudo-piloto', buyer: 'Compras', nextAction: 'Validar escopo' },
     goal: 'Preparar proposta', steps: ['anthropic', 'openai'].map((provider, index) => ({ provider, index, attempts: 0, status: 'pending' })) }
-  const initial = { projectId: state.projectId, runId: state.id, step: 0, retry: false, expectedAttempts: 0 }
+  const initial = { ...(accountId ? { accountId } : {}), projectId: state.projectId, runId: state.id, step: 0, retry: false, expectedAttempts: 0 }
   const messages = [], calls = []
   const flags = { failPublish: false, failModel: false, claims: 0, saves: 0 }
   const database = {
@@ -49,7 +49,7 @@ function fixture() {
     assert.ok(Object.hasOwn(deps, id), 'Dependência inesperada: ' + id)
     return deps[id]
   }, exported)
-  return { initial, state, calls, flags, messages, run: msg => exported.processTeamWork('owner', msg) }
+  return { initial, state, calls, flags, messages, run: msg => exported.processTeamWork(msg.accountId ?? 'owner', msg) }
 }
 
 test('Claude começa e o Codex consolida a primeira entrega via API direta', async () => {
@@ -126,4 +126,12 @@ test('o contexto da mesa usa a ficha e as regras sem expor lançamentos ou conta
     assert.match(call.instruction,/regras/)
     assert.equal(call.gateway,null)
   }
+})
+
+test('a segunda etapa mantém a conta que iniciou a rodada', async () => {
+  const f = fixture('member')
+  await f.run(f.initial)
+  assert.equal(f.messages[0].accountId, 'member')
+  await f.run(f.messages.shift())
+  assert.deepEqual(f.calls.map(call => call.ownerId), ['member', 'member'])
 })

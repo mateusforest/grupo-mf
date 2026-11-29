@@ -1,11 +1,11 @@
 import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { ProviderError } from '@/lib/central/providers'
-import { readCentral } from '@/lib/central/server'
+import { readCentral, memberProjects } from '@/lib/central/server'
 import { enqueueTeamStep } from '@/lib/central/team-queue'
 import { teamAvailability } from '@/lib/central/team-runtime'
 import { createTeamRun, getTeamRun, listTeamRuns, TeamStoreError } from '@/lib/central/team-store'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi, isCompanyOwnerId } from '@/lib/company/owner'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -20,7 +20,7 @@ function failure(error: unknown) {
 async function owner() {
   const user = await getAuthenticatedUser({ throwOnUnavailable: true })
   if (!user) throw new TeamStoreError(401, 'Entre no portal para acessar a equipe.')
-  if (!isCompanyOwnerId(user.id)) throw new TeamStoreError(403, 'Acesso reservado ao titular.')
+  if (!canUseTeamApi(user.id)) throw new TeamStoreError(403, 'Acesso reservado ao titular.')
   return user.id
 }
 
@@ -74,8 +74,9 @@ export async function POST(request: Request) {
     const missing = actors.filter(actor => remaining.includes(actor.actor) && !actor.configured)
     if (missing.length) return json({ error: missing.map(actor => actor.reason || `Configure ${actor.actor} no cofre.`).join(' ') }, 409)
     if (!run) {
-      const central = await readCentral(id)
-      const project = central?.projects.find(item => item.id === projectId)
+      const central = isCompanyOwnerId(id) ? await readCentral(id) : null
+      const projects = central?.projects ?? (isCompanyOwnerId(id) ? [] : await memberProjects(id))
+      const project = projects.find(item => item.id === projectId)
       if (!project) return json({ error: 'Projeto não encontrado na central.' }, 404)
       const desk = project.kind === 'trading' ? central?.tradeDesks[project.id] : undefined
       run = await createTeamRun(id, desk ? { ...project, desk } : project, body.goal, runId)
@@ -84,7 +85,7 @@ export async function POST(request: Request) {
     const target = run.steps[isStart ? 0 : expectedStep]
     if (isStart && target.status !== 'pending') return json({ run })
     try {
-      await enqueueTeamStep({ projectId, runId: run.id, step: target.index, expectedAttempts: target.attempts,
+      await enqueueTeamStep({ ...(isCompanyOwnerId(id) ? {} : { accountId: id }), projectId, runId: run.id, step: target.index, expectedAttempts: target.attempts,
         retry: !isStart && target.status !== 'pending' }, !isStart && recoverPending)
     } catch {
       return json({ error: 'A rodada está salva. Atualize o histórico. Se continuar aguardando por dois minutos, use Retomar.' }, 503)
