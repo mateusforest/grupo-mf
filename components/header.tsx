@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -125,18 +126,20 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel>
-                <div className="flex flex-col">
-                  <span>MF Control Center</span>
-                  <span className="font-normal text-muted-foreground">
-                    {userEmail ?? 'Usuário autenticado'}
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>
+                  <span className="flex flex-col">
+                    <span>MF Control Center</span>
+                    <span className="break-all font-normal text-muted-foreground">
+                      {userEmail ?? 'Usuário autenticado'}
+                    </span>
                   </span>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem>Perfil</DropdownMenuItem>
-              <DropdownMenuItem>Configurações</DropdownMenuItem>
-              <DropdownMenuItem onClick={() => router.push('/recuperar-senha')}>Recuperar senha</DropdownMenuItem>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem>Perfil</DropdownMenuItem>
+                <DropdownMenuItem>Configurações</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push('/recuperar-senha')}>Recuperar senha</DropdownMenuItem>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive"
