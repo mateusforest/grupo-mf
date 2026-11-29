@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
+import { TradingBacktests } from '@/components/trading-backtests'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
@@ -61,8 +62,9 @@ export async function LocalWorkspace({ app }: { app: 'editormf' | 'central-de-tr
     <header className="flex flex-wrap items-center justify-between gap-4"><div>
       <h1 className="text-3xl font-semibold">{trading ? 'Central Trading' : 'Editor MF'}</h1>
       <p className="mt-1 text-muted-foreground">{trading ? 'Mesas, simulações e pesquisa de estratégias.' : 'Edição de vídeo e foto, produção de conteúdo e captação.'}</p></div>
-      <a className="rounded-lg bg-primary px-4 py-2 font-medium text-primary-foreground" href={base} target="_blank" rel="noreferrer">Abrir {trading ? 'mesa local' : 'editor local'} ↗</a>
+      <a className="rounded-lg border px-4 py-2 font-medium" href={base} target="_blank" rel="noreferrer">Abrir {trading ? 'mesa local' : 'editor local'} ↗</a>
     </header>
+    {trading && <TradingBacktests />}
     <section className="rounded-xl border bg-card p-5"><div className="flex flex-wrap justify-between gap-2">
       <h2 className="text-lg font-semibold">{label}</h2><a href={path} className="underline">Atualizar indicadores</a></div>
       {health && <p className="text-sm text-muted-foreground">Última verificação em {date(health.checked_at)} · Brasília</p>}
