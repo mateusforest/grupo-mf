@@ -1,3 +1,4 @@
+import { PasswordForm } from './password-form'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseTeamApi } from '@/lib/company/owner'
 import {
@@ -179,6 +180,7 @@ export default async function ConfiguracoesPage() {
         </TabsContent>
 
         <TabsContent value="seguranca" className="space-y-6">
+          <PasswordForm />
           <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="font-semibold">Segurança</h3>
             <p className="text-sm text-muted-foreground">Somente status de configuração, sem tokens ou segredos</p>
