@@ -5,5 +5,7 @@ export function isCompanyOwnerId(userId: string | undefined) {
 }
 
 export function canUseTeamApi(userId: string | undefined) {
-  return isCompanyOwnerId(userId) || Boolean(userId && userId === process.env.MF_TEAM_MEMBER_ID)
+  if (!userId) return false
+  const members = (process.env.MF_TEAM_MEMBER_IDS ?? '').split(',').map(id => id.trim())
+  return isCompanyOwnerId(userId) || userId === process.env.MF_TEAM_MEMBER_ID || members.includes(userId)
 }
