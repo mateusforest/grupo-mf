@@ -5,6 +5,7 @@ import { directorSettings, runDirector, setDirectorSchedule, ventraMaterial } fr
 import { collectProjectHealth } from '@/lib/mf-control/integrations'
 import { featuredIds } from '@/lib/central/portfolio'
 import { todayInSaoPaulo } from '@/lib/meta-w'
+import { recoverDirectorOperations } from '@/lib/company/director-operations'
 
 export const maxDuration = 120
 const reply = (text:string,status=200) => Response.json({message:text},{status,headers:{'Cache-Control':'private, no-store'}})
@@ -35,6 +36,7 @@ export async function GET(request:Request) {
   if (!matchesSecret(request.headers.get('authorization'), process.env.CRON_SECRET && 'Bearer ' + process.env.CRON_SECRET)) return reply('Acesso indisponível.',401)
   const ids = [...new Set([process.env.MF_CENTRAL_HUB_ID,process.env.MF_COMPANY_OWNER_ID].filter((v):v is string=>Boolean(v)))]
   const results = await Promise.allSettled(ids.map(async id => {
+    await recoverDirectorOperations(id)
     const state = await directorSettings(id)
     if (state.enabled && !state.runs.some(r => r.date === todayInSaoPaulo())) await runDirector(id)
   }))

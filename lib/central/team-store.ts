@@ -108,7 +108,7 @@ function field(value: unknown, limit: number, label: string) {
   return value.trim()
 }
 
-export async function createTeamRun(ownerId: string, project: TeamProject, goal: string, runId: string): Promise<TeamRun> {
+export async function createTeamRun(ownerId: string, project: TeamProject, goal: string, runId: string, coordinator?: 'dot'): Promise<TeamRun> {
   const ctx = context(ownerId, project?.id, runId)
   const normalizedGoal = field(goal, 2000, 'o objetivo')
   const snapshot: TeamProject = { id: project.id, ...(project.kind === 'trading' ? { kind: project.kind } : {}), name: field(project.name, 100, 'o nome do projeto'), offer: field(project.offer, 600, 'a oferta'),
@@ -119,13 +119,14 @@ export async function createTeamRun(ownerId: string, project: TeamProject, goal:
   }
   const now = new Date().toISOString()
   const run: StoredRun = { protocol: 'api', id: ctx.id, projectId: project.id, project: snapshot, goal: normalizedGoal,
+    ...(coordinator ? { coordinator } : {}),
     createdAt: now, updatedAt: now, steps: TEAM_PROVIDERS.map((provider, index) => ({ provider, index, status: 'pending', attempts: 0 })) }
   const store = getStore()
   if (await writeOnce(store, ctx, ctx.manifest, run)) return visible(run)
   const saved = await readLatest(store, ctx)
   if (!saved) throw new Error('Sessão indisponível após criação.')
   if (saved.run.protocol !== 'api') throw new TeamStoreError(409, 'Esta rodada está arquivada. Abra uma nova rodada por API.')
-  if (saved.run.goal !== normalizedGoal) throw new TeamStoreError(409, 'Este identificador já foi usado para outro objetivo.')
+  if (saved.run.goal !== normalizedGoal || saved.run.coordinator !== coordinator) throw new TeamStoreError(409, 'Este identificador já foi usado para outra tarefa.')
   return visible(saved.run)
 }
 
@@ -169,6 +170,18 @@ async function update(ctx: Context, change: (run: StoredRun) => StoredRun): Prom
     if (await writeOnce(store, ctx, `${ctx.revisions}/${revision}`, run)) return run
   }
   throw new TeamStoreError(409, 'A sessão recebeu outras alterações. Atualize para continuar.')
+}
+
+export async function approveTeamDelivery(ownerId: string, projectId: string, runId: string): Promise<TeamRun> {
+  const saved = await update(context(ownerId, projectId, runId), run => {
+    if (run.protocol !== 'api' || visible(run).status !== 'completed' || !run.steps.at(-1)?.text) {
+      throw new TeamStoreError(409, 'Aguarde a entrega final do Codex antes de aprovar.')
+    }
+    if (run.approval) return run
+    const at = new Date().toISOString()
+    return { ...run, approval: { at }, updatedAt: at }
+  })
+  return visible(saved)
 }
 
 export async function claimTeamStep(ownerId: string, projectId: string, runId: string, retry: boolean,

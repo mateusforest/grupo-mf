@@ -193,6 +193,25 @@ test('encrypted three-agent archives are readable but stale completions and clai
   assert.deepEqual([...objects.values()][0],snapshot)
 })
 
+test('a entrega do Dot só pode ser aprovada após as duas etapas e a decisão é persistida uma única vez', async () => {
+  const {api, owner, objects} = fixture()
+  const run = await api.createTeamRun(owner,project,'Preparar proposta',randomUUID(),'dot')
+  const args = [owner, project.id, run.id]
+  assert.equal(run.coordinator,'dot')
+  for (const index of [0,1]) {
+    await assert.rejects(api.approveTeamDelivery(...args),{status:409})
+    const claim = await api.claimTeamStep(...args,false,index)
+    await api.finishTeamStep(...args,claim.token,{ok:true,model:'teste',text:'Entrega '+index})
+  }
+  await assert.rejects(api.approveTeamDelivery(randomUUID(),project.id,run.id),{status:404})
+  const approved = await api.approveTeamDelivery(...args)
+  assert.ok(approved.approval.at)
+  const writes = objects.size
+  assert.deepEqual((await api.approveTeamDelivery(...args)).approval,approved.approval)
+  assert.equal(objects.size,writes)
+  assert.deepEqual(await api.getTeamRun(...args),approved)
+})
+
 test('desk snapshots keep only approved rules, stage and review date', async () => {
   const {api, owner} = fixture()
   const profile = {stage:'demo',rules:'Somente dados simulados',nextReview:'2026-12-02'}

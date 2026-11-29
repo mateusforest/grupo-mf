@@ -4,7 +4,7 @@ import { ProviderError } from '@/lib/central/providers'
 import { readCentral, memberProjects, updateCentral } from '@/lib/central/server'
 import { enqueueTeamStep } from '@/lib/central/team-queue'
 import { teamAvailability } from '@/lib/central/team-runtime'
-import { createTeamRun, getTeamRun, listTeamRuns, TeamStoreError } from '@/lib/central/team-store'
+import { approveTeamDelivery, createTeamRun, getTeamRun, listTeamRuns, TeamStoreError } from '@/lib/central/team-store'
 import { canUseTeamApi, canUseCommercialCenter, isCompanyOwnerId } from '@/lib/company/owner'
 
 export const dynamic = 'force-dynamic'
@@ -47,6 +47,10 @@ export async function POST(request: Request) {
     if (raw.length > 12_000) return json({ error: 'O pedido excede o tamanho permitido.' }, 413)
     let body
     try { body = JSON.parse(raw) } catch { return json({ error: 'Pedido inválido.' }, 400) }
+    if (body?.action === 'approveDelivery') {
+      if (!canUseCommercialCenter(id)) return json({ error: 'Aprovação indisponível para esta conta.' }, 403)
+      return json({ run: await approveTeamDelivery(id, body.projectId, body.runId) })
+    }
     if (body?.approveUsage !== true) return json({ error: 'Autorize o uso dos serviços para esta rodada.' }, 400)
     const { action, projectId, runId, expectedStep, expectedAttempts } = body
     if (!['start', 'resume'].includes(action)) return json({ error: 'Escolha iniciar ou retomar a rodada.' }, 400)
@@ -54,12 +58,14 @@ export async function POST(request: Request) {
     let run = await getTeamRun(id, projectId, runId)
     if (run && run.protocol !== 'api') return json({ error: 'Rodada arquivada. Use o objetivo em uma nova rodada por API.' }, 409)
     const isStart = action === 'start'
+    const coordinator = body.coordinator === 'dot' ? 'dot' : undefined
+    if (coordinator && (!isStart || body.operation !== true)) return json({ error: 'Tarefa do diretor inválida.' }, 400)
     if (body.operation === true && (!isStart || !canUseCommercialCenter(id))) return json({ error: 'Operação indisponível para esta conta.' }, 403)
     if (isStart) {
       if (typeof body.goal !== 'string' || !body.goal.trim() || body.goal.trim().length > 2000) {
         return json({ error: 'Informe um objetivo de até 2.000 caracteres.' }, 400)
       }
-      if (run && run.goal !== body.goal.trim()) return json({ error: 'Esta rodada pertence a outro objetivo.' }, 409)
+      if (run && (run.goal !== body.goal.trim() || run.coordinator !== coordinator)) return json({ error: 'Esta rodada pertence a outra tarefa.' }, 409)
       if (run && run.steps[0].status !== 'pending') return json({ run })
     } else if (!run) return json({ error: 'Rodada não encontrada.' }, 404)
 
@@ -83,7 +89,7 @@ export async function POST(request: Request) {
         await updateCentral(id, { action: 'startOperation', projectId: project.id })
       }
       const desk = project.kind === 'trading' ? central?.tradeDesks[project.id] : undefined
-      run = await createTeamRun(id, desk ? { ...project, desk } : project, body.goal, runId)
+      run = await createTeamRun(id, desk ? { ...project, desk } : project, body.goal, runId, coordinator)
     }
 
     const target = run.steps[isStart ? 0 : expectedStep]

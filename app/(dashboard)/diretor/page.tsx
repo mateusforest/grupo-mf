@@ -4,22 +4,41 @@ import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseCommercialCenter, canUseTeamApi } from '@/lib/company/owner'
 import { directorBoard, directorSettings } from '@/lib/company/director'
 import { DirectorControls } from '@/components/company/director-controls'
+import { TeamPanel } from '@/components/central/team-panel'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title:'Dot · Diretor IA | Grupo MF', robots:{index:false,follow:false} }
 const money = (cents:number) => (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const when = (iso:string) => new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})
 
-export default async function DirectorPage() {
+export default async function DirectorPage({ searchParams }: { searchParams: Promise<{ projeto?: string }> }) {
   const user = await getAuthenticatedUser()
   if (!user || !canUseCommercialCenter(user.id)) notFound()
   const [board,settings] = await Promise.all([directorBoard(user.id),directorSettings(user.id)])
+  const { projeto } = await searchParams
+  const selected = board.rows.find(row => row.inPortfolio && row.slug === (projeto || 'eme-select')) ??
+    board.rows.find(row => row.inPortfolio && row.slug === 'eme-select') ?? board.rows.find(row => row.inPortfolio)
+  const canOperate = canUseTeamApi(user.id)
+  const briefing = selected && [
+    'Prepare uma entrega comercial para avançar a entrada da M3 até 25/12/2026.',
+    'Ação da ficha: ' + (selected.savedAction || selected.next),
+    'Última verificação: ' + selected.label + (selected.checked ? ' em '+when(selected.checked) : '') + '. ' + selected.evidence.slice(0,350),
+    selected.slug === 'eme-select' ? 'Use o catálogo https://www.emeselect.com/ como material de demonstração. Identifique separadamente qualquer estudo de caso que ainda precise de verificação. Redija uma mensagem curta para uma imobiliária, com convite para demonstração e uma pergunta para qualificar o comprador.' :
+      'Prepare a oferta e um roteiro curto para validar a demanda com o público da ficha.',
+    'Indique a próxima ação e o critério de sucesso. Deixe o texto pronto para aprovação.',
+  ].join('\n')
   return <div className="mf-workspace">
     <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Operação dos sete projetos do Grupo MF</p></header>
     <section className="rounded-xl bg-sidebar p-5 text-white"><h2 className="text-lg font-semibold">Entrada da BMW M3 CS · 25/12/2026</h2>
       <p className="mt-2">{money(board.goal.balanceCents)} de {money(board.goal.targetCents)} · Faltam {money(board.goal.gapCents)}</p>
       <progress aria-label="Entrada reservada" className="my-3 block h-2 w-full accent-[#a9e4f7]" value={board.goal.progress} max={100}/>
       <Link href="/meta-w" className="text-sm underline">Conferir saldo e oportunidades</Link></section>
+    {selected && briefing && canOperate && <section id="operacao" className="space-y-3 rounded-xl border bg-card p-5">
+      <nav aria-label="Projeto da operação" className="flex flex-wrap gap-2">{board.rows.filter(row => row.inPortfolio).map(row =>
+        <Link key={row.slug} aria-current={selected.slug === row.slug ? 'page' : undefined} className={selected.slug === row.slug ? 'rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground' : 'rounded-md border px-3 py-2 text-sm'}
+          href={'/diretor?projeto='+row.slug+'#operacao'}>{row.name}</Link>)}</nav>
+      <TeamPanel key={selected.slug} project={{id:selected.slug,name:selected.name,kind:selected.slug==='central-de-trading'?'trading':undefined}} directorBrief={briefing}/>
+    </section>}
     <section className="space-y-3 rounded-xl border bg-card p-5"><h2 className="text-lg font-semibold">Rotina do diretor</h2>
       <p className="text-sm">Conexões públicas verificadas de hora em hora. Parecer diário por IA {settings.enabled?'ativado':'desativado'}.</p>
       <p className="text-sm text-muted-foreground">Ao gerar ou ativar o parecer, a OpenAI recebe a meta, as fichas e os indicadores dos projetos pelo cofre da sua conta. Até uma chamada por dia, com consumo de créditos.</p>

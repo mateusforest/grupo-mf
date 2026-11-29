@@ -19,6 +19,8 @@ export type TeamStep = {
 }
 
 export type TeamRun = {
+  coordinator?: 'dot'
+  approval?: { at: string }
   protocol?: 'api' | 'legacy'
   id: string
   projectId: string
