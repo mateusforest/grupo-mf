@@ -4,7 +4,8 @@ import { commercialPriority } from '@/lib/central/portfolio'
 import { canUseTeamApi } from '@/lib/company/owner'
 
 export async function ProjectWork({userId}: {userId: string}) {
-  const state = await readCentral(userId)
+  const state = await readCentral(userId).catch(() => undefined)
+  if (state === undefined) return <p role="status">Não foi possível carregar as próximas entregas nesta consulta.</p>
   if (!state) return null
   const featured = commercialPriority.flatMap(({id}) => state.projects.filter(p => p.id === id && !p.archivedDevelopment))
   if (!featured.length) return null

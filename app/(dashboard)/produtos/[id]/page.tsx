@@ -47,7 +47,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   }
 
   const user = await getAuthenticatedUser()
-  const central = user && await readCentral(user.id)
+  const central = user && await readCentral(user.id).catch(() => undefined)
   const project = central?.projects.find(p => p.id === product.slug && !p.archivedDevelopment)
   return (
     <div className="space-y-6">
@@ -68,6 +68,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </p>
       </div>
 
+      {central === undefined && <p role="status">Não foi possível carregar a ficha comercial nesta consulta.</p>}
       {project && <section className="rounded-xl border bg-card p-5">
         <h2 className="mb-4 text-lg font-semibold">Ficha comercial</h2>
         <dl className="grid gap-4 md:grid-cols-3">

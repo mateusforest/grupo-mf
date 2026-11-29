@@ -34,7 +34,7 @@ function formatDate(value: string | null) {
 
 export default async function FinanceiroPage() {
   const [finance, user] = await Promise.all([getFinanceDashboardData(), getAuthenticatedUser()])
-  const goal = user && await readPersonalGoal(user.id)
+  const goal = user && await readPersonalGoal(user.id).catch(() => undefined)
   const totals = goal && summarize(goal)
 
   return (
@@ -51,6 +51,7 @@ export default async function FinanceiroPage() {
         <MetricCard title="Lucro" value={formatCurrency(finance.estimatedProfit)} icon={<BarChart3 className="size-5" />} />
       </div>
 
+      {goal === undefined && <p role="status">Não foi possível consultar o saldo da meta pessoal.</p>}
       {totals && <section id="entrada-m3" className="rounded-xl border bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Entrada da M3 até 25/12</h2>
           <a href="/meta-w#w-opportunities" className="text-sm font-medium underline">Conferir recebimentos na Meta W</a></div>

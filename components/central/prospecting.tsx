@@ -21,6 +21,7 @@ export function Prospecting({ projects, leads, initialProject }: { projects: Pro
   const contacts = leads.filter(l => !projectId || l.projectId === projectId)
     .sort((a,b) => Number(a.stage === 'closed') - Number(b.stage === 'closed') || a.nextContact.localeCompare(b.nextContact))
   const available = projects.filter(p => !p.archivedDevelopment)
+  const due = contacts.filter(l => l.stage !== 'closed' && l.nextContact <= today).length
   const visibleProjects = projects.filter(p => !p.archivedDevelopment || leads.some(l => l.projectId === p.id))
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -54,7 +55,7 @@ export function Prospecting({ projects, leads, initialProject }: { projects: Pro
   }
   return <section id="prospeccao" className="space-y-4 rounded-xl border bg-card p-5 shadow-card">
     <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-lg font-semibold">Prospecção por projeto</h2>
-      <p className="text-sm text-muted-foreground">{contacts.filter(l => l.stage !== 'closed' && l.nextContact <= today).length} retornos até hoje</p></div>
+      <p className="text-sm text-muted-foreground">{due} {due === 1 ? 'retorno' : 'retornos'} até hoje</p></div>
       <label className="grid gap-1 text-sm">Filtrar por projeto<select value={projectId} disabled={Boolean(draft)} onChange={e => selectProject(e.target.value)} className="rounded-md border bg-background p-2">
         <option value="">Todos os projetos</option>{visibleProjects.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}</select></label></div>
     {!draft && available.length > 0 && <button className="rounded-md bg-primary px-3 py-2 text-sm text-primary-foreground" onClick={() => {
