@@ -2,6 +2,7 @@ import { createRequire } from 'node:module'
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+const playback = readFileSync(new URL('./desk-playback.jsx', import.meta.url), 'utf8')
 
 // Build from the installed private desk. Its compiled interface stays on the station.
 const root = resolve(process.argv[2])
@@ -17,7 +18,12 @@ const plugin = {
     if (file.endsWith('/src/main.tsx')) return source.replace('<BrowserRouter>', '<BrowserRouter basename="' + prefix + '/view">')
     if (file.endsWith('/src/api.ts')) return source.replace('await fetch(url,', "await fetch('" + prefix + "/data' + url.slice(4),")
       .replace('if (!r.ok)', "window.parent.postMessage({deskResponse:true,ok:r.ok,ms:Number(r.headers.get('X-MF-Roundtrip')),path:url.split('?')[0]},location.origin); if (!r.ok)")
-    if (file.endsWith('/src/pages/Visualizador.tsx')) return source
+    if (file.endsWith('/src/pages/Visualizador.tsx')) return (source + '\n' + playback)
+      .replace('setErro(null);\n    try { const s = await api.criar', 'setErro(null); setEsperando("enviando");\n    try { const s = await api.criar')
+      .replace('catch (e) { setErro((e as Error).message); }', 'catch (e) { setEsperando(null); setErro((e as Error).message); }')
+      .replaceAll('disabled={!!rodando}', 'disabled={!!rodando || !!esperando}')
+      .replace('api.candles(r.fonte, r.tf, 20000)', "fetch('/api/trading/desk/data/replay-candles/' + s.id).then(async r => { if (!r.ok) throw new Error('Não foi possível recuperar os candles históricos da execução.'); return r.json() })")
+      .replace('{velas.error ?', '<PortalPlayback trades={trades} onFocus={setFoco} covered={velas.data?.covered} />{velas.error ?')
       .replace('useState<Aba>("replay")', 'useState<Aba>(qs.get("aba")==="mercado" ? "mercado" : "replay")')
       .replace('api.candles("yf", tf, 3000)', 'api.candles("mt5", tf, 3000)')
       .replace('Ibovespa com a média de 9 períodos', 'WIN contínuo · candles fechados e média de 9 períodos')
@@ -36,4 +42,5 @@ const html = readFileSync(join(dist,'index.html'),'utf8')
 writeFileSync(join(out,'desk.html'), html)
 const score = readFileSync(join(root,'../backend/painel_mc.html'),'utf8')
   .replaceAll("'/api/", "'" + prefix + "/data/").replace('if(window.EventSource', 'if(false && window.EventSource')
+  .replace('.then(r=>r.json()).then(render)', ".then(r=>{parent.postMessage({deskResponse:true,ok:r.ok,ms:Number(r.headers.get('X-MF-Roundtrip')),path:'/api/painel/dados'},location.origin);if(!r.ok)throw Error();return r.json()}).then(j=>{vivo(true,'ao vivo (consulta a cada 3 s)');render(j)})")
 writeFileSync(join(out,'placar.html'), score)

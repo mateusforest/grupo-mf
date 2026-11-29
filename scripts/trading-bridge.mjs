@@ -1,5 +1,9 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { homedir } from 'node:os'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { gzipSync } from 'node:zlib'
 import { createClient } from '@supabase/supabase-js'
 import { seal, unseal } from '../lib/trading/bridge-wire.mjs'
@@ -15,6 +19,7 @@ const {url, anonKey, key, topic} = await bootstrap.json()
 const db = createClient(url, anonKey, {auth:{persistSession:false,autoRefreshToken:false}})
 const channel = db.channel(topic, {config:{broadcast:{ack:true}}})
 const recent = new Map()
+const candles = new Map()
 let active = 0
 
 async function execute(command) {
@@ -24,6 +29,18 @@ async function execute(command) {
     return {status:200, text:await readFile(join(process.argv[2],file),'utf8')}
   }
   if (!permitted(method, path, body)) return {status:403,text:'{"detail":"Comando indisponível"}'}
+  if (path.startsWith('/api/replay-candles/')) {
+    const id = path.split('/').at(-1)
+    if (!candles.has(id)) {
+      if (candles.size >= 4) candles.delete(candles.keys().next().value)
+      const python = join(homedir(),'trading','envs','quant','Scripts','python.exe')
+      const script = fileURLToPath(new URL('./replay-candles.py',import.meta.url))
+      candles.set(id, promisify(execFile)(python,['-I',script,id],{windowsHide:true,timeout:18000,maxBuffer:6200000})
+        .then(({stdout}) => ({status:200,text:stdout.trim()}))
+        .catch(error => { candles.delete(id); throw error }))
+    }
+    return candles.get(id)
+  }
   const resp = await fetch('http://127.0.0.1:8765' + path, {method, redirect:'error', signal:AbortSignal.timeout(18000),
     headers:{'Content-Type':'application/json'},body:body ? JSON.stringify(body) : undefined})
   const text = await resp.text()
