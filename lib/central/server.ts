@@ -23,7 +23,9 @@ async function portfolioFor(id: string) {
   const base = getPortfolio()
   if (id !== process.env.MF_CENTRAL_HUB_ID) return base
   const live = await memberProjects(id)
-  return [...base, ...live.filter(p => !base.some(b => b.id === p.id || b.name.toLowerCase() === p.name.toLowerCase()))]
+  const names = new Map(live.map(p => [p.id, p.name]))
+  const catalog = base.map(p => names.has(p.id) ? { ...p, name: names.get(p.id)! } : p)
+  return [...catalog, ...live.filter(p => !base.some(b => b.id === p.id || b.name.toLowerCase() === p.name.toLowerCase()))]
 }
 
 export async function readCentral(ownerId: string): Promise<CentralState | null> {

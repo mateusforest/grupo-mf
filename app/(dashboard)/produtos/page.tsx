@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, Sparkles } from 'lucide-react'
+import { ArrowUpRight, FolderClosed, Sparkles } from 'lucide-react'
 import { MetricCard } from '@/components/metric-card'
 import { cn } from '@/lib/utils'
 import { getDashboardProducts } from '@/lib/mf-control/products'
@@ -7,6 +7,7 @@ import { getDashboardProducts } from '@/lib/mf-control/products'
 const statusConfig: Record<string, { label: string; dot: string }> = {
   active: { label: 'Ativo', dot: 'bg-success' },
   development: { label: 'Em desenvolvimento', dot: 'bg-warning' },
+  internal: { label: 'Uso interno', dot: 'bg-primary' },
   maintenance: { label: 'Manutenção', dot: 'bg-muted-foreground' },
 }
 
@@ -36,8 +37,14 @@ function formatDate(value: string | null) {
   }).format(new Date(value))
 }
 
+const priority = ['eme-spatial', 'eme-select', 'atenda', 'central-de-trading', 'spatial-ai', 'ventra-mini', 'editormf']
+
 export default async function ProductsPage() {
   const products = await getDashboardProducts()
+  const featured = priority.flatMap(slug => products.filter(p => p.slug === slug))
+  const remaining = products.filter(p => !priority.includes(p.slug))
+  const visible = [...featured, ...remaining.filter(p => p.status !== 'development')]
+  const archived = remaining.filter(p => p.status === 'development')
 
   return (
     <div className="mf-workspace">
@@ -53,9 +60,9 @@ export default async function ProductsPage() {
         <MetricCard title="Ativos" value={String(products.filter(p => p.status === 'active').length)} />
         <MetricCard title="Com métricas" value={String(products.filter(p => p.hasSnapshot).length)} />
       </div>
-      {products.length > 0 ? (
+      {visible.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {products.map((product) => (
+          {visible.map((product) => (
             <Link
               key={product.id}
               href={`/produtos/${product.id}`}
@@ -136,7 +143,8 @@ export default async function ProductsPage() {
             </Link>
           ))}
         </div>
-      ) : (
+      )}
+      {products.length === 0 && (
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="font-medium">Nenhum produto disponível</p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -144,6 +152,19 @@ export default async function ProductsPage() {
           </p>
         </div>
       )}
+      {archived.length > 0 && <details className="rounded-xl border bg-card shadow-card">
+        <summary className="cursor-pointer px-5 py-4 font-semibold">
+          <FolderClosed aria-hidden="true" className="mx-2 inline size-5 text-primary" />
+          Arquivo · Em desenvolvimento ({archived.length})
+        </summary>
+        <ul className="grid gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-3">
+          {archived.map(product => <li className="min-w-0 bg-card" key={product.id}>
+            <Link href={`/produtos/${product.id}`} className="flex items-center justify-between gap-3 px-5 py-4 hover:bg-muted">
+              {product.name}<ArrowUpRight aria-hidden="true" className="size-4 text-muted-foreground" />
+            </Link>
+          </li>)}
+        </ul>
+      </details>}
     </div>
   )
 }
