@@ -33,9 +33,9 @@ export default async function FinanceiroPage() {
   const finance = await getFinanceDashboardData()
 
   return (
-    <div className="space-y-6">
+    <div className="mf-workspace">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Financeiro</h1>
+        <h1 className="mf-workspace-title">Financeiro</h1>
         <p className="mt-1 text-muted-foreground">Análise financeira completa do Grupo MF.</p>
       </div>
 
@@ -54,7 +54,7 @@ export default async function FinanceiroPage() {
           <TabsTrigger value="assinaturas">Assinaturas</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="receita" className="space-y-6">
+        <TabsContent value="receita" className="mf-analysis-grid">
           {finance.monthlyRevenue.length > 0 ? (
             <div className="rounded-xl border border-border bg-card">
               <div className="border-b border-border p-5">
@@ -79,9 +79,9 @@ export default async function FinanceiroPage() {
               <h3 className="font-semibold">Receita por produto</h3>
               <p className="text-sm text-muted-foreground">Snapshot mais recente de cada produto cadastrado</p>
             </div>
-            <div className="divide-y divide-border">
+            <div className="max-h-[32rem] overflow-auto divide-y divide-border">
               {finance.products.map((product) => (
-                <div key={product.id} className="grid gap-3 p-5 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
+                <div key={product.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
                   <div>
                     <p className="font-medium">{product.name}</p>
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -167,7 +167,7 @@ export default async function FinanceiroPage() {
             </div>
             <div className="divide-y divide-border">
               {finance.products.map((product) => (
-                <div key={product.id} className="grid gap-3 p-5 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
+                <div key={product.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
                   <div>
                     <p className="font-medium">{product.name}</p>
                     <p className="mt-1 text-sm text-muted-foreground">

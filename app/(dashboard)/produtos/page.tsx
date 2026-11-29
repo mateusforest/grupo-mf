@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ArrowUpRight, Sparkles } from 'lucide-react'
+import { MetricCard } from '@/components/metric-card'
 import { cn } from '@/lib/utils'
 import { getDashboardProducts } from '@/lib/mf-control/products'
 
@@ -27,7 +28,7 @@ function formatNumber(value: number | null) {
 }
 
 function formatDate(value: string | null) {
-  if (!value) return 'Produto cadastrado. Aguardando integração.'
+  if (!value) return 'Aguardando dados'
 
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
@@ -39,14 +40,19 @@ export default async function ProductsPage() {
   const products = await getDashboardProducts()
 
   return (
-    <div className="space-y-6">
+    <div className="mf-workspace">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Produtos</h1>
+        <h1 className="mf-workspace-title">Produtos</h1>
         <p className="mt-1 text-muted-foreground">
           Visão geral de todos os produtos do Grupo MF.
         </p>
       </div>
 
+      <div className="grid gap-3 sm:grid-cols-3">
+        <MetricCard title="Produtos cadastrados" value={String(products.length)} />
+        <MetricCard title="Ativos" value={String(products.filter(p => p.status === 'active').length)} />
+        <MetricCard title="Com métricas" value={String(products.filter(p => p.hasSnapshot).length)} />
+      </div>
       {products.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {products.map((product) => (
@@ -82,20 +88,20 @@ export default async function ProductsPage() {
                 {product.description || 'Sem descrição disponível.'}
               </p>
 
-              <div className="mt-5 grid gap-3 border-t border-border pt-4 text-sm">
-                <div className="flex items-center justify-between gap-3">
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4 text-sm">
+                <div className="min-w-0 rounded-lg bg-muted px-3 py-2 [&>span]:block">
                   <span className="text-muted-foreground">Receita</span>
                   <span className="font-medium tabular-nums">{formatCurrency(product.revenue)}</span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 rounded-lg bg-muted px-3 py-2 [&>span]:block">
                   <span className="text-muted-foreground">MRR</span>
                   <span className="font-medium tabular-nums">{formatCurrency(product.mrr)}</span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 rounded-lg bg-muted px-3 py-2 [&>span]:block">
                   <span className="text-muted-foreground">Clientes ativos</span>
                   <span className="font-medium tabular-nums">{formatNumber(product.activeCustomers)}</span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0 rounded-lg bg-muted px-3 py-2 [&>span]:block">
                   <span className="flex items-center gap-1 text-muted-foreground">
                     <Sparkles className="size-3.5" />
                     Consumo IA
@@ -122,7 +128,7 @@ export default async function ProductsPage() {
                     )}
                   >
                     {product.growth === null
-                      ? 'Produto cadastrado. Aguardando integração.'
+                      ? 'Aguardando dados'
                       : `${product.growth > 0 ? '+' : ''}${product.growth}%`}
                   </p>
                 </div>

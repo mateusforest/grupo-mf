@@ -33,32 +33,32 @@ export function RevenueChart({
         <AreaChart data={data} margin={{ top: 10, right: 8, left: 0, bottom: 0 }}>
           <defs>
             <linearGradient id="colorValue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="oklch(0.22 0 0)" stopOpacity={0.12} />
-              <stop offset="100%" stopColor="oklch(0.22 0 0)" stopOpacity={0} />
+              <stop offset="0%" stopColor="var(--ice-blue)" stopOpacity={0.32} />
+              <stop offset="100%" stopColor="var(--ice-blue)" stopOpacity={0} />
             </linearGradient>
           </defs>
           <CartesianGrid
             vertical={false}
-            stroke="oklch(0.92 0 0)"
+            stroke="var(--border)"
             strokeDasharray="0"
           />
           <XAxis
             dataKey="month"
             axisLine={false}
             tickLine={false}
-            tick={{ fill: 'oklch(0.52 0 0)', fontSize: 12 }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
             dy={10}
           />
           <YAxis
             axisLine={false}
             tickLine={false}
-            tick={{ fill: 'oklch(0.52 0 0)', fontSize: 12 }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 12 }}
             tickFormatter={formatValue}
             dx={-8}
             width={52}
           />
           <Tooltip
-            cursor={{ stroke: 'oklch(0.8 0 0)', strokeWidth: 1, strokeDasharray: '4 4' }}
+            cursor={{ stroke: 'var(--ice-cyan)', strokeWidth: 1, strokeDasharray: '4 4' }}
             content={({ active, payload, label: tooltipLabel }) => {
               if (active && payload && payload.length) {
                 return (
@@ -76,12 +76,12 @@ export function RevenueChart({
           <Area
             type="monotone"
             dataKey={dataKey}
-            stroke="oklch(0.22 0 0)"
+            stroke="var(--ice-blue)"
             strokeWidth={2}
             fillOpacity={1}
             fill="url(#colorValue)"
             dot={false}
-            activeDot={{ r: 4, fill: 'oklch(0.22 0 0)', stroke: 'oklch(1 0 0)', strokeWidth: 2 }}
+            activeDot={{ r: 4, fill: 'var(--ice-blue)', stroke: 'var(--card)', strokeWidth: 2 }}
           />
         </AreaChart>
       </ResponsiveContainer>

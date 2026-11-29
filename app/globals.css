@@ -156,3 +156,16 @@
 ::-webkit-scrollbar-thumb:hover {
   background: oklch(0.75 0 0);
 }
+
+.mf-workspace { display: grid; gap: clamp(16px, 2vw, 26px); min-width: 0; max-width: 1600px; margin-inline: auto; }
+.mf-workspace-title { font-size: clamp(1.65rem, 3vw, 2.5rem); font-weight: 640; line-height: 1.12; letter-spacing: -.045em; }
+.mf-analysis-grid { display: grid; align-items: start; gap: 16px; min-width: 0; }
+.mf-analysis-grid > * { min-width: 0; }
+.mf-kpi { border-top: 3px solid var(--ice-sky); }
+.mf-kpi-icon { border-radius: 50%; padding: 6px; color: var(--ice-deep); background: var(--ice-mist); }
+.mf-kpi-icon svg { width: 16px; height: 16px; }
+.mf-team-link { display: inline-flex; align-items: center; min-height: 44px; padding: 9px 16px; border-radius: 9px; background: var(--ice-deep); color: white; font-weight: 600; }
+.mf-team-link:hover { background: var(--ice-navy); }
+@media (min-width: 1180px) {
+  .mf-analysis-grid { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+}

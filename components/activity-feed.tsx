@@ -38,11 +38,10 @@ export function ActivityFeed({ activities, className }: ActivityFeedProps) {
     <div className={cn('rounded-xl border border-border bg-card shadow-card', className)}>
       <div className="flex items-center justify-between px-5 py-4">
         <h3 className="text-sm font-semibold">Atividade recente</h3>
-        <button className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-          Ver tudo
-        </button>
+
       </div>
       <div className="px-2 pb-2">
+        {activities.length === 0 && <p className="px-3 pb-4 text-sm text-muted-foreground">Nenhuma atividade registrada.</p>}
         {activities.map((activity) => {
           const Icon = activityIcons[activity.type]
           return (

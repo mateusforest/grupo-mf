@@ -1,3 +1,4 @@
+import { MetricCard } from '@/components/metric-card'
 import { redirect } from 'next/navigation'
 import { CompanyConsole } from '@/components/company/company-console'
 import { getAuthenticatedUser } from '@/lib/auth/session'
@@ -16,15 +17,25 @@ export default async function CompanyPage() {
     const { data, error } = await createSupabaseAdminClient().from('mf_agent_tasks')
       .select('id,prompt,status,result').eq('actor_id', user.id).order('created_at', { ascending: false })
     if (error) throw error
-    return <section className="space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Minhas tarefas</h1>
-      {canUseTeamApi(user.id) && <a className="inline-flex rounded-md border px-4 py-2 font-medium" href="/empresa/equipe">Abrir equipe Claude + Codex</a>}
-      {data.length === 0 && <p>Nenhuma tarefa registrada nesta conta.</p>}
+    return <section className="mf-workspace">
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="mf-workspace-title">Empresa digital</h1>
+        {canUseTeamApi(user.id) && <a className="mf-team-link" href="/empresa/equipe">Abrir equipe Claude + Codex</a>}
+      </header>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <MetricCard title="Na fila" value={String(data.filter(task => task.status === 'queued').length)} />
+        <MetricCard title="Em execução" value={String(data.filter(task => task.status === 'running').length)} />
+        <MetricCard title="Aguardando revisão" value={String(data.filter(task => task.status === 'review').length)} />
+      </div>
+      <section className="rounded-xl border bg-card p-5 shadow-card">
+      <h2 className="mb-3 text-lg font-semibold">Minhas tarefas</h2>
+      {data.length === 0 && <p className="rounded-lg bg-muted p-5 text-muted-foreground">Nenhuma tarefa registrada nesta conta.</p>}
       <ul className="space-y-3">{data.map(task => <li key={task.id} className="rounded-lg border p-4">
         <p>{task.prompt}</p>
         <small>{TASK_STATUS[task.status] ?? task.status}</small>
         {task.result && <div className="mt-4 whitespace-pre-wrap border-t pt-4">{task.result}</div>}
       </li>)}</ul>
+      </section>
     </section>
   }
   const [tasks, projects, products] = await Promise.all([
@@ -46,7 +57,7 @@ export default async function CompanyPage() {
     mrr = selected.filter((p) => p.mrr !== null)
   return (
     <>
-    <a className="inline-flex rounded-md border px-4 py-2 font-medium" href="/empresa/equipe">Abrir equipe Claude + Codex</a>
+    <a className="mf-team-link" href="/empresa/equipe">Abrir equipe Claude + Codex</a>
     <CompanyConsole
       initialTasks={tasks}
       projects={projects}

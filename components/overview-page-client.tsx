@@ -9,6 +9,7 @@ import type { DashboardOverviewData } from '@/lib/mf-control/types'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface OverviewPageClientProps {
+  children?: React.ReactNode
   overview: DashboardOverviewData
 }
 
@@ -33,13 +34,13 @@ function formatAiTokens(tokens: number) {
   return `${tokens} tokens`
 }
 
-export function OverviewPageClient({ overview }: OverviewPageClientProps) {
+export function OverviewPageClient({ overview, children }: OverviewPageClientProps) {
   const [chartMetric, setChartMetric] = useState<'revenue' | 'clients' | 'subscriptions'>('revenue')
 
   return (
-    <div className="space-y-6">
+    <div className="mf-workspace">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Visão Geral</h1>
+        <h1 className="mf-workspace-title">Visão Geral</h1>
         <p className="mt-1 text-muted-foreground">Controle executivo do ecossistema Grupo MF.</p>
         {overview.warnings.length > 0 && (
           <p className="mt-2 text-xs text-muted-foreground">
@@ -79,6 +80,29 @@ export function OverviewPageClient({ overview }: OverviewPageClientProps) {
         />
       </div>
 
+      <div className="mf-analysis-grid">
+      <div className="min-w-0 rounded-xl border border-border bg-card">
+        <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="font-semibold">Crescimento</h3>
+            <p className="text-sm text-muted-foreground">Últimos 12 registros consolidados</p>
+          </div>
+          <Tabs value={chartMetric} onValueChange={(value) => setChartMetric(value as typeof chartMetric)}>
+            <TabsList>
+              <TabsTrigger value="revenue">Receita</TabsTrigger>
+              <TabsTrigger value="clients">Clientes</TabsTrigger>
+              <TabsTrigger value="subscriptions">Assinaturas</TabsTrigger>
+            </TabsList>
+          </Tabs>
+        </div>
+        <div className="p-5">
+          <RevenueChart data={overview.growth} dataKey={chartMetric} />
+        </div>
+      </div>
+
+      <ActivityFeed activities={overview.activities} />
+      </div>
+      {children}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Novos Clientes"
@@ -108,26 +132,7 @@ export function OverviewPageClient({ overview }: OverviewPageClientProps) {
         />
       </div>
 
-      <div className="rounded-xl border border-border bg-card">
-        <div className="flex flex-col gap-4 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="font-semibold">Crescimento</h3>
-            <p className="text-sm text-muted-foreground">Últimos 12 registros consolidados</p>
-          </div>
-          <Tabs value={chartMetric} onValueChange={(value) => setChartMetric(value as typeof chartMetric)}>
-            <TabsList>
-              <TabsTrigger value="revenue">Receita</TabsTrigger>
-              <TabsTrigger value="clients">Clientes</TabsTrigger>
-              <TabsTrigger value="subscriptions">Assinaturas</TabsTrigger>
-            </TabsList>
-          </Tabs>
-        </div>
-        <div className="p-5">
-          <RevenueChart data={overview.growth} dataKey={chartMetric} />
-        </div>
-      </div>
 
-      <ActivityFeed activities={overview.activities} />
     </div>
   )
 }

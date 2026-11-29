@@ -12,16 +12,16 @@ interface MetricCardProps {
   className?: string
 }
 
-export function MetricCard({ title, value, change, changeLabel, className }: MetricCardProps) {
+export function MetricCard({ title, value, change, changeLabel, icon, className }: MetricCardProps) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-border bg-card p-4 shadow-card transition-shadow hover:shadow-card-hover',
+        'mf-kpi rounded-xl border border-border bg-card p-4 shadow-card transition-shadow hover:shadow-card-hover',
         className
       )}
     >
-      <p className="text-[13px] font-medium text-muted-foreground">{title}</p>
-      <p className="mt-2 text-xl font-semibold tracking-tight tabular-nums">{value}</p>
+      <div className="flex items-center gap-2">{icon && <span aria-hidden="true" className="mf-kpi-icon">{icon}</span>}<p className="text-[13px] font-medium text-muted-foreground">{title}</p></div>
+      <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">{value}</p>
       {change !== undefined && (
         <div className="mt-2 flex items-center gap-1.5">
           <span

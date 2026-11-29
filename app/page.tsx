@@ -30,8 +30,10 @@ export default async function HomePage() {
         <div className="pl-16 lg:pl-60">
           <Header userEmail={user.email ?? null} showPersonalGoal={showPersonalGoal} />
           <main className="p-4 lg:p-6">
-            {showPersonalGoal && <Suspense fallback={null}><CommercialDashboardCard ownerId={user.id} /></Suspense>}
-            <OverviewPageClient overview={overview} />
+
+            <OverviewPageClient overview={overview}>
+              {showPersonalGoal && <Suspense fallback={null}><CommercialDashboardCard ownerId={user.id} /></Suspense>}
+            </OverviewPageClient>
           </main>
         </div>
       </div>
