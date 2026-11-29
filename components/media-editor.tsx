@@ -13,6 +13,7 @@ export function MediaEditor() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const worker = useRef<Worker | null>(null)
+  const generation = useRef(0)
   const video = file?.type.startsWith('video/')
   useEffect(() => {
     if (!file) { setPreview(''); return }
@@ -21,18 +22,44 @@ export function MediaEditor() {
     return () => URL.revokeObjectURL(url)
   }, [file])
   useEffect(() => () => { if (output) URL.revokeObjectURL(output) }, [output])
-  useEffect(() => () => { worker.current?.terminate() }, [])
+  useEffect(() => () => { generation.current++; worker.current?.terminate() }, [])
 
   function stop() {
+    generation.current++
     worker.current?.terminate()
     worker.current = null
     setBusy(false)
   }
-  function exportFile() {
+  async function exportFile() {
     if (!file || busy) return
     setOutput(''); setError('')
     if (video && (!start.trim() || !end.trim() || +start < 0 || +end > duration || !(+end > +start))) {
       setError('Escolha um trecho dentro da duração do vídeo.'); return
+    }
+    if (!video) {
+      const ticket = ++generation.current
+      setBusy(true)
+      try {
+        const image = new Image()
+        image.src = preview
+        await image.decode()
+        const canvas = document.createElement('canvas')
+        const turned = rotation !== 'none'
+        canvas.width = turned ? image.naturalHeight : image.naturalWidth
+        canvas.height = turned ? image.naturalWidth : image.naturalHeight
+        const ctx = canvas.getContext('2d')
+        if (!ctx) throw new Error()
+        ctx.fillStyle = 'white'
+        ctx.fillRect(0, 0, canvas.width, canvas.height)
+        ctx.translate(canvas.width / 2, canvas.height / 2)
+        if (turned) ctx.rotate((rotation === 'right' ? 1 : -1) * Math.PI / 2)
+        ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2)
+        const jpeg = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.94))
+        if (!jpeg) throw new Error()
+        if (ticket === generation.current) setOutput(URL.createObjectURL(jpeg))
+      } catch { if (ticket === generation.current) setError('Não foi possível abrir a foto. Tente um arquivo JPEG, PNG ou WebP.') }
+      finally { if (ticket === generation.current) setBusy(false) }
+      return
     }
     const task = new Worker('/editor/export.js')
     worker.current = task
@@ -44,7 +71,7 @@ export function MediaEditor() {
       setOutput(URL.createObjectURL(data.blob))
       stop()
     }
-    task.postMessage({ file, rotation, video, start: +start, end: +end })
+    task.postMessage({ file, rotation, start: +start, end: +end })
   }
   const field = 'mt-1 block w-full rounded-lg border bg-background px-3 py-2'
   return <section id="edicao" className="space-y-4 rounded-xl border bg-card p-5">
