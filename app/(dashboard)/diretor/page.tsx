@@ -11,11 +11,15 @@ export const metadata = { title:'Dot · Diretor IA | Grupo MF', robots:{index:fa
 const money = (cents:number) => (cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})
 const when = (iso:string) => new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})
 
-export default async function DirectorPage({ searchParams }: { searchParams: Promise<{ projeto?: string }> }) {
+export default async function DirectorPage({ searchParams }: { searchParams: Promise<{ projeto?: string; entrada?: string }> }) {
   const user = await getAuthenticatedUser()
   if (!user || !canUseCommercialCenter(user.id)) notFound()
   const [board,settings] = await Promise.all([directorBoard(user.id),directorSettings(user.id)])
-  const { projeto } = await searchParams
+  const { projeto, entrada } = await searchParams
+  const loginIssue = entrada === 'equipe' ? 'O acesso à equipe por API está indisponível para esta conta.' :
+    entrada === 'cofre' ? 'A rodada aguarda as duas credenciais da equipe. Confira Claude e Codex no cofre e entre novamente para o Dot retomar.' :
+    entrada === 'ficha' ? 'A ficha do EME Select está indisponível na Central.' :
+    entrada === 'indisponivel' ? 'O Dot não conseguiu confirmar o agendamento da rodada. Confira o histórico da equipe.' : null
   const selected = board.rows.find(row => row.inPortfolio && row.slug === (projeto || 'eme-select')) ??
     board.rows.find(row => row.inPortfolio && row.slug === 'eme-select') ?? board.rows.find(row => row.inPortfolio)
   const canOperate = canUseTeamApi(user.id)
@@ -29,6 +33,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
   ].join('\n')
   return <div className="mf-workspace">
     <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Operação dos sete projetos do Grupo MF</p></header>
+    {loginIssue && <p role="alert" className="rounded-md border p-3">{loginIssue}</p>}
     <section className="rounded-xl bg-sidebar p-5 text-white"><h2 className="text-lg font-semibold">Entrada da BMW M3 CS · 25/12/2026</h2>
       <p className="mt-2">{money(board.goal.balanceCents)} de {money(board.goal.targetCents)} · Faltam {money(board.goal.gapCents)}</p>
       <progress aria-label="Entrada reservada" className="my-3 block h-2 w-full accent-[#a9e4f7]" value={board.goal.progress} max={100}/>

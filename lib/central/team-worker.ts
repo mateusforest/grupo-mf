@@ -50,5 +50,9 @@ export async function processTeamWork(ownerId: string, work: TeamWork) {
     result = { ok: false, error: error instanceof ProviderError ? error.message : 'A execução parou. Confira a conexão da equipe e retome esta etapa.' }
   }
   const saved = await finishTeamStep(ownerId, projectId, runId, claim.token, result)
+  if (saved.coordinator === 'dot') {
+    console.info('dot.team.step', { projectId, runId, actor: actors[step], status: saved.steps[step].status,
+      awaitingApproval: saved.status === 'completed' && !saved.approval })
+  }
   if (result.ok) await handOff(saved, step, work.accountId)
 }

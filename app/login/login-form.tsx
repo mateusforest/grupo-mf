@@ -51,7 +51,7 @@ export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?
         )
         return
       }
-      router.replace(loginDestination(redirectTo))
+      router.replace(loginDestination(payload.data?.operationDestination ?? redirectTo))
       router.refresh()
     } catch {
       setError(

@@ -45,3 +45,46 @@ test('o diretor usa um único parecer por conta e dia e mantém os sete projetos
   await director.setDirectorSchedule('hub',false)
   assert.equal((await director.directorSettings('hub')).enabled,false)
 })
+
+test('o acesso do hub despacha a mesma rodada; entrega e aprovação sobrevivem a novos logins', async t => {
+  const previous = process.env.MF_CENTRAL_HUB_ID
+  process.env.MF_CENTRAL_HUB_ID = 'hub'
+  t.after(() => {
+    if (previous === undefined) delete process.env.MF_CENTRAL_HUB_ID
+    else process.env.MF_CENTRAL_HUB_ID = previous
+  })
+  let run, ready = false
+  const queued = new Set()
+  const project = {id:'eme-select',name:'EME Select',offer:'Implantação',buyer:'Imobiliária',nextAction:'Preparar demonstração'}
+  const dispatch = load('lib/company/eme-login-operation.ts',{
+    'server-only':{}, './owner':{canUseTeamApi:id => id==='hub'},
+    '@/lib/central/team-runtime':{teamAvailability:async()=>[{configured:true},{configured:ready}]},
+    '@/lib/central/server':{readCentral:async()=>({projects:[project],operations:{}}),updateCentral:async()=>{}},
+    '@/lib/central/team-store':{
+      getTeamRun:async()=>run,
+      createTeamRun:async(id,p,brief,runId,coordinator)=>{
+        assert.equal(id,'hub'); assert.deepEqual(p,project); assert.equal(coordinator,'dot')
+        assert.match(brief,/projetos\/eme-select/)
+        if (run) assert.equal(run.id,runId)
+        return run ??= {id:runId,steps:[{index:0,status:'pending',attempts:0},{index:1,status:'pending',attempts:0}]}
+      },
+    },
+    '@/lib/central/team-queue':{enqueueTeamStep:async work=>{assert.equal(work.retry,false);queued.add(JSON.stringify(work))}},
+  }).dispatchEmeAfterLogin
+  const user = {id:'hub',email:'hub@groupmf.com.br'}
+  assert.equal(await dispatch({...user,id:'outra'}),null)
+  assert.equal(await dispatch({...user,email:'outra@example.org'}),null)
+  assert.match(await dispatch(user),/entrada=cofre/)
+  assert.equal(run,undefined)
+  ready = true
+  await Promise.all([dispatch(user),dispatch(user)])
+  assert.equal(queued.size,1)
+  run.steps[0].status='completed'
+  await dispatch(user)
+  assert.equal(queued.size,2)
+  run.steps[1].status='completed'
+  assert.match(await dispatch(user),/#equipe$/)
+  assert.equal(queued.size,2)
+  run.approval={at:new Date().toISOString()}
+  assert.equal(await dispatch(user),null)
+})

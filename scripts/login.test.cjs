@@ -6,8 +6,9 @@ const ts = require('typescript')
 
 function loginFixture() {
   let result
-  const attempts = [], saved = []
+  const attempts = [], saved = [], dispatches = []
   const deps = {
+    '@/lib/company/eme-login-operation': { dispatchEmeAfterLogin: async user => { dispatches.push(user); return null } },
     'next/headers': { cookies: async () => ({ set: (...args) => saved.push(args) }) },
     '@/lib/api-response': { apiError: (code, message, status) => Response.json({ code, message }, { status }), apiSuccess: data => Response.json(data) },
     '@/lib/auth/cookies': { getAuthCookieOptions: () => ({ httpOnly: true }), MF_AUTH_ACCESS_COOKIE: 'access', MF_AUTH_REFRESH_COOKIE: 'refresh' },
@@ -22,7 +23,7 @@ function loginFixture() {
   const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const route = {}
   new Function('require', 'exports', js)(id => { assert.ok(Object.hasOwn(deps, id)); return deps[id] }, route)
-  return { attempts, saved, call(response, input) {
+  return { attempts, saved, dispatches, call(response, input) {
     result = response
     return route.POST(new Request('https://portal.example/api/auth/login', { method: 'POST', body: JSON.stringify(input) }))
   } }
@@ -36,6 +37,7 @@ test('login preserves the password chosen during recovery and normalizes the ema
   assert.equal(reply.status, 200)
   assert.deepEqual(f.attempts, [{ email: 'test@example.org', password: original.password }])
   assert.equal(f.saved.length, 2)
+  assert.deepEqual(f.dispatches, [{ id: 'user', email: 'test@example.org' }])
 })
 test('login distinguishes bad credentials, temporary rate limits, unavailability and malformed submissions', async () => {
   const f = loginFixture()
@@ -47,4 +49,5 @@ test('login distinguishes bad credentials, temporary rate limits, unavailability
   ]) assert.equal((await f.call(response, input)).status, expected)
   for (const malformed of [null, { email: true, password: 42 }]) assert.equal((await f.call(null, malformed)).status, 400)
   assert.equal(f.saved.length, 0)
+  assert.equal(f.dispatches.length, 0)
 })

@@ -3,6 +3,7 @@ import { apiError, apiSuccess } from '@/lib/api-response'
 import { getAuthCookieOptions, MF_AUTH_ACCESS_COOKIE, MF_AUTH_REFRESH_COOKIE } from '@/lib/auth/cookies'
 import { getSupabasePublicConfig } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
+import { dispatchEmeAfterLogin } from '@/lib/company/eme-login-operation'
 
 export async function POST(request: Request) {
   let body: unknown
@@ -62,7 +63,9 @@ export async function POST(request: Request) {
     getAuthCookieOptions(60 * 60 * 24 * 30)
   )
 
+  const operationDestination = await dispatchEmeAfterLogin(data.user)
   return apiSuccess({
+    ...(operationDestination ? { operationDestination } : {}),
     user: {
       id: data.user.id,
       email: data.user.email,
