@@ -42,11 +42,12 @@ function getStatusConfig(status: string) {
 }
 
 interface ClientesPageClientProps {
+  children?: React.ReactNode
   customers: MFControlCustomerRecord[]
   products: MFControlCustomerProductOption[]
 }
 
-export function ClientesPageClient({ customers, products }: ClientesPageClientProps) {
+export function ClientesPageClient({ customers, products, children }: ClientesPageClientProps) {
   const [search, setSearch] = useState('')
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null)
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
@@ -87,6 +88,8 @@ export function ClientesPageClient({ customers, products }: ClientesPageClientPr
         </p>
       </div>
 
+      {children}
+      {children && <h2 className="text-lg font-semibold">Base de clientes dos produtos</h2>}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />

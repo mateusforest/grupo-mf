@@ -4,6 +4,9 @@ import { notFound } from 'next/navigation'
 import { MetricCard } from '@/components/metric-card'
 import { Button } from '@/components/ui/button'
 import { getDashboardProductById } from '@/lib/mf-control/products'
+import { getAuthenticatedUser } from '@/lib/auth/session'
+import { readCentral } from '@/lib/central/server'
+import { canUseTeamApi } from '@/lib/company/owner'
 
 interface ProductDetailPageProps {
   params: Promise<{ id: string }>
@@ -43,6 +46,9 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     notFound()
   }
 
+  const user = await getAuthenticatedUser()
+  const central = user && await readCentral(user.id)
+  const project = central?.projects.find(p => p.id === product.slug && !p.archivedDevelopment)
   return (
     <div className="space-y-6">
       <Link href="/produtos">
@@ -62,6 +68,18 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </p>
       </div>
 
+      {project && <section className="rounded-xl border bg-card p-5">
+        <h2 className="mb-4 text-lg font-semibold">Ficha comercial</h2>
+        <dl className="grid gap-4 md:grid-cols-3">
+          {[['O que vender', project.offer], ['Para quem', project.buyer], ['Próximo passo', project.nextAction]].map(([label, value]) =>
+            <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1">{value}</dd></div>)}
+        </dl>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium underline">
+          <Link href={'/clientes?projeto=' + project.id + '#prospeccao'}>Trabalhar contatos</Link>
+          {canUseTeamApi(user?.id) && <Link href={'/empresa/equipe?projeto=' + project.id}>Abrir projeto com Claude e Codex</Link>}
+          <Link href={'/central?projeto=' + project.id}>Editar ficha comercial</Link>
+        </div>
+      </section>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard title="Receita Total" value={formatCurrency(product.revenue)} icon={<DollarSign className="size-5" />} />
         <MetricCard title="MRR" value={formatCurrency(product.mrr)} icon={<Activity className="size-5" />} />

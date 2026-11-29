@@ -24,7 +24,7 @@ type OpenForm = { kind: 'lead', project: CentralProject, previous?: CentralLead,
   | { kind: 'project', project: CentralProject, creating?: boolean }
 
 const readinessLabel: Record<Readiness, string> = { sell: 'Pronto para vender', qualify: 'A qualificar', park: 'Em espera' }
-const stageLabel: Record<Stage, string> = { contact: 'Em contato', proposal: 'Proposta', agreed: 'Combinado', closed: 'Encerrado' }
+import { LeadFields, stageLabel } from './lead-fields'
 const goalLabel: Record<CentralLead['goalStatus'], string> = {
   none: '', proposal: 'Proposta na Meta W', agreed: 'Combinado na Meta W', received: 'Recebido na Meta W', removed: 'Removido da Meta W',
 }
@@ -343,7 +343,7 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
         }} />}
         <section className={s.shell} aria-labelledby="central-contacts">
           <div className={s.sectionHead}><div><h2 id="central-contacts">Contatos de {selected.name}</h2><p className={s.sub}>Acompanhamentos em ordem de próximo contato.</p></div></div>
-          {leads.length ? <ul className={s.records}>{leads.map(lead => <li className={s.record} key={lead.id}>
+          {leads.length ? <ul className={s.records}>{leads.map(lead => <li className={s.record} key={lead.id} id={'contato-' + lead.id}>
             <div className={s.recordInfo}><h3>{lead.contact}</h3><p>{lead.nextAction}</p>
               <small>Próximo contato em {dateLabel(lead.nextContact)}</small>
               {lead.notes && <p className={s.noteText}>{lead.notes}</p>}
@@ -378,16 +378,7 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
             </select></label>
             {form.creating && <label>Material de referência (opcional)<textarea name="evidence" maxLength={1000} placeholder="Documento, demonstração ou evidência disponível" /></label>}
           </> : form.kind === 'lead' ? <>
-            <label>Contato ou decisor<input autoFocus required maxLength={120} name="contact" defaultValue={form.previous?.contact} placeholder="Nome e empresa" /></label>
-            <div className={s.pair}>
-              <label>Etapa<select name="stage" aria-label="Etapa" disabled={!!form.previous && form.previous.goalStatus !== 'none'} defaultValue={form.previous?.stage ?? 'contact'}>
-                {(Object.keys(stageLabel) as Stage[]).map(stage => <option key={stage} value={stage}>{stageLabel[stage]}</option>)}
-              </select></label>
-              <label>Próximo contato<input required name="nextContact" type="date" defaultValue={form.previous?.nextContact ?? today} /></label>
-            </div>
-            <label>Próxima ação<input required name="nextAction" maxLength={200} defaultValue={form.previous?.nextAction} placeholder="O que precisa acontecer na próxima conversa?" /></label>
-            <label>Notas (opcional)<textarea name="notes" maxLength={500} defaultValue={form.previous?.notes} /></label>
-            {form.previous && form.previous.goalStatus !== 'none' && <p className={s.muted}>Você acompanha a etapa financeira deste contato na <a className={s.metaLink} href="/meta-w">Meta W</a>.</p>}
+            <LeadFields previous={form.previous} today={today} />
           </> : <>
             <p className={s.muted}>A previsão entra nos cenários da Meta W. O saldo disponível muda quando você confirmar o recebimento.</p>
             <label>Valor líquido previsto (R$)<input name="amount" autoFocus required inputMode="decimal" placeholder="0,00" maxLength={22} /></label>

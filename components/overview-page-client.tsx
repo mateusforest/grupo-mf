@@ -49,6 +49,7 @@ export function OverviewPageClient({ overview, children }: OverviewPageClientPro
         )}
       </div>
 
+      {children}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Receita Total"
@@ -102,7 +103,6 @@ export function OverviewPageClient({ overview, children }: OverviewPageClientPro
 
       <ActivityFeed activities={overview.activities} />
       </div>
-      {children}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard
           title="Novos Clientes"

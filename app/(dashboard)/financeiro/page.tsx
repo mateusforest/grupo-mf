@@ -3,6 +3,9 @@ import { MetricCard } from '@/components/metric-card'
 import { RevenueChart } from '@/components/revenue-chart'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
 import { getFinanceDashboardData } from '@/lib/mf-control/finance'
+import { getAuthenticatedUser } from '@/lib/auth/session'
+import { readPersonalGoal } from '@/lib/meta-w-server'
+import { summarize } from '@/lib/meta-w'
 
 function formatCurrency(value: number | null) {
   if (value === null) return '—'
@@ -30,7 +33,9 @@ function formatDate(value: string | null) {
 }
 
 export default async function FinanceiroPage() {
-  const finance = await getFinanceDashboardData()
+  const [finance, user] = await Promise.all([getFinanceDashboardData(), getAuthenticatedUser()])
+  const goal = user && await readPersonalGoal(user.id)
+  const totals = goal && summarize(goal)
 
   return (
     <div className="mf-workspace">
@@ -46,6 +51,14 @@ export default async function FinanceiroPage() {
         <MetricCard title="Lucro" value={formatCurrency(finance.estimatedProfit)} icon={<BarChart3 className="size-5" />} />
       </div>
 
+      {totals && <section id="entrada-m3" className="rounded-xl border bg-card p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Entrada da M3 até 25/12</h2>
+          <a href="/meta-w#w-opportunities" className="text-sm font-medium underline">Conferir recebimentos na Meta W</a></div>
+        <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {([['Saldo reservado', totals.balance], ['Falta reservar', totals.gap], ['A receber · combinado', totals.agreed - totals.balance],
+            ['Em proposta', totals.possible - totals.agreed]] as const).map(([label, cents]) =>
+            <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-xl font-semibold">{formatCurrency(cents / 100)}</dd></div>)}
+        </dl></section>}
       <Tabs defaultValue="receita" className="space-y-6">
         <TabsList>
           <TabsTrigger value="receita">Receita</TabsTrigger>

@@ -1,6 +1,7 @@
 import { MetricCard } from '@/components/metric-card'
 import { redirect } from 'next/navigation'
 import { CompanyConsole } from '@/components/company/company-console'
+import { ProjectWork } from '@/components/company/project-work'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseTeamApi, isCompanyOwnerId } from '@/lib/company/owner'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
@@ -22,6 +23,7 @@ export default async function CompanyPage() {
         <h1 className="mf-workspace-title">Empresa digital</h1>
         {canUseTeamApi(user.id) && <a className="mf-team-link" href="/empresa/equipe">Abrir equipe Claude + Codex</a>}
       </header>
+      <ProjectWork userId={user.id} />
       <div className="grid gap-3 sm:grid-cols-3">
         <MetricCard title="Na fila" value={String(data.filter(task => task.status === 'queued').length)} />
         <MetricCard title="Em execução" value={String(data.filter(task => task.status === 'running').length)} />
@@ -58,6 +60,7 @@ export default async function CompanyPage() {
   return (
     <>
     <a className="mf-team-link" href="/empresa/equipe">Abrir equipe Claude + Codex</a>
+    <ProjectWork userId={user.id} />
     <CompanyConsole
       initialTasks={tasks}
       projects={projects}
