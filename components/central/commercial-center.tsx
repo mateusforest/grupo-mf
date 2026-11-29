@@ -61,11 +61,11 @@ function referenceUrl(reference?: string) {
   if (/^https?:\/\//i.test(reference) || /^\/(?!\/)/.test(reference)) return reference
 }
 
-export function CommercialCenter({ initial, view, signals }: { initial: CentralState; view?: string; signals: Record<string, { health: string | null; checked: string | null; received: string | null }> }) {
+export function CommercialCenter({ initial, view, signals, initialProject }: { initial: CentralState; view?: string; initialProject?: string; signals: Record<string, { health: string | null; checked: string | null; received: string | null }> }) {
   const [state, setState] = useState(initial)
   const [today, setToday] = useState(todayInSaoPaulo)
   const [filter, setFilter] = useState<Readiness | 'all' | 'trading'>(view === 'mesas' ? 'trading' : 'all')
-  const [selectedId, setSelectedId] = useState(view === 'mesas' ? 'mesas-de-trade' : '')
+  const [selectedId, setSelectedId] = useState(initialProject ?? (view === 'mesas' ? 'mesas-de-trade' : ''))
   const [form, setForm] = useState<OpenForm | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
@@ -227,7 +227,7 @@ export function CommercialCenter({ initial, view, signals }: { initial: CentralS
         <div><h1>Central comercial</h1></div>
         <nav className={s.actions} aria-label="Áreas relacionadas">
           <a className={s.navLink} href="/central?visao=mesas#central-projects">Mesas de trade</a>
-          <a className={s.navLink} href="/central?visao=chaves#cofre-central">Chaves de API</a>
+          <a className={s.navLink} href={`/central?visao=chaves&projeto=${encodeURIComponent(selected?.id ?? '')}#cofre-central`}>Chaves de API</a>
           <a className={s.navLink} href="/empresa">Empresa digital <ArrowUpRight size={14} aria-hidden /></a>
           <a className={s.navLink} href="/metricas">Métricas <ArrowUpRight size={14} aria-hidden /></a>
         </nav>
@@ -297,9 +297,8 @@ export function CommercialCenter({ initial, view, signals }: { initial: CentralS
 
       {selected && <section className={s.shell} aria-labelledby="operation-title">
         <div className={s.sectionHead}><h2 id="operation-title">Mesa de operação · {selected.name}</h2>
-          {!operation && <button className={s.primary} disabled={saving} onClick={() => void save({ action: 'startOperation', projectId: selected.id })}>Iniciar operação</button>}
         </div>
-        <p className={s.sub}>{operation ? 'Plano iniciado em ' + new Date(operation.started).toLocaleDateString('pt-BR') + ' · ' + operation.done.length + ' de 4 etapas concluídas.' : 'Inicie para abrir o plano de demonstração, marketing, prospecção e medição deste projeto.'}</p>
+        <p className={s.sub}>{operation ? 'Plano iniciado em ' + new Date(operation.started).toLocaleDateString('pt-BR') + ' · ' + operation.done.length + ' de 4 etapas concluídas.' : 'Revise o objetivo e clique em Iniciar operação para enviar a ficha à equipe.'}</p>
         <dl className={s.commercialFacts}>
           <div><dt>Arquivos e marketing</dt><dd>{source?.material ?? selected.evidence}</dd>
             {source?.source && <a href={'https://github.com/mateusforest/' + source.source} target="_blank" rel="noreferrer">Abrir repositório</a>}
@@ -308,7 +307,7 @@ export function CommercialCenter({ initial, view, signals }: { initial: CentralS
             {signal?.checked && <small>Site: {signal.health} · {new Date(signal.checked).toLocaleDateString('pt-BR')}</small>}
             <a href="/metricas">Consultar indicadores</a>
           </div>
-          <div><dt>Execução por API</dt><dd>O painel da equipe mostra a disponibilidade de Claude e Codex. Cada rodada é iniciada separadamente.</dd><a href="#equipe">Ver conexões e briefing</a></div>
+          <div><dt>Execução por API</dt><dd>Claude prepara a primeira entrega. Codex revisa e salva o resultado nesta mesa.</dd><a href="#equipe">Ver conexões e briefing</a></div>
         </dl>
         <figure className={s.funnel}>
           <figcaption>Contatos por etapa · {leads.length} registrados</figcaption>
@@ -320,6 +319,8 @@ export function CommercialCenter({ initial, view, signals }: { initial: CentralS
         {operation && <fieldset className={s.checklist} disabled={saving}><legend>Plano de trabalho</legend>{operationSteps.map((label, step) =>
           <label key={label}><input type="checkbox" checked={operation.done.includes(step)}
             onChange={e => void save({ action: 'operationStep', projectId: selected.id, step, done: e.target.checked })} />{label}</label>)}</fieldset>}
+        <TeamPanel key={`equipe-${selected.id}`} project={selected} onOperationStarted={refresh} />
+        <ProviderPanel key={selected.id} project={selected} initiallyOpen={view === 'chaves'} />
       </section>}
 
       <section className={s.shell} aria-labelledby="central-agenda">
@@ -353,8 +354,6 @@ export function CommercialCenter({ initial, view, signals }: { initial: CentralS
             </div>
           </li>)}</ul> : <p className={s.empty}>Este projeto ainda não tem contatos registrados.</p>}
         </section>
-        <TeamPanel key={`equipe-${selected.id}`} project={selected} />
-        <ProviderPanel key={selected.id} project={selected} initiallyOpen={view === 'chaves'} />
       </>}
 
       {form && <dialog className={s.dialog} ref={dialog} aria-labelledby="central-form-title" onCancel={event => { if (editing.current) event.preventDefault() }} onClose={() => setForm(null)}>

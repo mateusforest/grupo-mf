@@ -16,7 +16,7 @@ const agents = [
 const providerName = { anthropic: 'Claude', xai: 'Grok', openai: 'Codex' }
 type Availability = Record<typeof agents[number]['key'], { ready: boolean, reason: string }>
 type TeamStep = TeamRun['steps'][number]
-type Command = { action: 'start', projectId: string, goal: string, runId: string, approveUsage: true }
+type Command = { action: 'start', projectId: string, goal: string, runId: string, approveUsage: true, operation?: boolean }
   | { action: 'resume', projectId: string, runId: string, expectedStep: number, expectedAttempts: number, approveUsage: true }
 type Snapshot = { runs: TeamRun[], availability: Availability }
 type HistoryView = { runs: TeamRun[], expanded: boolean, more: boolean }
@@ -74,7 +74,7 @@ function StepDelivery({ step, complete, legacy }: { step: TeamStep, complete: bo
   </div>
 }
 
-export function TeamPanel({ project }: { project: CentralProject }) {
+export function TeamPanel({ project, onOperationStarted }: { project: CentralProject; onOperationStarted?: () => void }) {
   const [goal, setGoal] = useState(project.kind === 'trading'
     ? `Revise as regras documentadas de ${project.name}, identifique custos e condições de repasse e liste as informações que preciso confirmar com a mesa.`
     : `Prepare uma abordagem comercial para ${project.name}, revise a oferta e consolide uma mensagem para minha aprovação.`)
@@ -191,7 +191,10 @@ export function TeamPanel({ project }: { project: CentralProject }) {
           const existing = current.runs.some(run => run.id === result.run.id)
           return { ...current, runs: existing ? current.runs.map(run => run.id === result.run.id ? result.run : run) : [result.run, ...current.runs] }
         })
-        if (command.action === 'start') draft.current = null
+        if (command.action === 'start') {
+          draft.current = null
+          if (command.operation) onOperationStarted?.()
+        }
       }
     } catch (error) {
       if (mounted.current) setActionError(errorText(error))
@@ -207,7 +210,7 @@ export function TeamPanel({ project }: { project: CentralProject }) {
     if (!objective) { setActionError('Escreva o objetivo da equipe.'); return }
     setReused(false)
     if (draft.current?.goal !== objective) draft.current = { goal: objective, id: crypto.randomUUID() }
-    void submit({ action: 'start', projectId: project.id, goal: objective, runId: draft.current.id, approveUsage: true })
+    void submit({ action: 'start', projectId: project.id, goal: objective, runId: draft.current.id, approveUsage: true, operation: Boolean(onOperationStarted) })
   }
 
   function reuseObjective(value: string) {
@@ -222,7 +225,7 @@ export function TeamPanel({ project }: { project: CentralProject }) {
   const sameActive = runs.some(run => inProgress(run) && run.goal === goal.trim())
   const history = [...runs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const activeRun = history.find(inProgress)
-  return <section id="equipe" className={`${s.shell} ${t.team}`} aria-labelledby="team-title">
+  return <section id="equipe" className={onOperationStarted ? t.team : `${s.shell} ${t.team}`} aria-labelledby="team-title">
     <div className={t.header}>
       <div><h2 id="team-title">Trabalho em equipe</h2><p className={s.sub}>Claude e Codex trabalham em sequência por API na ficha de {project.name}.</p></div>
     </div>
@@ -244,7 +247,7 @@ export function TeamPanel({ project }: { project: CentralProject }) {
         <a href="#cofre-central" onClick={openVault}>Abrir cofre de credenciais</a>
       </div>}
       <div className={t.actionRow}><button className={s.primary} type="submit" disabled={sending || !availability || unavailable.length > 0 || sameActive} aria-describedby="team-cost">
-        <Play size={14} aria-hidden /> {sending ? 'Enviando…' : sameActive ? 'Objetivo em execução' : 'Autorizar e iniciar equipe'}
+        <Play size={14} aria-hidden /> {sending ? 'Enviando…' : sameActive ? 'Objetivo em execução' : onOperationStarted ? 'Iniciar operação' : 'Autorizar e iniciar equipe'}
       </button><p className={s.muted} id="team-cost">Ao iniciar, você autoriza o envio do objetivo e da ficha do projeto à Anthropic e à OpenAI.{project.kind === 'trading' && ' Para esta mesa, a ficha inclui a etapa, as regras registradas e a próxima revisão.'} As duas chamadas de API podem consumir créditos.</p></div>
     </form>
     {actionError && <p className={s.error} role="alert">{actionError}</p>}

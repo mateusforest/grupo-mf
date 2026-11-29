@@ -8,14 +8,14 @@ import { CommercialCenter } from '@/components/central/commercial-center'
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Central comercial | Grupo MF', robots: { index: false, follow: false } }
 
-export default async function CentralPage({ searchParams }: { searchParams: Promise<{ visao?: string }> }) {
+export default async function CentralPage({ searchParams }: { searchParams: Promise<{ visao?: string; projeto?: string }> }) {
   const owner = await getAuthenticatedUser()
   if (!owner) notFound()
   const state = await readCentral(owner.id)
   if (!state) notFound()
-  const { visao } = await searchParams
+  const { visao, projeto } = await searchParams
   const reports = await getProjectIntegrations(['eme-select', 'eme-spatial']).catch(() => [])
   const signals = Object.fromEntries(reports.map(p => [p.slug, { health: p.health?.status ?? null,
     received: p.report?.receivedAt ?? null, checked: p.health?.checked_at ?? null }]))
-  return <CommercialCenter signals={signals} initial={state} view={visao} />
+  return <CommercialCenter signals={signals} initial={state} view={visao} initialProject={projeto} />
 }

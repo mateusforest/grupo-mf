@@ -1,7 +1,7 @@
 import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { ProviderError } from '@/lib/central/providers'
-import { readCentral, memberProjects } from '@/lib/central/server'
+import { readCentral, memberProjects, updateCentral } from '@/lib/central/server'
 import { enqueueTeamStep } from '@/lib/central/team-queue'
 import { teamAvailability } from '@/lib/central/team-runtime'
 import { createTeamRun, getTeamRun, listTeamRuns, TeamStoreError } from '@/lib/central/team-store'
@@ -54,6 +54,7 @@ export async function POST(request: Request) {
     let run = await getTeamRun(id, projectId, runId)
     if (run && run.protocol !== 'api') return json({ error: 'Rodada arquivada. Use o objetivo em uma nova rodada por API.' }, 409)
     const isStart = action === 'start'
+    if (body.operation === true && (!isStart || !canUseCommercialCenter(id))) return json({ error: 'Operação indisponível para esta conta.' }, 403)
     if (isStart) {
       if (typeof body.goal !== 'string' || !body.goal.trim() || body.goal.trim().length > 2000) {
         return json({ error: 'Informe um objetivo de até 2.000 caracteres.' }, 400)
@@ -78,6 +79,9 @@ export async function POST(request: Request) {
       const projects = central?.projects ?? (canUseCommercialCenter(id) ? [] : await memberProjects(id))
       const project = projects.find(item => item.id === projectId)
       if (!project) return json({ error: 'Projeto não encontrado na central.' }, 404)
+      if (body.operation === true && !central?.operations?.[project.id]) {
+        await updateCentral(id, { action: 'startOperation', projectId: project.id })
+      }
       const desk = project.kind === 'trading' ? central?.tradeDesks[project.id] : undefined
       run = await createTeamRun(id, desk ? { ...project, desk } : project, body.goal, runId)
     }

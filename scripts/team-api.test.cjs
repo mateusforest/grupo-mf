@@ -53,7 +53,7 @@ function draft(id, status = 'pending') {
 }
 
 function fixture() {
-  const env = { user: { id: ownerId }, queueDown: false, unavailable: null, runs: new Map(), sent: [], creates: [], reads: 0 }
+  const env = { user: { id: ownerId }, queueDown: false, unavailable: null, runs: new Map(), sent: [], creates: [], operations: [], reads: 0 }
   const queue = load('lib/central/team-queue.ts', { 'server-only': {}, '@vercel/queue': {
     send: async (topic, work, options) => {
       if (env.queueDown) throw new Error('Fila de teste indisponível')
@@ -65,7 +65,7 @@ function fixture() {
     '@/lib/auth/internal': { isSameOrigin: request => request.headers.get('origin') === new URL(request.url).origin },
     '@/lib/company/owner': { canUseCommercialCenter: id => id === ownerId, canUseTeamApi: id => id === ownerId, isCompanyOwnerId: id => id === ownerId },
     '@/lib/central/providers': { ProviderError: class extends Error {} },
-    '@/lib/central/server': { readCentral: async id => {
+    '@/lib/central/server': { updateCentral: async (id, command) => { assert.equal(id, ownerId); env.operations.push(command) }, readCentral: async id => {
       assert.equal(id, ownerId)
       return {projects: [project, trading], leads: [{notes: marker}], tradeDesks: {[trading.id]: desk},
         tradeEntries: [{label: 'Lançamento privado da mesa', cents: 9173}]}
@@ -209,4 +209,19 @@ test('saved sessions survive queue failure and manual recovery waits two minutes
   assert.equal(env.creates.length,1); assert.equal(env.sent.length,1)
   assert.deepEqual(env.sent[0].work,{projectId:project.id,runId:cmd.runId,step:0,expectedAttempts:0,retry:false})
   assert.match(env.sent[0].options.idempotencyKey,/-recovery-/)
+})
+
+test('commercial start requires both credentials and queues one project run on retry', async () => {
+  const {env, route} = fixture()
+  const command = {...start(), operation:true}
+  env.unavailable = 'claude'
+  await inspect(await route.POST(post(command)),409)
+  assert.deepEqual(env.operations,[])
+  assert.equal(env.sent.length,0)
+  env.unavailable = null
+  await inspect(await route.POST(post(command)),202)
+  await inspect(await route.POST(post(command)),202)
+  assert.deepEqual(env.operations,[{action:'startOperation',projectId:project.id}])
+  assert.equal(env.creates.length,1)
+  assert.equal(env.sent[0].options.idempotencyKey,env.sent[1].options.idempotencyKey)
 })
