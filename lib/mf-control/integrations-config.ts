@@ -1,4 +1,18 @@
+export const LOCAL_METRICS = {
+  'central-de-trading': {
+    sessions: 'Sessões recentes (até 200)', runningSessions: 'Sessões em andamento', backtests: 'Backtests nas sessões recentes',
+    replays: 'Replays nas sessões recentes', researchRules: 'Regras no placar', localSkills: 'Skills disponíveis',
+    localAgents: 'Agentes locais', localEnvs: 'Ambientes Python', localRepos: 'Repositórios locais',
+  },
+  editormf: {
+    videoProjects: 'Projetos de edição', brands: 'Marcas', posts: 'Peças no calendário',
+    postsReview: 'Peças aguardando aprovação', publishedPosts: 'Peças publicadas', marketingLeads: 'Leads de marketing',
+  },
+} as const
+
 export const INTEGRATED_PROJECTS = [
+  { slug: 'central-de-trading', name: 'Central Trading', url: null, mode: 'local', note: 'Sessões, pesquisa e ferramentas da estação de trading.' },
+  { slug: 'editormf', name: 'Editor MF', url: null, mode: 'local', note: 'Edição, calendário editorial e captação na estação de marketing.' },
   {
     slug: 'eme-select',
     name: 'EME Select',
@@ -121,6 +135,8 @@ export const METRIC_LABELS: Record<string, string> = {
   visits30d: 'Visitas · 30 dias',
   pageViews30d: 'Páginas vistas · 30 dias',
   spatialProjects: 'Projetos 3D cadastrados',
+  ...LOCAL_METRICS['central-de-trading'],
+  ...LOCAL_METRICS.editormf,
   accounts: 'Contas cadastradas',
   companies: 'Empresas cadastradas',
   records: 'Registros no marketplace',

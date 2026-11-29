@@ -289,6 +289,8 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
             <div className={s.actions}>
               <button type="button" className={s.primary} onClick={() => open({ kind: 'lead', project: selected, id: crypto.randomUUID() })}><Plus size={15} aria-hidden /> Adicionar contato</button>
               <button type="button" className={s.secondary} onClick={() => open({ kind: 'project', project: selected })}>Editar ficha</button>
+              {selected.id === 'central-de-trading' && <a className={s.secondary} href="/central-trading">Abrir Central Trading</a>}
+              {selected.id === 'editormf' && <a className={s.secondary} href="/editor-mf">Abrir Editor MF</a>}
               {reference && <a href={reference} className={s.plainBtn} target="_blank" rel="noreferrer">Abrir referência <ArrowUpRight size={13} aria-hidden /></a>}
             </div>
           </article> : <p className={s.empty}>Nenhum projeto nesta etapa.</p>}

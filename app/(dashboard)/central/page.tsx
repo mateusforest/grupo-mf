@@ -14,7 +14,7 @@ export default async function CentralPage({ searchParams }: { searchParams: Prom
   const state = await readCentral(owner.id)
   if (!state) notFound()
   const { visao, projeto } = await searchParams
-  const reports = await getProjectIntegrations(['eme-select', 'eme-spatial']).catch(() => [])
+  const reports = await getProjectIntegrations(['eme-select', 'eme-spatial', 'central-de-trading', 'editormf']).catch(() => [])
   const signals = Object.fromEntries(reports.map(p => [p.slug, { health: p.health?.status ?? null,
     received: p.report?.receivedAt ?? null, checked: p.health?.checked_at ?? null }]))
   return <CommercialCenter signals={signals} initial={state} view={visao} initialProject={projeto} />

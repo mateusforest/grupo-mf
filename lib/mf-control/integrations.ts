@@ -1,7 +1,7 @@
 import 'server-only'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import {
-  INTEGRATED_PROJECTS,
+  INTEGRATED_PROJECTS, LOCAL_METRICS,
   type OperationalReport,
 } from './integrations-config'
 
@@ -91,7 +91,7 @@ export async function getProjectIntegrations(slugs?: string[]) {
           .from('mf_system_health')
           .select('status,latency_ms,message,checked_at')
           .eq('product_id', product.id)
-          .eq('service', 'website')
+          .eq('service', Object.hasOwn(LOCAL_METRICS, project.slug) ? 'api' : 'website')
           .order('checked_at', { ascending: false })
           .limit(1)
           .maybeSingle(),

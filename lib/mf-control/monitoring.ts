@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 
 interface ProductRow {
+  slug: string
   id: string
   name: string
 }
@@ -30,6 +31,7 @@ export interface MonitoringServiceStatus {
 export interface MonitoringProductStatus {
   id: string
   name: string
+  slug: string
   services: MonitoringServiceStatus[]
   hasRecords: boolean
   overallStatus: 'online' | 'unstable' | 'offline' | 'empty'
@@ -152,7 +154,7 @@ export async function getMonitoringDashboardData(): Promise<MonitoringDashboardD
   }
 
   const [productsResult, healthRows] = await Promise.all([
-    supabase.from('mf_products').select('id, name').order('name'),
+    supabase.from('mf_products').select('id, name, slug').order('name'),
     readHealthHistory(),
   ])
 
@@ -170,14 +172,16 @@ export async function getMonitoringDashboardData(): Promise<MonitoringDashboardD
   })
 
   const monitoringProducts = products.map((product) => {
-    const services = DEFAULT_SERVICES.map((service) => {
+    const local = ['central-de-trading', 'editormf'].includes(product.slug)
+    const services = (local ? ['api'] : DEFAULT_SERVICES).map((service) => {
       const latest = latestByProductService.get(`${product.id}:${service}`)
 
       return {
         service,
-        status: normalizeStatus(latest?.status),
+        status: local && latest && Date.now() - Date.parse(latest.checked_at) > 15 * 60_000 ? 'unstable' as const : normalizeStatus(latest?.status),
         latencyMs: latest?.latency_ms ?? null,
-        message: latest?.message ?? null,
+        message: local && latest && Date.now() - Date.parse(latest.checked_at) > 15 * 60_000
+          ? 'Sem atualização da estação há mais de 15 minutos.' : latest?.message ?? null,
         checkedAt: latest?.checked_at ?? null,
       }
     })
@@ -193,6 +197,7 @@ export async function getMonitoringDashboardData(): Promise<MonitoringDashboardD
     return {
       id: product.id,
       name: product.name,
+      slug: product.slug,
       services,
       hasRecords,
       overallStatus: getOverallStatus(services, hasRecords),

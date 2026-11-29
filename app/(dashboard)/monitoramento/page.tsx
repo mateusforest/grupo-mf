@@ -43,10 +43,10 @@ export default async function MonitoramentoPage() {
             Status em tempo real de todos os sistemas do Grupo MF.
           </p>
         </div>
-        <Button variant="outline" className="gap-2">
+        <form action="/monitoramento"><Button type="submit" variant="outline" className="gap-2">
           <RefreshCw className="size-4" />
           Atualizar
-        </Button>
+        </Button></form>
       </div>
 
       <div
@@ -100,7 +100,9 @@ export default async function MonitoramentoPage() {
             return (
               <div key={product.id} className="rounded-xl border border-border bg-card p-5">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold">{product.name}</h3>
+                  <h3 className="text-lg font-semibold">{product.slug === 'central-de-trading' || product.slug === 'editormf'
+                    ? <a className="underline" href={product.slug === 'editormf' ? '/editor-mf' : '/central-trading'}>{product.name}</a>
+                    : product.name}</h3>
                   <div
                     className={cn(
                       'flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium',
