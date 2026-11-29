@@ -14,7 +14,7 @@ export default async function CompanyPage() {
   if (!user) redirect('/login?redirectTo=/empresa')
   if (!isCompanyOwnerId(user.id)) {
     const { data, error } = await createSupabaseAdminClient().from('mf_agent_tasks')
-      .select('id,prompt,status').eq('actor_id', user.id).order('created_at', { ascending: false })
+      .select('id,prompt,status,result').eq('actor_id', user.id).order('created_at', { ascending: false })
     if (error) throw error
     return <section className="space-y-4 p-6">
       <h1 className="text-2xl font-semibold">Minhas tarefas</h1>
@@ -22,6 +22,7 @@ export default async function CompanyPage() {
       <ul className="space-y-3">{data.map(task => <li key={task.id} className="rounded-lg border p-4">
         <p>{task.prompt}</p>
         <small>{TASK_STATUS[task.status] ?? task.status}</small>
+        {task.result && <div className="mt-4 whitespace-pre-wrap border-t pt-4">{task.result}</div>}
       </li>)}</ul>
     </section>
   }
