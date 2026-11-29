@@ -3,13 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "node scripts/prepare-media.cjs && next dev",
+    "build": "node scripts/prepare-media.cjs && next build",
     "start": "next start",
     "lint": "eslint ."
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
+    "@ffmpeg/core": "0.12.10",
     "@supabase/supabase-js": "^2.108.2",
     "@vercel/analytics": "1.6.1",
     "@vercel/queue": "0.11.0",

@@ -1,0 +1,6 @@
+const { mkdirSync, copyFileSync } = require('node:fs')
+const { join } = require('node:path')
+const target = join(__dirname, '..', 'public', 'editor', 'core')
+mkdirSync(target, { recursive: true })
+copyFileSync(require.resolve('@ffmpeg/core'), join(target, 'ffmpeg-core.js'))
+copyFileSync(require.resolve('@ffmpeg/core/wasm'), join(target, 'ffmpeg-core.wasm'))

@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { TradingBacktests } from '@/components/trading-backtests'
+import { MediaEditor } from '@/components/media-editor'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
@@ -64,7 +65,7 @@ export async function LocalWorkspace({ app }: { app: 'editormf' | 'central-de-tr
       <p className="mt-1 text-muted-foreground">{trading ? 'Mesas, simulações e pesquisa de estratégias.' : 'Edição de vídeo e foto, produção de conteúdo e captação.'}</p></div>
       <a className="rounded-lg border px-4 py-2 font-medium" href={base} target="_blank" rel="noreferrer">Abrir {trading ? 'mesa local' : 'editor local'} ↗</a>
     </header>
-    {trading && <TradingBacktests />}
+    {trading ? <TradingBacktests /> : <MediaEditor />}
     <section className="rounded-xl border bg-card p-5"><div className="flex flex-wrap justify-between gap-2">
       <h2 className="text-lg font-semibold">{label}</h2><a href={path} className="underline">Atualizar indicadores</a></div>
       {health && <p className="text-sm text-muted-foreground">Última verificação em {date(health.checked_at)} · Brasília</p>}
