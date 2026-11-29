@@ -16,6 +16,7 @@ const dateLabel = (date: string) => date.split('-').reverse().join('/')
 type FormKind = 'entry' | 'opportunity'
 type Opportunity = GoalState['opportunities'][number]
 type Mutation = { action: 'entry', item: GoalState['entries'][number] }
+  | { action: 'setDownPayment', cents: number, previousCents: number }
   | { action: 'opportunity', item: Opportunity }
   | { action: 'updateOpportunity', item: Opportunity, previous: Opportunity }
   | { action: 'removeEntry' | 'removeOpportunity', id: string }
@@ -200,7 +201,7 @@ export function GoalPanel({ initial }: { initial: GoalState }) {
       <section className={s.hero} aria-labelledby="w-title">
         <img className={s.car} src="/api/meta-w/foto" alt="BMW M3 CS na cor Signal Green, fotografada pela Paíto Motors" />
         <div className={s.heroText}>
-          <span className={s.eyebrow}><Flag size={14} /> Meta pessoal</span>
+          <span className={s.eyebrow}><Flag size={14} /> Meta da entrada</span>
           <h1 id="w-title">Desafio <i>W</i></h1>
           <p className={s.carName}>BMW M3 CS <span>2024</span></p>
           <p className={s.muted}>Signal Green · 4.272 km</p>
@@ -209,15 +210,30 @@ export function GoalPanel({ initial }: { initial: GoalState }) {
         <div className={s.deadline}><CalendarDays size={16} aria-hidden /> 25 dez 2026</div>
       </section>
 
-      <section className={s.instrument} aria-label="Progresso da meta">
-        <div className={s.instrumentHead}><div><p className={s.label}>Saldo realizado</p><strong className={s.balance}>{money(totals.balance)}</strong></div>
+      <section className={s.instrument} aria-label="Progresso da entrada">
+        <div className={s.purchase}>
+          <fieldset className={s.downPayment} disabled={busy}>
+            <legend>Entrada-alvo</legend>
+            {state.downPaymentOptionsCents?.length ? <div className={s.options}>
+              {state.downPaymentOptionsCents.map(cents => <label key={cents} className={s.option}>
+                <input type="radio" name="downPayment" checked={cents === state.targetCents}
+                  onChange={() => void save({ action: 'setDownPayment', cents, previousCents: state.targetCents }, `Entrada-alvo atualizada para ${money(cents)}.`)} />
+                <span>{money(cents)}</span>
+              </label>)}
+            </div> : <strong>{money(state.targetCents)}</strong>}
+          </fieldset>
+          <div className={s.price}><span>Preço anunciado</span><b>{state.vehiclePriceCents != null ? money(state.vehiclePriceCents) : 'A confirmar'}</b></div>
+          <div className={s.price}><span>Saldo a financiar</span><b>{state.vehiclePriceCents != null ? money(totals.financingCents) : 'A confirmar'}</b></div>
+          <p className={s.purchaseNote}>O saldo a financiar é o preço menos a entrada escolhida, antes de juros e taxas. A parcela depende do prazo e do custo efetivo total (CET).</p>
+        </div>
+        <div className={s.instrumentHead}><div><p className={s.label}>Saldo disponível para a entrada</p><strong className={s.balance}>{money(totals.balance)}</strong></div>
           <span className={s.percent}>{decimal.format(totals.progress)}%</span></div>
-        <progress className={s.progress} value={totals.progress} max={100} aria-label="Progresso sobre o preço anunciado" />
+        <progress className={s.progress} value={totals.progress} max={100}
+          aria-label="Percentual da entrada-alvo já disponível" aria-valuetext={`${decimal.format(totals.progress)}% da entrada de ${money(state.targetCents)}`} />
         <div className={s.metrics}>
-          <div><span>Preço anunciado</span><b>{money(state.targetCents)}</b></div>
-          <div><span>Faltam</span><b>{money(totals.gap)}</b></div>
+          <div><span>Falta juntar para a entrada</span><b>{money(totals.gap)}</b></div>
           <div><span>Dias corridos</span><b>{totals.days}</b></div>
-          <div><span>Necessário por dia</span><b>{totals.days > 0 ? money(totals.daily) : 'Prazo encerrado'}</b></div>
+          <div><span>Média a juntar por dia</span><b>{totals.days > 0 ? money(totals.daily) : 'Prazo encerrado'}</b></div>
         </div>
         <p className={s.note}>A referência diária divide o que falta pelos dias corridos, incluindo hoje e 25/12.</p>
       </section>
@@ -233,13 +249,14 @@ export function GoalPanel({ initial }: { initial: GoalState }) {
 
       <div className={s.overview}>
         <section className={s.card} aria-labelledby="w-projections">
-          <h2 id="w-projections">Projeções até 25/12</h2>
-          <p className={s.subtitle}>Saldo final em cada cenário, com valores líquidos.</p>
+          <h2 id="w-projections">Projeções da entrada até 25/12</h2>
+          <p className={s.subtitle}>Quanto fica disponível para a entrada de {money(state.targetCents)} em cada cenário.</p>
           <div className={s.scenarios}>{scenarios.map(scenario => (
             <div key={scenario.title} className={s.scenario}>
               <div className={s.scenarioLine}><h3>{scenario.title}</h3><b>{money(scenario.value)}</b></div>
               <p>{scenario.detail}</p>
               <div className={s.track} aria-hidden><span style={{ width: `${Math.min(100, Math.max(0, scenario.value / state.targetCents * 100))}%` }} /></div>
+              <p className={s.scenarioGap}>{scenario.value >= state.targetCents ? 'Entrada coberta' : `Faltam ${money(state.targetCents - scenario.value)} para a entrada`}</p>
             </div>
           ))}</div>
           <p className={s.note}>Só entram nas projeções os recebimentos previstos de hoje até 25/12. Valores vencidos continuam na lista para cobrança.</p>

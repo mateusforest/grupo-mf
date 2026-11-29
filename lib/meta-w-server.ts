@@ -1,7 +1,7 @@
 import 'server-only'
 
 import { requireEnvValue } from '@/lib/env'
-import { applyGoalCommand, type GoalState } from '@/lib/meta-w'
+import { applyGoalCommand, withDownPaymentOptions, type GoalState } from '@/lib/meta-w'
 import { decodeGoalSnapshot, encodeGoalSnapshot } from '@/lib/meta-w-storage'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 
@@ -27,7 +27,9 @@ async function readGoalRecord(storage: ReturnType<typeof getStorage>, ownerId: s
 
   const download = await storage.download(`${ownerId}/${name}`)
   if (download.error) throw download.error
-  return { revision: Number(name.slice(0, 12)), state: decodeGoalSnapshot(ownerId, await download.data.text(), key) }
+  const snapshot = decodeGoalSnapshot(ownerId, await download.data.text(), key)
+  const options = JSON.parse(requireEnvValue('MF_GOAL_DOWN_PAYMENTS_CENTS'))
+  return { revision: Number(name.slice(0, 12)), state: withDownPaymentOptions(snapshot, options) }
 }
 
 export async function readPersonalGoal(ownerId: string): Promise<GoalState | null> {

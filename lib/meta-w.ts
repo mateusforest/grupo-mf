@@ -10,9 +10,34 @@ export type Opportunity = GoalEntry & {
 export type GoalState = {
   openingCents: number
   targetCents: number
+  vehiclePriceCents?: number
+  downPaymentOptionsCents?: number[]
   entries: GoalEntry[]
   opportunities: Opportunity[]
   retiredIds?: string[]
+}
+
+export function withDownPaymentOptions(state: GoalState, options: number[]): GoalState {
+  // Os registros anteriores à escolha da entrada guardavam o preço integral em targetCents.
+  const vehiclePriceCents = state.vehiclePriceCents ?? state.targetCents
+  if (!Number.isSafeInteger(vehiclePriceCents) || vehiclePriceCents <= 0) {
+    throw new Error('O preço do veículo precisa ser um valor positivo em centavos.')
+  }
+  if (!Array.isArray(options) || !options.length || new Set(options).size !== options.length) {
+    throw new Error('Configure opções de entrada distintas para a meta.')
+  }
+  for (const cents of options) {
+    if (!Number.isSafeInteger(cents) || cents <= 0 || cents >= vehiclePriceCents) {
+      throw new Error('Cada entrada precisa ser um valor positivo em centavos, inferior ao preço do veículo.')
+    }
+  }
+  const targetCents = options.includes(state.targetCents) ? state.targetCents : options[0]
+  const current = state.downPaymentOptionsCents
+  if (state.vehiclePriceCents === vehiclePriceCents && state.targetCents === targetCents &&
+    current?.length === options.length && options.every((cents, index) => current[index] === cents)) {
+    return state
+  }
+  return { ...state, targetCents, vehiclePriceCents, downPaymentOptionsCents: [...options] }
 }
 
 const saoPaulo = new Intl.DateTimeFormat('sv-SE', {
@@ -33,6 +58,7 @@ export function summarize(state: GoalState, today = todayInSaoPaulo()) {
   const possible = eligible.reduce((sum, item) => sum + item.cents, balance)
   return {
     balance, gap, days, agreed, possible,
+    financingCents: (state.vehiclePriceCents ?? state.targetCents) - state.targetCents,
     daily: days ? Math.round(gap / days) : 0,
     progress: Math.min(100, Math.max(0, balance / state.targetCents * 100)),
   }
@@ -90,6 +116,17 @@ function sameOpportunity(a: Opportunity, b: Opportunity) {
 
 export function applyGoalCommand(state: GoalState, input: unknown, today = todayInSaoPaulo()): GoalState {
   const cmd = record(input)
+  if (cmd.action === 'setDownPayment') {
+    const cents = cmd.cents
+    if (typeof cents !== 'number' || !Number.isSafeInteger(cents) || !state.downPaymentOptionsCents?.includes(cents)) {
+      throw new Error('Escolha uma das entradas disponíveis.')
+    }
+    if (cents === state.targetCents) return state
+    if (cmd.previousCents !== undefined && cmd.previousCents !== state.targetCents) {
+      throw new Error('A entrada mudou. Atualize para escolher novamente.')
+    }
+    return { ...state, targetCents: cents }
+  }
   if (cmd.action === 'entry' || cmd.action === 'opportunity') {
     const item = cmd.action === 'entry' ? parseEntry(cmd.item) : parseOpportunity(cmd.item)
     // Stable IDs survive retries, including a delayed retry after a reversal or receipt.
