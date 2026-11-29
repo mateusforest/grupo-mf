@@ -63,7 +63,7 @@ function fixture() {
   const route = load('app/api/central/equipe/route.ts', {
     '@/lib/auth/session': { getAuthenticatedUser: async () => env.user },
     '@/lib/auth/internal': { isSameOrigin: request => request.headers.get('origin') === new URL(request.url).origin },
-    '@/lib/company/owner': { canUseTeamApi: id => id === ownerId, isCompanyOwnerId: id => id === ownerId },
+    '@/lib/company/owner': { canUseCommercialCenter: id => id === ownerId, canUseTeamApi: id => id === ownerId, isCompanyOwnerId: id => id === ownerId },
     '@/lib/central/providers': { ProviderError: class extends Error {} },
     '@/lib/central/server': { readCentral: async id => {
       assert.equal(id, ownerId)

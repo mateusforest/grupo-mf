@@ -1,7 +1,7 @@
 import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { readCentral, updateCentral } from '@/lib/central/server'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseCommercialCenter } from '@/lib/company/owner'
 import { GoalCommandError } from '@/lib/meta-w-server'
 
 export const dynamic = 'force-dynamic'
@@ -14,7 +14,7 @@ async function central(request?: Request) {
   try {
     const user = await getAuthenticatedUser({ throwOnUnavailable: true })
     if (!user) return reply({ error: 'Entre no portal para abrir a central.' }, 401)
-    if (!isCompanyOwnerId(user.id)) return reply({ error: 'Central indisponível para esta conta.' }, 404)
+    if (!canUseCommercialCenter(user.id)) return reply({ error: 'Central indisponível para esta conta.' }, 404)
     if (request && !isSameOrigin(request)) return reply({ error: 'Origem inválida.' }, 403)
     let command: unknown
     if (request) {

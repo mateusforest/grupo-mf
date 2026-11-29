@@ -1,7 +1,7 @@
 import { Sidebar } from '@/components/sidebar'
 import { Header } from '@/components/header'
 import { getAuthenticatedUser } from '@/lib/auth/session'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseCommercialCenter } from '@/lib/company/owner'
 
 export default async function DashboardLayout({
   children,
@@ -9,7 +9,7 @@ export default async function DashboardLayout({
   children: React.ReactNode
 }) {
   const user = await getAuthenticatedUser()
-  const showPersonalGoal = isCompanyOwnerId(user?.id)
+  const showPersonalGoal = canUseCommercialCenter(user?.id)
 
   return (
     <div className="min-h-screen bg-background">

@@ -1,5 +1,6 @@
 import 'server-only'
 
+import { canUseCommercialCenter } from '@/lib/company/owner'
 import { requireEnvValue } from '@/lib/env'
 import { applyGoalCommand, withDownPaymentOptions, type GoalState } from '@/lib/meta-w'
 import { decodeGoalSnapshot, encodeGoalSnapshot } from '@/lib/meta-w-storage'
@@ -22,7 +23,12 @@ async function readGoalRecord(storage: ReturnType<typeof getStorage>, ownerId: s
   const { data, error } = await storage.list(ownerId, { limit: 1, sortBy: { column: 'name', order: 'desc' } })
   if (error) throw error
   const name = data[0]?.name
-  if (!name) return null
+  if (!name) {
+    if (ownerId !== process.env.MF_CENTRAL_HUB_ID) return null
+    const state = withDownPaymentOptions({ openingCents: 1500000, targetCents: 65000000,
+      vehiclePriceCents: 98500000, entries: [], opportunities: [] }, [65000000, 70000000])
+    return { revision: 0, state }
+  }
   if (!/^\d{12}\.json$/.test(name)) throw new Error('Revisão da meta inválida.')
 
   const download = await storage.download(`${ownerId}/${name}`)
@@ -33,7 +39,7 @@ async function readGoalRecord(storage: ReturnType<typeof getStorage>, ownerId: s
 }
 
 export async function readPersonalGoal(ownerId: string): Promise<GoalState | null> {
-  if (ownerId !== requireEnvValue('MF_COMPANY_OWNER_ID')) return null
+  if (!canUseCommercialCenter(ownerId)) return null
   const record = await readGoalRecord(getStorage(), ownerId, requireEnvValue('MF_GOAL_STORAGE_KEY'))
   return record?.state ?? null
 }
@@ -44,7 +50,7 @@ export async function updatePersonalGoal(ownerId: string, command: unknown): Pro
 
 // Both dashboards commit to the same revision, so a transfer and its source lead stay in sync.
 export async function changePersonalGoal(ownerId: string, change: (state: GoalState) => GoalState): Promise<GoalState | null> {
-  if (ownerId !== requireEnvValue('MF_COMPANY_OWNER_ID')) return null
+  if (!canUseCommercialCenter(ownerId)) return null
   const storage = getStorage()
   const key = requireEnvValue('MF_GOAL_STORAGE_KEY')
   for (let attempt = 0; attempt < 5; attempt++) {

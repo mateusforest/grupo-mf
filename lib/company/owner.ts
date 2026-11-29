@@ -9,3 +9,7 @@ export function canUseTeamApi(userId: string | undefined) {
   const members = (process.env.MF_TEAM_MEMBER_IDS ?? '').split(',').map(id => id.trim())
   return isCompanyOwnerId(userId) || userId === process.env.MF_TEAM_MEMBER_ID || members.includes(userId)
 }
+
+export function canUseCommercialCenter(id: string | undefined) {
+  return isCompanyOwnerId(id) || Boolean(id && id === process.env.MF_CENTRAL_HUB_ID)
+}

@@ -2,7 +2,7 @@ import 'server-only'
 
 import { brotliDecompressSync } from 'node:zlib'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
-import { canUseTeamApi, isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi, canUseCommercialCenter } from '@/lib/company/owner'
 import { requireEnvValue } from '@/lib/env'
 import { changePersonalGoal, GoalCommandError, readPersonalGoal } from '@/lib/meta-w-server'
 import { applyCentralCommand, CentralConflict, centralState, projectCatalog } from './core'
@@ -19,15 +19,22 @@ function getPortfolio() {
   return catalog
 }
 
+async function portfolioFor(id: string) {
+  const base = getPortfolio()
+  if (id !== process.env.MF_CENTRAL_HUB_ID) return base
+  const live = await memberProjects(id)
+  return [...base, ...live.filter(p => !base.some(b => b.id === p.id || b.name.toLowerCase() === p.name.toLowerCase()))]
+}
+
 export async function readCentral(ownerId: string): Promise<CentralState | null> {
-  if (!isCompanyOwnerId(ownerId)) return null
+  if (!canUseCommercialCenter(ownerId)) return null
   const goal = await readPersonalGoal(ownerId)
-  return goal ? centralState(goal, getPortfolio()) : null
+  return goal ? centralState(goal, await portfolioFor(ownerId)) : null
 }
 
 export async function updateCentral(ownerId: string, command: unknown): Promise<CentralState | null> {
-  if (!isCompanyOwnerId(ownerId)) return null
-  const projects = getPortfolio()
+  if (!canUseCommercialCenter(ownerId)) return null
+  const projects = await portfolioFor(ownerId)
   const goal = await changePersonalGoal(ownerId, state => {
     try {
       return applyCentralCommand(state, projects, command)

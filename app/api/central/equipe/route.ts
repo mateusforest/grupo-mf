@@ -5,7 +5,7 @@ import { readCentral, memberProjects } from '@/lib/central/server'
 import { enqueueTeamStep } from '@/lib/central/team-queue'
 import { teamAvailability } from '@/lib/central/team-runtime'
 import { createTeamRun, getTeamRun, listTeamRuns, TeamStoreError } from '@/lib/central/team-store'
-import { canUseTeamApi, isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseTeamApi, canUseCommercialCenter, isCompanyOwnerId } from '@/lib/company/owner'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -74,8 +74,8 @@ export async function POST(request: Request) {
     const missing = actors.filter(actor => remaining.includes(actor.actor) && !actor.configured)
     if (missing.length) return json({ error: missing.map(actor => actor.reason || `Configure ${actor.actor} no cofre.`).join(' ') }, 409)
     if (!run) {
-      const central = isCompanyOwnerId(id) ? await readCentral(id) : null
-      const projects = central?.projects ?? (isCompanyOwnerId(id) ? [] : await memberProjects(id))
+      const central = canUseCommercialCenter(id) ? await readCentral(id) : null
+      const projects = central?.projects ?? (canUseCommercialCenter(id) ? [] : await memberProjects(id))
       const project = projects.find(item => item.id === projectId)
       if (!project) return json({ error: 'Projeto não encontrado na central.' }, 404)
       const desk = project.kind === 'trading' ? central?.tradeDesks[project.id] : undefined

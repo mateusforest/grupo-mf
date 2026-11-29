@@ -1,6 +1,6 @@
 import 'server-only'
 import { getAuthenticatedUser } from '@/lib/auth/session'
-import { isCompanyOwnerId } from '@/lib/company/owner'
+import { canUseCommercialCenter } from '@/lib/company/owner'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 
 export async function privateImage(asset: 'm3-cs' | 'project-visual') {
@@ -8,7 +8,7 @@ export async function privateImage(asset: 'm3-cs' | 'project-visual') {
   try {
     const user = await getAuthenticatedUser({ throwOnUnavailable: true })
     if (!user) return new Response(null, { status: 401, headers })
-    if (!isCompanyOwnerId(user.id)) return new Response(null, { status: 404, headers })
+    if (!canUseCommercialCenter(user.id)) return new Response(null, { status: 404, headers })
     const { data, error } = await createSupabaseAdminClient().storage
       .from('mf-personal-goals').download(`assets/${asset}.webp`)
     if (error) throw error
