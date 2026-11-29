@@ -1,13 +1,30 @@
 import { redirect } from 'next/navigation'
 import { CompanyConsole } from '@/components/company/company-console'
-import { getCompanyOwner, getCompanyTasks } from '@/lib/company/server'
+import { getAuthenticatedUser } from '@/lib/auth/session'
+import { isCompanyOwnerId } from '@/lib/company/owner'
+import { createSupabaseAdminClient } from '@/lib/supabase/admin'
+import { TASK_STATUS } from '@/lib/company/catalog'
+import { getCompanyTasks } from '@/lib/company/server'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { getDashboardProducts } from '@/lib/mf-control/products'
 import { INTEGRATED_PROJECTS } from '@/lib/mf-control/integrations-config'
 export const dynamic = 'force-dynamic'
 export default async function CompanyPage() {
-  const owner = await getCompanyOwner()
-  if (!owner) redirect('/login?redirectTo=/empresa')
+  const user = await getAuthenticatedUser()
+  if (!user) redirect('/login?redirectTo=/empresa')
+  if (!isCompanyOwnerId(user.id)) {
+    const { data, error } = await createSupabaseAdminClient().from('mf_agent_tasks')
+      .select('id,prompt,status').eq('actor_id', user.id).order('created_at', { ascending: false })
+    if (error) throw error
+    return <section className="space-y-4 p-6">
+      <h1 className="text-2xl font-semibold">Minhas tarefas</h1>
+      {data.length === 0 && <p>Nenhuma tarefa registrada nesta conta.</p>}
+      <ul className="space-y-3">{data.map(task => <li key={task.id} className="rounded-lg border p-4">
+        <p>{task.prompt}</p>
+        <small>{TASK_STATUS[task.status] ?? task.status}</small>
+      </li>)}</ul>
+    </section>
+  }
   const [tasks, projects, products] = await Promise.all([
     getCompanyTasks(),
     getProjectIntegrations(),
