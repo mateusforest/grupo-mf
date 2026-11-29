@@ -9,6 +9,7 @@ import { gzipSync } from 'node:zlib'
 import { createClient } from '@supabase/supabase-js'
 import { seal, unseal } from '../lib/trading/bridge-wire.mjs'
 import { permitted } from '../lib/trading/desk-policy.mjs'
+import { desktopChart } from './tradingview-chart.mjs'
 
 // Windows can leave a child alive when Task Scheduler stops the wrapper.
 // Keep exactly one subscriber able to accept commands per station.
@@ -35,6 +36,7 @@ async function execute(command) {
     return {status:200, text:await readFile(join(process.argv[2],file),'utf8')}
   }
   if (!permitted(method, path, body)) return {status:403,text:'{"detail":"Comando indisponível"}'}
+  if (path === '/api/tradingview/chart') return desktopChart(method === 'POST' ? body : null)
   if (path.startsWith('/api/replay-candles/')) {
     const id = path.split('/').at(-1)
     if (!candles.has(id)) {

@@ -28,7 +28,7 @@ const research = [
   ['TauricResearch/TradingAgents', 'Equipe de análise disponível em Agentes IA.'],
   ['pydantic/pydantic-ai', 'Orquestração · biblioteca instalada no ambiente mf-research.'],
   ['pmxt-dev/pmxt', 'Mercados de previsão · SDK instalado no ambiente mf-research.'],
-  ['tradesdontlie/tradingview-mcp', 'Ponte para TradingView Desktop · dependências instaladas. Conexão com o Desktop pendente.'],
+  ['tradesdontlie/tradingview-mcp', 'Consulte o gráfico e altere o intervalo em Mesa de operações → TradingView Desktop.'],
   ['SII-WANGZJ/Polymarket_data', 'Catálogo local de dados históricos. A base externa exige download separado.'],
   ['evan-kolberg/prediction-market-backtesting', 'Código local de backtesting para mercados de previsão.'],
   ['yangyuan-zhen/PolyWeather', 'Referência local de análise meteorológica.'],
@@ -38,7 +38,7 @@ const research = [
   ['tarpboi/Prediction-Markets-Trading-Bot-Toolkits', 'Código local · ferramentas de execução.'],
 ]
 
-export async function LocalWorkspace({ app, session }: { app: 'editormf' | 'central-de-trading'; session?: string }) {
+export async function LocalWorkspace({ app, session, desktop }: { app: 'editormf' | 'central-de-trading'; session?: string; desktop?: boolean }) {
   const user = await getAuthenticatedUser()
   if (!canUseCommercialCenter(user?.id)) notFound()
   const [project] = await getProjectIntegrations([app])
@@ -56,7 +56,7 @@ export async function LocalWorkspace({ app, session }: { app: 'editormf' | 'cent
       <p className="mt-1 text-muted-foreground">{trading ? 'Mesas, simulações e pesquisa de estratégias.' : 'Edição de vídeo e foto, produção de conteúdo e captação.'}</p></div>
       {trading ? <a className="rounded-lg border px-4 py-2 font-medium" href="#mesa">Abrir mesa</a> : <a className="rounded-lg border px-4 py-2 font-medium" href={base} target="_blank" rel="noreferrer">Abrir editor local ↗</a>}
     </header>
-    {trading ? <><TradingDesk session={session} /><TradingBacktests /></> : <MediaEditor />}
+    {trading ? <><TradingDesk session={session} desktop={desktop} /><TradingBacktests /></> : <MediaEditor />}
     <section className="rounded-xl border bg-card p-5"><div className="flex flex-wrap justify-between gap-2">
       <h2 className="text-lg font-semibold">{label}</h2><a href={path} className="underline">Atualizar indicadores</a></div>
       {health && <p className="text-sm text-muted-foreground">Última verificação em {date(health.checked_at)} · Brasília</p>}

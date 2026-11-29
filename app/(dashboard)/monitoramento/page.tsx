@@ -127,6 +127,7 @@ export default async function MonitoramentoPage() {
                     : 'Produto cadastrado. Aguardando integração.'}
                 </p>
 
+                {product.slug === 'central-de-trading' && <a className="mt-2 inline-block text-sm underline" href="/central-trading?ferramenta=tradingview#mesa">Consultar TradingView Desktop</a>}
                 <div className="mt-5 grid gap-3">
                   {product.services.map((service) => {
                     const status = statusConfig[service.status ?? 'empty']
