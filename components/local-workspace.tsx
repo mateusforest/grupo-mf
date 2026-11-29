@@ -2,22 +2,13 @@ import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { TradingBacktests } from '@/components/trading-backtests'
+import { TradingDesk } from '@/components/trading-desk'
 import { MediaEditor } from '@/components/media-editor'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { METRIC_LABELS } from '@/lib/mf-control/integrations-config'
 
-const tradingGroups = [
-  { title: 'Mesas e acompanhamento', links: [
-    ['Resultados', '/'], ['Lançamentos e radar', '/lancamentos'], ['Robôs e perpétuos', '/robos'],
-    ['Mesa Sol', '/mesa-sol'], ['Placar e validação Monte Carlo', '/painel'], ['Conta real', '/conta-real'], ['Caixa', '/caixa'],
-  ] },
-  { title: 'Pesquisa e ferramentas', links: [
-    ['Controlador, replay e backtest', '/controlador'], ['Gráficos e comparação', '/visualizador'],
-    ['Sessões e logs', '/sessoes'], ['TradingAgents e análises', '/agentes'], ['Sistema, ambientes e skills', '/sistema'],
-  ] },
-]
 const editorGroups = [
   { title: 'Produção de vídeo e imagem', links: [
     ['Início', '/#/inicio'], ['Projetos e modelos', '/#/projetos'], ['Mesa de edição', '/#/edicao'],
@@ -47,7 +38,7 @@ const research = [
   ['tarpboi/Prediction-Markets-Trading-Bot-Toolkits', 'Código local · ferramentas de execução.'],
 ]
 
-export async function LocalWorkspace({ app }: { app: 'editormf' | 'central-de-trading' }) {
+export async function LocalWorkspace({ app, session }: { app: 'editormf' | 'central-de-trading'; session?: string }) {
   const user = await getAuthenticatedUser()
   if (!canUseCommercialCenter(user?.id)) notFound()
   const [project] = await getProjectIntegrations([app])
@@ -63,9 +54,9 @@ export async function LocalWorkspace({ app }: { app: 'editormf' | 'central-de-tr
     <header className="flex flex-wrap items-center justify-between gap-4"><div>
       <h1 className="text-3xl font-semibold">{trading ? 'Central Trading' : 'Editor MF'}</h1>
       <p className="mt-1 text-muted-foreground">{trading ? 'Mesas, simulações e pesquisa de estratégias.' : 'Edição de vídeo e foto, produção de conteúdo e captação.'}</p></div>
-      <a className="rounded-lg border px-4 py-2 font-medium" href={base} target="_blank" rel="noreferrer">Abrir {trading ? 'mesa local' : 'editor local'} ↗</a>
+      {trading ? <a className="rounded-lg border px-4 py-2 font-medium" href="#mesa">Abrir mesa</a> : <a className="rounded-lg border px-4 py-2 font-medium" href={base} target="_blank" rel="noreferrer">Abrir editor local ↗</a>}
     </header>
-    {trading ? <TradingBacktests /> : <MediaEditor />}
+    {trading ? <><TradingDesk session={session} /><TradingBacktests /></> : <MediaEditor />}
     <section className="rounded-xl border bg-card p-5"><div className="flex flex-wrap justify-between gap-2">
       <h2 className="text-lg font-semibold">{label}</h2><a href={path} className="underline">Atualizar indicadores</a></div>
       {health && <p className="text-sm text-muted-foreground">Última verificação em {date(health.checked_at)} · Brasília</p>}
@@ -73,10 +64,10 @@ export async function LocalWorkspace({ app }: { app: 'editormf' | 'central-de-tr
         <div key={key} className="rounded-lg bg-muted/50 p-3"><dt className="text-sm text-muted-foreground">{METRIC_LABELS[key] ?? key}</dt><dd className="text-2xl font-semibold">{value.toLocaleString('pt-BR')}</dd></div>)}</dl>
         <p className="mt-3 text-xs text-muted-foreground">Indicadores coletados em {date(report.capturedAt)} · Brasília</p></>}
     </section>
-    <p className="text-sm text-muted-foreground">Os indicadores podem ser consultados em outros dispositivos. Os atalhos de ferramentas abrem o aplicativo no computador da estação.</p>
-    <div className="grid gap-4 lg:grid-cols-2">{(trading ? tradingGroups : editorGroups).map(group =>
+    {!trading && <><p className="text-sm text-muted-foreground">Os indicadores podem ser consultados em outros dispositivos. Os atalhos abaixo abrem o aplicativo no computador da estação.</p>
+    <div className="grid gap-4 lg:grid-cols-2">{editorGroups.map(group =>
       <section key={group.title} className="rounded-xl border bg-card p-5"><h2 className="mb-3 text-lg font-semibold">{group.title}</h2>
-        <ul className="divide-y">{group.links.map(([name, href]) => <li key={href}><a className="flex items-center justify-between gap-2 py-2 hover:underline" href={base + href} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={16} aria-hidden /></a></li>)}</ul></section>)}</div>
+        <ul className="divide-y">{group.links.map(([name, href]) => <li key={href}><a className="flex items-center justify-between gap-2 py-2 hover:underline" href={base + href} target="_blank" rel="noreferrer">{name}<ArrowUpRight size={16} aria-hidden /></a></li>)}</ul></section>)}</div></>}
     {trading && <section className="rounded-xl border bg-card p-5"><h2 className="text-lg font-semibold">Biblioteca de pesquisa</h2>
       <p className="my-2 text-sm text-muted-foreground">Os dois plugins de pesquisa abrem pelo atalho “Pesquisa de Trading MF” na estação.</p>
       <ul className="grid gap-3 sm:grid-cols-2">{research.map(([repo, note]) => <li key={repo} className="rounded-lg bg-muted/50 p-3">
