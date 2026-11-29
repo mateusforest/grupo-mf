@@ -35,7 +35,7 @@ function SubmitButton({ loading, label, pending }: { loading: boolean; label: st
   </button>
 }
 
-export function RequestRecoveryForm() {
+export function RequestRecoveryForm({ accountEmail }: { accountEmail?: string } = {}) {
   const router = useRouter()
   const [sent, setSent] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -94,7 +94,8 @@ export function RequestRecoveryForm() {
       <p className={styles.hint}>Informe o e-mail cadastrado no portal. Abra o link recebido neste mesmo navegador para definir sua nova senha.</p>
       <form className={styles.form} method="post" onSubmit={submit} aria-busy={loading}>
         <div className={styles.field}><label htmlFor="recovery-email">E-mail cadastrado</label>
-          <input type="email" id="recovery-email" name="email" autoComplete="email" autoCapitalize="none" inputMode="email" spellCheck={false} maxLength={254} readOnly={loading} required /></div>
+          <input type="email" id="recovery-email" name="email" defaultValue={accountEmail} autoComplete="email" autoCapitalize="none" inputMode="email" spellCheck={false} maxLength={254} readOnly={loading} required />
+          {accountEmail && <small>Endereço da sua sessão atual no portal.</small>}</div>
         {error && <p role="alert" className={styles.error}>{error}</p>}
         <SubmitButton loading={loading} label="Enviar link de recuperação" pending="Solicitando link…" />
       </form>

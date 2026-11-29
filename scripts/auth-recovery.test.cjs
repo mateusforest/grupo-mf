@@ -180,6 +180,7 @@ test('pasted links restrict project, scheme, action, path, userinfo and number o
 
 test('same-origin guard and neutral signup/SMTP/rate-limit responses', async t => {
   const f = fixture(t)
+  const diagnostics = t.mock.method(console, 'warn', () => {})
   for (const fn of [f.forgotPassword, f.receiveRecoveryLink, f.resetPassword]) {
     await check(await fn(header({ email: 'email@example.test', password }, 'https://other.example')), 403, 'FORBIDDEN')
   }
@@ -196,6 +197,9 @@ test('same-origin guard and neutral signup/SMTP/rate-limit responses', async t =
   }
   f.state.recoverStatus = 503
   await check(await f.requestEmail(), 503, 'AUTH_UNAVAILABLE')
+  assert.deepEqual(diagnostics.mock.calls.map(call => call.arguments), [404, 429, 500, 503].map(status => [
+    'auth.recovery.request', { category: 'provider', status },
+  ]))
 })
 
 test('a provider password rejection after verification consumes the proof and asks for a new email', async t => {

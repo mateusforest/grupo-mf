@@ -116,7 +116,7 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="ml-0.5 size-9 rounded-full">
+              <Button variant="ghost" size="icon" aria-label="Menu da conta" className="ml-0.5 size-9 rounded-full">
                 <Avatar className="size-7">
                   <AvatarFallback className="bg-primary text-[11px] font-semibold text-primary-foreground">
                     MF
@@ -136,6 +136,7 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
               <DropdownMenuSeparator />
               <DropdownMenuItem>Perfil</DropdownMenuItem>
               <DropdownMenuItem>Configurações</DropdownMenuItem>
+              <DropdownMenuItem onClick={() => router.push('/recuperar-senha')}>Recuperar senha</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 className="text-destructive"

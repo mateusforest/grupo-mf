@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { getAuthenticatedUser } from '@/lib/auth/session'
 import { RequestRecoveryForm } from '../login/recovery-forms'
 
 export const metadata: Metadata = {
@@ -7,6 +8,7 @@ export const metadata: Metadata = {
   referrer: 'no-referrer',
 }
 
-export default function RecoveryPage() {
-  return <RequestRecoveryForm />
+export default async function RecoveryPage() {
+  const user = await getAuthenticatedUser()
+  return <RequestRecoveryForm accountEmail={user?.email} />
 }
