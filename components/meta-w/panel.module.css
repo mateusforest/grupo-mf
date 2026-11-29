@@ -94,6 +94,7 @@
 .plan li + li { margin-top: 8px; }
 .plan li::marker { color: var(--accent); }
 .plan b { color: #e8eee3; font-weight: 580; }
+.planLink { display: inline-block; color: var(--accent); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; margin-bottom: .8rem; }
 .commercialPlan > h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 .5rem; }
 .schedule { border-top: 1px solid var(--edge); margin-top: 1rem; padding-top: .8rem; font-size: .875rem; }
 .schedule summary { cursor: pointer; color: var(--accent); font-weight: 600; }

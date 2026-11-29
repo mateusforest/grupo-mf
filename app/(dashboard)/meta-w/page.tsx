@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { GoalPanel } from '@/components/meta-w/panel'
 import { getCompanyOwner } from '@/lib/company/server'
-import { readPersonalGoal } from '@/lib/meta-w-server'
+import { financialView, readPersonalGoal } from '@/lib/meta-w-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,5 +20,5 @@ export default async function PersonalGoalPage() {
   const state = await readPersonalGoal(owner.id)
   if (!state) notFound()
 
-  return <GoalPanel initial={state} />
+  return <GoalPanel initial={financialView(state)} />
 }

@@ -85,3 +85,32 @@ assert.equal(
 console.log(
   'Passed: 50 agents, 16 departments, acyclic hierarchy, exact project selection and aggregate validation.',
 )
+
+const goalModel = load('lib/meta-w.ts')
+const central = load('lib/central/core.ts', { '../meta-w': goalModel })
+const day = '2026-12-04'
+const project = {
+  id: 'produto', name: 'Produto de teste', offer: 'Demonstração', buyer: 'Equipe de compras',
+  nextAction: 'Marcar conversa', evidence: 'Amostra de teste', readiness: 'sell',
+}
+const contact = {
+  id: '04566650-7d1c-49f4-823b-a33613ce1f23', projectId: project.id, contact: 'Cliente de teste',
+  stage: 'proposal', nextContact: day, nextAction: 'Apresentar amostra', notes: '',
+}
+const apply = (state, command) => central.applyCentralCommand(state, [project], command, day)
+const asContact = state => central.centralState(state, [project], day).leads[0]
+const original = { openingCents: 32000, targetCents: 250000, entries: [], opportunities: [] }
+const saved = apply(original, { action: 'saveLead', lead: contact })
+const transfer = { action: 'transfer', id: contact.id, previous: asContact(saved), cents: 8000, hours: 1, date: day }
+const expected = apply(saved, transfer)
+assert.equal(expected.entries.length, 0)
+assert.equal(expected.opportunities.length, 1)
+assert.equal(asContact(expected).goalStatus, 'proposal')
+assert.equal(apply(expected, transfer), expected)
+assert.throws(() => apply(expected, { ...transfer, cents: 7900 }), central.CentralConflict)
+const paid = goalModel.applyGoalCommand(expected, { action: 'receive', id: contact.id }, day)
+assert.equal(asContact(paid).goalStatus, 'received')
+assert.equal(asContact(paid).stage, 'closed')
+assert.equal(apply(paid, transfer), paid)
+assert.equal(goalModel.summarize(paid, day).balance, 40000)
+console.log('Passed: forecast transfers, competing amounts, receipts and completed follow-ups.')

@@ -1,6 +1,6 @@
 import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
-import { GoalCommandError, readPersonalGoal, updatePersonalGoal } from '@/lib/meta-w-server'
+import { financialView, GoalCommandError, readPersonalGoal, updatePersonalGoal } from '@/lib/meta-w-server'
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +21,7 @@ export async function GET() {
     const user = await getAuthenticatedUser({ throwOnUnavailable: true })
     if (!user) return unauthorized()
     const state = await readPersonalGoal(user.id)
-    return state ? json({ state }) : missing()
+    return state ? json({ state: financialView(state) }) : missing()
   } catch (error) {
     return failure(error)
   }
@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     }
 
     const state = await updatePersonalGoal(user.id, command)
-    return state ? json({ state }) : missing()
+    return state ? json({ state: financialView(state) }) : missing()
   } catch (error) {
     return failure(error)
   }

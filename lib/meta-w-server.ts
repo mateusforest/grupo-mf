@@ -39,6 +39,11 @@ export async function readPersonalGoal(ownerId: string): Promise<GoalState | nul
 }
 
 export async function updatePersonalGoal(ownerId: string, command: unknown): Promise<GoalState | null> {
+  return changePersonalGoal(ownerId, state => applyGoalCommand(state, command))
+}
+
+// Both dashboards commit to the same revision, so a transfer and its source lead stay in sync.
+export async function changePersonalGoal(ownerId: string, change: (state: GoalState) => GoalState): Promise<GoalState | null> {
   if (ownerId !== requireEnvValue('MF_COMPANY_OWNER_ID')) return null
   const storage = getStorage()
   const key = requireEnvValue('MF_GOAL_STORAGE_KEY')
@@ -48,8 +53,9 @@ export async function updatePersonalGoal(ownerId: string, command: unknown): Pro
 
     let next: GoalState
     try {
-      next = applyGoalCommand(record.state, command)
+      next = change(record.state)
     } catch (error) {
+      if (error instanceof GoalCommandError) throw error
       if (error instanceof Error) throw new GoalCommandError(error.message, 400)
       throw error
     }
@@ -68,4 +74,9 @@ export async function updatePersonalGoal(ownerId: string, command: unknown): Pro
     if (!conflict) throw error
   }
   throw new GoalCommandError('A meta recebeu outras alterações. Atualize e tente novamente.', 409)
+}
+
+export function financialView(state: GoalState): GoalState {
+  const { commercialLeads, commercialProjects, ...financial } = state
+  return financial
 }

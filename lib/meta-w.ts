@@ -1,3 +1,5 @@
+import type { ProjectDetails, StoredLead } from './central/types'
+
 export const GOAL_START = '2026-11-29'
 export const GOAL_DEADLINE = '2026-12-25'
 
@@ -15,6 +17,8 @@ export type GoalState = {
   entries: GoalEntry[]
   opportunities: Opportunity[]
   retiredIds?: string[]
+  commercialLeads?: StoredLead[]
+  commercialProjects?: Record<string, ProjectDetails>
 }
 
 export function withDownPaymentOptions(state: GoalState, options: number[]): GoalState {

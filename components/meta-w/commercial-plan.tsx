@@ -1,9 +1,11 @@
 import s from './panel.module.css'
+import Link from 'next/link'
 
 export function CommercialPlan() {
   return (
     <div className={s.commercialPlan}>
       <h3>Primeiras duas horas</h3>
+      <Link className={s.planLink} href="/central">Abrir projetos e contatos na central comercial</Link>
       <ol className={s.plan}>
         <li><b>30 min para conferir valores a receber.</b> Revise contratos e conversas. Para cada pagamento até o Natal, anote a parcela que fica com você após custos, impostos e repasses.</li>
         <li><b>60 min para falar com até três decisores.</b> Escolha contatos que já demonstraram interesse. Para uma incorporadora, mostre um tour da EME Spatial. Para uma agência, demonstre a cotação do TravelPro. Para uma campanha de dezembro, use a peça de vídeo pronta.</li>

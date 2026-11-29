@@ -1,3 +1,5 @@
+import { Suspense } from 'react'
+import { CommercialDashboardCard } from '@/components/central/dashboard-card'
 import { EcosystemSection } from '@/components/landing/ecosystem-section'
 import { FounderSection } from '@/components/landing/founder-section'
 import { Header } from '@/components/header'
@@ -28,6 +30,7 @@ export default async function HomePage() {
         <div className="pl-16 lg:pl-64">
           <Header userEmail={user.email ?? null} showPersonalGoal={showPersonalGoal} />
           <main className="p-4 lg:p-6">
+            {showPersonalGoal && <Suspense fallback={null}><CommercialDashboardCard ownerId={user.id} /></Suspense>}
             <OverviewPageClient overview={overview} />
           </main>
         </div>
