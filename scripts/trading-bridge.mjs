@@ -4,11 +4,17 @@ import { fileURLToPath } from 'node:url'
 import { homedir } from 'node:os'
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
+import { createServer } from 'node:net'
 import { gzipSync } from 'node:zlib'
 import { createClient } from '@supabase/supabase-js'
 import { seal, unseal } from '../lib/trading/bridge-wire.mjs'
 import { permitted } from '../lib/trading/desk-policy.mjs'
 
+// Windows can leave a child alive when Task Scheduler stops the wrapper.
+// Keep exactly one subscriber able to accept commands per station.
+const instance = createServer(socket => socket.destroy())
+instance.on('error', error => process.exit(error.code === 'EADDRINUSE' ? 0 : 1))
+await new Promise(resolve => instance.listen('\\\\.\\pipe\\grupo-mf-trading-bridge-v1', resolve))
 const token = process.env.MF_STATION_TOKEN
 delete process.env.MF_STATION_TOKEN
 const bootstrap = await fetch('https://www.groupmf.com.br/api/trading/bridge', {
