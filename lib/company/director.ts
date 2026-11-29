@@ -52,19 +52,19 @@ export async function ventraMaterial() {
 export async function directorBoard(id: string) {
   folder(id)
   const [central, integrations, assets] = await Promise.all([
-    readCentral(id), getProjectIntegrations(featuredIds),
+    readCentral(id), getProjectIntegrations(featuredIds).catch(() => null),
     store().list('assets',{search:ventraName,limit:1}),
   ])
   if (!central) throw new Error('Carteira indisponível.')
   const material = assets.data?.find(asset => asset.name === ventraName)
   const rows = commercialPriority.map(({id:slug}) => {
     const project = central.projects.find(p => p.id === slug)
-    const source = integrations.find(p => p.slug === slug)
+    const source = integrations?.find(p => p.slug === slug)
     const health = source?.health
     const local = slug === 'editormf' || slug === 'central-de-trading'
     const checked = health?.checked_at
     const stale = checked && Date.now() - Date.parse(checked) > (local ? 15 : 120) * 60000
-    const label = slug === 'ventra-mini' ? 'Material de simulação' : !health ? 'Sem verificação' :
+    const label = slug === 'ventra-mini' ? 'Material de simulação' : !integrations ? 'Coleta indisponível' : !health ? 'Sem verificação' :
       stale ? 'Verificação antiga' : health.status !== 'online' ? 'Verificar conexão' : slug === 'eme-spatial' ? 'Site respondeu' : 'API respondeu'
     const next = projects[slug][1]
     const leads = central.leads.filter(l => l.projectId === slug && l.stage !== 'closed')
