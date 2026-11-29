@@ -12,19 +12,21 @@ import { SiteFooter } from '@/components/landing/site-footer'
 import { SiteHeader } from '@/components/landing/site-header'
 import { SubmitProjectSection } from '@/components/landing/submit-project-section'
 import { getAuthenticatedUser } from '@/lib/auth/session'
+import { isCompanyOwnerId } from '@/lib/company/owner'
 import { getDashboardOverview } from '@/lib/mf-control/overview'
 
 export default async function HomePage() {
   const user = await getAuthenticatedUser()
 
   if (user) {
+    const showPersonalGoal = isCompanyOwnerId(user.id)
     const overview = await getDashboardOverview()
 
     return (
       <div className="min-h-screen bg-background">
-        <Sidebar />
+        <Sidebar showPersonalGoal={showPersonalGoal} />
         <div className="pl-16 lg:pl-64">
-          <Header userEmail={user.email ?? null} />
+          <Header userEmail={user.email ?? null} showPersonalGoal={showPersonalGoal} />
           <main className="p-4 lg:p-6">
             <OverviewPageClient overview={overview} />
           </main>

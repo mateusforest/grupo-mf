@@ -3,44 +3,18 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import {
-  LayoutDashboard,
-  Package,
-  DollarSign,
-  Users,
-  Sparkles,
-  Activity,
-  Bell,
-  Beaker,
-  UsersRound,
-  Settings,
-  Building2,
-  BarChart3,
-} from 'lucide-react'
+import { getDashboardNavigation } from '@/components/dashboard-navigation'
 import { cn } from '@/lib/utils'
 import { SheetTitle } from '@/components/ui/sheet'
 
-const navigation = [
-  { name: 'Overview', href: '/', icon: LayoutDashboard },
-  { name: 'Produtos', href: '/produtos', icon: Package },
-  { name: 'Métricas conectadas', href: '/metricas', icon: BarChart3 },
-  { name: 'Empresa digital', href: '/empresa', icon: Building2 },
-  { name: 'Financeiro', href: '/financeiro', icon: DollarSign },
-  { name: 'Clientes', href: '/clientes', icon: Users },
-  { name: 'IA', href: '/ia', icon: Sparkles },
-  { name: 'Monitoramento', href: '/monitoramento', icon: Activity },
-  { name: 'Alertas', href: '/alertas', icon: Bell },
-  { name: 'MF Labs', href: '/labs', icon: Beaker },
-  { name: 'Equipe', href: '/equipe', icon: UsersRound },
-  { name: 'Configurações', href: '/configuracoes', icon: Settings },
-]
-
 interface MobileSidebarProps {
+  showPersonalGoal: boolean
   onNavigate?: () => void
 }
 
-export function MobileSidebar({ onNavigate }: MobileSidebarProps) {
+export function MobileSidebar({ showPersonalGoal, onNavigate }: MobileSidebarProps) {
   const pathname = usePathname()
+  const navigation = getDashboardNavigation(showPersonalGoal)
 
   return (
     <div className="flex h-full flex-col bg-sidebar">

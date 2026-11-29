@@ -3,40 +3,13 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import {
-  LayoutDashboard,
-  Package,
-  DollarSign,
-  Users,
-  Sparkles,
-  Activity,
-  Bell,
-  Beaker,
-  UsersRound,
-  Settings,
-  Building2,
-  BarChart3,
-} from 'lucide-react'
+import { getDashboardNavigation } from '@/components/dashboard-navigation'
 import { cn } from '@/lib/utils'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
-const navigation = [
-  { name: 'Overview', href: '/', icon: LayoutDashboard },
-  { name: 'Produtos', href: '/produtos', icon: Package },
-  { name: 'Métricas conectadas', href: '/metricas', icon: BarChart3 },
-  { name: 'Empresa digital', href: '/empresa', icon: Building2 },
-  { name: 'Financeiro', href: '/financeiro', icon: DollarSign },
-  { name: 'Clientes', href: '/clientes', icon: Users },
-  { name: 'IA', href: '/ia', icon: Sparkles },
-  { name: 'Monitoramento', href: '/monitoramento', icon: Activity },
-  { name: 'Alertas', href: '/alertas', icon: Bell },
-  { name: 'MF Labs', href: '/labs', icon: Beaker },
-  { name: 'Equipe', href: '/equipe', icon: UsersRound },
-  { name: 'Configurações', href: '/configuracoes', icon: Settings },
-]
-
-export function Sidebar() {
+export function Sidebar({ showPersonalGoal }: { showPersonalGoal: boolean }) {
   const pathname = usePathname()
+  const navigation = getDashboardNavigation(showPersonalGoal)
 
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-16 flex-col border-r border-sidebar-border bg-sidebar lg:w-60">
@@ -64,6 +37,7 @@ export function Sidebar() {
                 <TooltipTrigger asChild>
                   <Link
                     href={item.href}
+                    aria-label={item.name}
                     className={cn(
                       'group flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors',
                       isActive

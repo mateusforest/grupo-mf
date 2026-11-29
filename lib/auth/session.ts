@@ -6,8 +6,11 @@ import { MF_AUTH_ACCESS_COOKIE } from '@/lib/auth/cookies'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { createSupabaseServerClient } from '@/lib/supabase/server'
 
-export async function getAuthenticatedUser(): Promise<User | null> {
+export async function getAuthenticatedUser(
+  { throwOnUnavailable = false }: { throwOnUnavailable?: boolean } = {},
+): Promise<User | null> {
   if (!isSupabaseConfigured()) {
+    if (throwOnUnavailable) throw new Error('Autenticação indisponível.')
     return null
   }
 
@@ -21,6 +24,9 @@ export async function getAuthenticatedUser(): Promise<User | null> {
   const supabase = createSupabaseServerClient()
   const { data, error } = await supabase.auth.getUser(accessToken)
 
+  if (throwOnUnavailable && error && ![400, 401, 403, 404].includes(error.status ?? 0)) {
+    throw error
+  }
   if (error || !data.user) {
     return null
   }

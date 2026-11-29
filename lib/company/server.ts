@@ -5,10 +5,11 @@ import { getAuthenticatedUser } from '@/lib/auth/session'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { getDashboardProducts } from '@/lib/mf-control/products'
 import { COMPANY_AGENTS, type CompanyTask } from './catalog'
+import { isCompanyOwnerId } from './owner'
 
 export async function getCompanyOwner() {
   const user = await getAuthenticatedUser()
-  return user && user.id === process.env.MF_COMPANY_OWNER_ID ? user : null
+  return user && isCompanyOwnerId(user.id) ? user : null
 }
 
 export async function getCompanyTasks(): Promise<CompanyTask[]> {

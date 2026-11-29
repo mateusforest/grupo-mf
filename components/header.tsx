@@ -24,7 +24,7 @@ const notifications = [
   { id: 3, title: 'Falha de pagamento', description: 'Marketing Pro - EME', time: '1h' },
 ]
 
-export function Header({ userEmail }: { userEmail?: string | null }) {
+export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | null; showPersonalGoal: boolean }) {
   const router = useRouter()
   const [cosModalOpen, setCosModalOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -53,7 +53,7 @@ export function Header({ userEmail }: { userEmail?: string | null }) {
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-60 p-0">
-            <MobileSidebar onNavigate={() => setMobileMenuOpen(false)} />
+            <MobileSidebar showPersonalGoal={showPersonalGoal} onNavigate={() => setMobileMenuOpen(false)} />
           </SheetContent>
         </Sheet>
 
