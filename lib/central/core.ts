@@ -1,6 +1,6 @@
 import { applyGoalCommand, GOAL_DEADLINE, summarize, todayInSaoPaulo } from '../meta-w'
 import type { GoalState } from '../meta-w'
-import type { CentralLead, CentralProject, CentralState, LeadData, ProjectDetails, StoredLead } from './types'
+import type { CentralLead, CentralProject, CentralState, DeskProfile, LeadData, ProjectDetails, StoredLead } from './types'
 
 export class CentralConflict extends Error {}
 
@@ -44,7 +44,7 @@ export function projectCatalog(input: unknown): CentralProject[] {
     ids.add(id)
     const reference = row.reference == null ? undefined : textField(row.reference, 'a referência', 500)
     if (reference && (!/^(?:https:\/\/|\/(?!\/))/.test(reference) || reference.includes('\\'))) throw new Error('Referência inválida.')
-    return { id, name: textField(row.name, 'o projeto', 100), ...projectDetails(row),
+    return { id, ...(row.kind === 'trading' ? { kind: 'trading' as const } : {}), name: textField(row.name, 'o projeto', 100), ...projectDetails(row),
       evidence: textField(row.evidence, 'a evidência', 1000), ...(reference ? { reference } : {}) }
   })
 }
@@ -61,7 +61,9 @@ function leadView(goal: GoalState, lead: StoredLead): CentralLead {
 export function centralState(goal: GoalState, projects: CentralProject[], today = todayInSaoPaulo()): CentralState {
   const totals = summarize(goal, today)
   return {
-    projects: projects.map(p => ({ ...p, ...goal.commercialProjects?.[p.id] })),
+    projects: [...projects, ...(goal.privateProjects ?? [])].map(p => ({ ...p, ...goal.commercialProjects?.[p.id] })),
+    tradeDesks: goal.tradeDesks ?? {},
+    tradeEntries: goal.entries.flatMap(entry => entry.deskProjectId ? [{ ...entry, deskProjectId: entry.deskProjectId }] : []),
     leads: (goal.commercialLeads ?? []).map(lead => leadView(goal, lead)),
     goal: { balanceCents: totals.balance, targetCents: goal.targetCents, gapCents: totals.gap, progress: totals.progress },
   }
@@ -88,8 +90,50 @@ function matchesFields<T extends object>(value: unknown, current: T, fields: (ke
 const leadFields: (keyof LeadData)[] = ['id', 'projectId', 'stage', 'contact', 'nextAction', 'nextContact', 'notes']
 const projectFields: (keyof ProjectDetails)[] = ['offer', 'buyer', 'nextAction', 'readiness']
 
-export function applyCentralCommand(goal: GoalState, projects: CentralProject[], input: unknown, today = todayInSaoPaulo()): GoalState {
+export function applyCentralCommand(goal: GoalState, catalog: CentralProject[], input: unknown, today = todayInSaoPaulo()): GoalState {
   const cmd = record(input)
+  const projects = [...catalog, ...(goal.privateProjects ?? [])]
+  if (cmd.action === 'addProject') {
+    const row = record(cmd.project)
+    if (typeof row.id !== 'string' || !/^privado-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(row.id)) throw new Error('Identificador de cadastro inválido.')
+    if (row.kind != null && row.kind !== 'trading') throw new Error('Tipo de projeto inválido.')
+    const [project] = projectCatalog([{ ...row, id: row.id.toLowerCase(), evidence: row.evidence || 'Cadastro do titular.' }])
+    const saved = projects.find(p => p.id === project.id)
+    if (saved) {
+      if (matchesFields(saved, project, ['name', 'kind', 'offer', 'buyer', 'nextAction', 'evidence', 'readiness', 'reference'])) return goal
+      throw new CentralConflict('Este cadastro já existe com outros dados. Atualize a carteira.')
+    }
+    return { ...goal, privateProjects: [...(goal.privateProjects ?? []), project] }
+  }
+  if (cmd.action === 'saveDesk' || cmd.action === 'tradeEntry') {
+    const desk = projects.find(p => p.id === cmd.projectId && p.kind === 'trading')
+    if (!desk) throw new Error('Selecione uma mesa de trade.')
+    if (cmd.action === 'saveDesk') {
+      const values = record(cmd.changes)
+      const stage = values.stage
+      if (stage !== 'research' && stage !== 'demo' && stage !== 'evaluation' && stage !== 'funded' && stage !== 'closed') throw new Error('Escolha a etapa da mesa.')
+      const changes: DeskProfile = { stage, rules: textField(values.rules, 'as regras', 1500, true),
+        nextReview: values.nextReview === '' ? '' : dateField(values.nextReview) }
+      const current: DeskProfile = goal.tradeDesks?.[desk.id] ?? { stage: 'research', rules: '', nextReview: '' }
+      const fields: (keyof DeskProfile)[] = ['stage', 'rules', 'nextReview']
+      if (matchesFields(changes, current, fields)) return goal
+      if (!matchesFields(cmd.previous, current, fields)) throw new CentralConflict('A ficha da mesa mudou. Confira os dados antes de salvar.')
+      return { ...goal, tradeDesks: { ...goal.tradeDesks, [desk.id]: changes } }
+    }
+    const amount = cmd.amountCents
+    if (typeof amount !== 'number' || !Number.isSafeInteger(amount) || amount < 1 || amount > 1e11) throw new Error('Informe o valor efetivo em reais.')
+    if (cmd.kind !== 'fee' && cmd.kind !== 'payout') throw new Error('Escolha taxa paga ou repasse recebido.')
+    const date = dateField(cmd.date)
+    const description = textField(cmd.description, 'a descrição', 120)
+    const item = { id: cmd.id, date, label: description, cents: cmd.kind === 'fee' ? -amount : amount }
+    const next = applyGoalCommand(goal, { action: 'entry', item }, today)
+    if (next === goal) {
+      const previous = goal.entries.find(e => e.id === String(cmd.id).toLowerCase())
+      if (previous?.deskProjectId === desk.id && previous.date === date && previous.label === item.label && previous.cents === item.cents) return goal
+      throw new CentralConflict('Este lançamento já foi usado ou desfeito. Confira o histórico da mesa.')
+    }
+    return { ...next, entries: next.entries.map(e => e.id === String(cmd.id).toLowerCase() ? { ...e, deskProjectId: desk.id } : e) }
+  }
   const leads = goal.commercialLeads ?? []
   if (cmd.action === 'editProject') {
     const base = projects.find(p => p.id === cmd.id)

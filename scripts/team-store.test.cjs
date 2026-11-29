@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const { randomBytes, randomUUID } = require('node:crypto')
+const { createCipheriv, hkdfSync, randomBytes, randomUUID } = require('node:crypto')
 const fs = require('node:fs')
 const path = require('node:path')
 const { test } = require('node:test')
@@ -72,7 +72,23 @@ function fixture() {
     }, exports, Clock)
     return exports
   }
-  return { api: load('lib/central/team-store'), owner, objects, calls,
+  function seedLegacy(id, token) {
+    const now = new Clock().toISOString()
+    const snapshot = { id, projectId: project.id, project: {id: project.id, name: project.name}, goal:'Objetivo antigo',
+      createdAt:now, updatedAt:now, steps: [
+        {provider:'anthropic',index:0,status:'completed',attempts:1,text:'Saída antiga'},
+        {provider:'xai',index:1,status:'running',attempts:1,startedAt:now,token},
+        {provider:'openai',index:2,status:'pending',attempts:0},
+      ] }
+    const objectPath = `team-runs/v1/${owner}/${project.id}/created/${id}.json`
+    const key = hkdfSync('sha256', Buffer.from(secret,'hex'), 'mf-commercial-team/v1', `${owner}/${project.id}/${id}`, 32)
+    const iv = randomBytes(12)
+    const cipher = createCipheriv('aes-256-gcm', Buffer.from(key), iv)
+    cipher.setAAD(Buffer.from(objectPath))
+    const body = Buffer.concat([cipher.update(JSON.stringify(snapshot),'utf8'),cipher.final()])
+    objects.set(objectPath,Buffer.from(JSON.stringify({v:1,data:Buffer.concat([iv,cipher.getAuthTag(),body]).toString('base64')})))
+  }
+  return { api: load('lib/central/team-store'), owner, objects, calls, seedLegacy,
     tick: ms => { time += ms },
     collide() {
       let release
@@ -94,7 +110,8 @@ test('private snapshots, project history pagination and idempotent creation', as
   assert.deepEqual(run, repeat)
   await assert.rejects(api.createTeamRun(owner, project, 'Outro objetivo', id), { status: 409 })
   assert.deepEqual(Object.keys(run.project).sort(), ['buyer', 'id', 'name', 'nextAction', 'offer'])
-  assert.deepEqual(run.steps.map(step => step.provider), ['anthropic', 'xai', 'openai'])
+  assert.equal(run.protocol, 'api')
+  assert.deepEqual(run.steps.map(step => step.provider), ['anthropic', 'openai'])
   assert.equal(objects.size, 1)
   assert.ok(![...objects.values()][0].toString().includes(run.goal))
   const second = await api.createTeamRun(owner, project, 'Outra sessão', randomUUID())
@@ -146,14 +163,45 @@ test('concurrent claims authorize exactly one provider call; completers cannot o
   assert.equal(f.objects.size, finishedWrites)
   assert.equal(retriedResult.steps[0].text.length, 15000)
   assert.equal((await api.claimTeamStep(...args, false, 0)).token, null)
-  for (const expected of [1, 2]) {
-    const claim = await api.claimTeamStep(...args, false, expected)
-    await api.finishTeamStep(...args, claim.token, { ok: true, text: 'Saída ' + expected, model: 'modelo-' + expected })
-  }
+  const claim = await api.claimTeamStep(...args, false, 1)
+  await api.finishTeamStep(...args, claim.token, { ok: true, text: 'Saída 1', model: 'modelo-1' })
   const complete = await api.getTeamRun(...args)
   assert.equal(complete.status, 'completed')
   assert.equal(complete.steps[0].attempts, 3)
-  assert.deepEqual(complete.steps.map(s => s.model), ['modelo-teste-1', 'modelo-1', 'modelo-2'])
+  assert.deepEqual(complete.steps.map(s => s.model), ['modelo-teste-1', 'modelo-1'])
   assert.deepEqual((await api.listTeamRuns(owner, project.id))[0], complete)
-  assert.equal((await api.claimTeamStep(...args, false, 2)).token, null)
+  assert.equal((await api.claimTeamStep(...args, false, 1)).token, null)
+  await assert.rejects(api.claimTeamStep(...args,false,2),{status:400})
+})
+
+test('encrypted three-agent archives are readable but stale completions and claims cannot rewrite them', async () => {
+  const {api, owner, objects, seedLegacy} = fixture()
+  const id = randomUUID(), oldToken = randomUUID()
+  seedLegacy(id, oldToken)
+  const snapshot = Buffer.from([...objects.values()][0])
+  const args = [owner, project.id, id]
+  const legacy = await api.getTeamRun(...args)
+  assert.notEqual(legacy.protocol,'api')
+  assert.deepEqual(legacy.steps.map(step => step.provider),['anthropic','xai','openai'])
+  assert.equal(legacy.steps[0].text,'Saída antiga')
+  assert.ok(!JSON.stringify(legacy).includes(oldToken))
+  assert.deepEqual((await api.listTeamRuns(owner,project.id))[0],legacy)
+  await assert.rejects(api.claimTeamStep(...args,true,1,1),{status:409})
+  await assert.rejects(api.finishTeamStep(...args,oldToken,{ok:true,text:'Resultado atrasado',model:'modelo-antigo'}),{status:409})
+  await assert.rejects(api.createTeamRun(owner,project,legacy.goal,id),{status:409})
+  assert.equal(objects.size,1)
+  assert.deepEqual([...objects.values()][0],snapshot)
+})
+
+test('desk snapshots keep only approved rules, stage and review date', async () => {
+  const {api, owner} = fixture()
+  const profile = {stage:'demo',rules:'Somente dados simulados',nextReview:'2026-12-02'}
+  const supplied = {...project, kind:'trading', desk:{...profile,contact:'Contato privado', entries:[{label:'Lançamento reservado'}]},
+    tradeEntries:[{cents:91527}], customer:{contact:'Nome privado'}}
+  const run = await api.createTeamRun(owner,supplied,'Revisar regras',randomUUID())
+  const saved = await api.getTeamRun(owner,project.id,run.id)
+  assert.equal(saved.project.kind,'trading')
+  assert.deepEqual(saved.project.desk,profile)
+  assert.deepEqual(Object.keys(saved.project).sort(), ['buyer','desk','id','kind','name','nextAction','offer'])
+  assert.doesNotMatch(JSON.stringify(saved),/Contato privado|Lançamento reservado|91527|Nome privado/)
 })

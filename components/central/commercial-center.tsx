@@ -7,16 +7,18 @@ import type { CentralState, CentralLead, CentralProject, LeadData, ProjectDetail
 import { GOAL_DEADLINE, todayInSaoPaulo } from '@/lib/meta-w'
 import { ProviderPanel } from './provider-panel'
 import { TeamPanel } from './team-panel'
+import { TradeDeskPanel } from './trade-desk-panel'
 import s from './central.module.css'
 
 type Readiness = CentralProject['readiness']
 type Stage = CentralLead['stage']
 type Command = { action: 'saveLead', lead: LeadData, previous?: CentralLead }
+  | { action: 'addProject', project: CentralProject }
   | { action: 'editProject', id: string, changes: ProjectDetails, previous: ProjectDetails }
   | { action: 'transfer', id: string, previous: CentralLead, cents: number, date: string, hours: number }
 type OpenForm = { kind: 'lead', project: CentralProject, previous?: CentralLead, id: string }
   | { kind: 'transfer', project: CentralProject, previous: CentralLead }
-  | { kind: 'project', project: CentralProject }
+  | { kind: 'project', project: CentralProject, creating?: boolean }
 
 const readinessLabel: Record<Readiness, string> = { sell: 'Pronto para vender', qualify: 'A qualificar', park: 'Em espera' }
 const stageLabel: Record<Stage, string> = { contact: 'Em contato', proposal: 'Proposta', agreed: 'Combinado', closed: 'Encerrado' }
@@ -56,11 +58,11 @@ function referenceUrl(reference?: string) {
   if (/^https?:\/\//i.test(reference) || /^\/(?!\/)/.test(reference)) return reference
 }
 
-export function CommercialCenter({ initial }: { initial: CentralState }) {
+export function CommercialCenter({ initial, view }: { initial: CentralState; view?: string }) {
   const [state, setState] = useState(initial)
   const [today, setToday] = useState(todayInSaoPaulo)
-  const [filter, setFilter] = useState<Readiness | 'all'>(initial.projects.some(item => item.readiness === 'sell') ? 'sell' : 'all')
-  const [selectedId, setSelectedId] = useState('')
+  const [filter, setFilter] = useState<Readiness | 'all' | 'trading'>(view === 'mesas' ? 'trading' : 'all')
+  const [selectedId, setSelectedId] = useState(view === 'mesas' ? 'mesas-de-trade' : '')
   const [form, setForm] = useState<OpenForm | null>(null)
   const [saving, setSaving] = useState(false)
   const [notice, setNotice] = useState('')
@@ -112,7 +114,7 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
     if (form && !dialog.current?.open) dialog.current?.showModal()
   }, [form])
 
-  const projects = state.projects.filter(item => filter === 'all' || item.readiness === filter)
+  const projects = state.projects.filter(item => filter === 'all' || item.readiness === filter || (filter === 'trading' && item.kind === 'trading'))
   const selected = projects.find(item => item.id === selectedId) ?? projects[0]
   const leads = state.leads.filter(item => item.projectId === selected?.id).sort(byNextContact)
   const due = state.leads.filter(item => item.stage !== 'closed' && item.nextContact <= today).sort(byNextContact)
@@ -123,6 +125,10 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
     setFormError('')
     setNotice('')
     setForm(next)
+  }
+
+  function addProject() {
+    open({ kind: 'project', creating: true, project: { id: `privado-${crypto.randomUUID()}`, name: '', offer: '', buyer: '', nextAction: '', readiness: 'qualify', evidence: '' } })
   }
 
   function editLead(lead: CentralLead) {
@@ -144,11 +150,12 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
       const updated = await centralRequest(command)
       setState(updated)
       setLoadError('')
-      if (command.action === 'editProject') {
-        setSelectedId(command.id)
-        if (filter !== 'all') setFilter(command.changes.readiness)
+      if (command.action === 'editProject' || command.action === 'addProject') {
+        setSelectedId(command.action === 'addProject' ? command.project.id : command.id)
+        if (filter !== 'all') setFilter(command.action === 'addProject' ? command.project.readiness : command.changes.readiness)
       }
-      setNotice(command.action === 'transfer' ? 'Oportunidade prevista adicionada à Meta W.' : command.action === 'editProject' ? 'Ficha comercial atualizada.' : 'Acompanhamento salvo.')
+      const messages = { transfer: 'Oportunidade prevista adicionada à Meta W.', editProject: 'Ficha comercial atualizada.', addProject: 'Ficha adicionada à carteira.', saveLead: 'Acompanhamento salvo.' }
+      setNotice(messages[command.action])
       dialog.current?.close()
       centralChannel.current?.postMessage('refresh')
       if (command.action === 'transfer') goalChannel.current?.postMessage('refresh')
@@ -173,7 +180,12 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
         setFormError('Informe a oferta, quem compra e a próxima ação da ficha.')
         return
       }
-      void save({ action: 'editProject', id: form.project.id, previous: { offer, buyer, nextAction, readiness }, changes })
+      if (form.creating) {
+        if (!value('name')) { setFormError('Informe o nome do projeto ou da mesa.'); return }
+        void save({ action: 'addProject', project: { ...form.project, ...changes, name: value('name'), evidence: value('evidence') } })
+      } else {
+        void save({ action: 'editProject', id: form.project.id, previous: { offer, buyer, nextAction, readiness }, changes })
+      }
       return
     }
     if (form.kind === 'transfer') {
@@ -199,6 +211,8 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
       <header className={s.top}>
         <div><h1>Central comercial</h1><p className={s.sub}>Ofertas do grupo, contatos e próximos passos.</p></div>
         <nav className={s.actions} aria-label="Áreas relacionadas">
+          <a className={s.navLink} href="/central?visao=mesas#central-projects">Mesas de trade</a>
+          <a className={s.navLink} href="/central?visao=chaves#cofre-central">Chaves de API</a>
           <a className={s.navLink} href="/empresa">Empresa digital <ArrowUpRight size={14} aria-hidden /></a>
           <a className={s.navLink} href="/metricas">Métricas <ArrowUpRight size={14} aria-hidden /></a>
         </nav>
@@ -227,11 +241,13 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
       </section>
 
       <section className={s.shell} aria-labelledby="central-projects">
-        <div className={s.sectionHead}><div><h2 id="central-projects">Carteira de projetos</h2><p className={s.sub}>Selecione um projeto para ver a oferta e seus contatos.</p></div></div>
+        <div className={s.sectionHead}><div><h2 id="central-projects">Carteira de projetos</h2><p className={s.sub}>Selecione um projeto para ver a oferta e seus contatos.</p></div>
+          <button type="button" className={s.secondary} onClick={addProject}><Plus size={15} aria-hidden /> Cadastrar projeto ou mesa</button></div>
         <div className={s.browser}>
           <div className={s.sidebar}>
-            <label className={s.selectLabel}>Prontidão comercial<select className={s.filterSelect} aria-label="Prontidão comercial" value={filter} onChange={event => setFilter(event.target.value as typeof filter)}>
+            <label className={s.selectLabel}>Filtrar carteira<select className={s.filterSelect} aria-label="Filtrar carteira" value={filter} onChange={event => setFilter(event.target.value as typeof filter)}>
               <option value="all">Todos os projetos ({state.projects.length})</option>
+              <option value="trading">Mesas de trade ({state.projects.filter(item => item.kind === 'trading').length})</option>
               {(Object.keys(readinessLabel) as Readiness[]).map(key => <option key={key} value={key}>{readinessLabel[key]} ({state.projects.filter(item => item.readiness === key).length})</option>)}
             </select></label>
             <ul className={s.projectList} aria-label="Projetos">{projects.map(project => <li key={project.id}>
@@ -244,7 +260,7 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
             {reference === '/api/central/material' && <a href={reference} target="_blank" rel="noreferrer" aria-label="Ampliar a prancha de apresentação em uma nova aba">
               <img className={s.sampleImage} src={reference} alt="Prancha do conceito com vistas externas, rotor e indicação do fluxo de ar" loading="lazy" />
             </a>}
-            <dl className={s.detail}><div><dt>Quem compra</dt><dd>{selected.buyer}</dd></div><div><dt>Evidência disponível</dt><dd>{selected.evidence}</dd></div></dl>
+            <dl className={s.detail}><div><dt>{selected.kind === 'trading' ? 'Contraparte' : 'Quem compra'}</dt><dd>{selected.buyer}</dd></div><div><dt>Evidência disponível</dt><dd>{selected.evidence}</dd></div></dl>
             <div className={s.focus}><b>Próxima ação sugerida</b><p>{selected.nextAction}</p></div>
             <div className={s.actions}>
               <button type="button" className={s.primary} onClick={() => open({ kind: 'lead', project: selected, id: crypto.randomUUID() })}><Plus size={15} aria-hidden /> Adicionar contato</button>
@@ -256,6 +272,12 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
       </section>
 
       {selected && <>
+        {selected.kind === 'trading' && <TradeDeskPanel key={`mesa-${selected.id}`} project={selected} state={state} onSaved={updated => {
+          version.current++
+          setState(updated)
+          centralChannel.current?.postMessage('refresh')
+          goalChannel.current?.postMessage('refresh')
+        }} />}
         <section className={s.shell} aria-labelledby="central-contacts">
           <div className={s.sectionHead}><div><h2 id="central-contacts">Contatos de {selected.name}</h2><p className={s.sub}>Acompanhamentos em ordem de próximo contato.</p></div></div>
           {leads.length ? <ul className={s.records}>{leads.map(lead => <li className={s.record} key={lead.id}>
@@ -272,21 +294,28 @@ export function CommercialCenter({ initial }: { initial: CentralState }) {
           </li>)}</ul> : <p className={s.empty}>Este projeto ainda não tem contatos registrados.</p>}
         </section>
         <TeamPanel key={`equipe-${selected.id}`} project={selected} />
-        <ProviderPanel key={selected.id} project={selected} />
+        <ProviderPanel key={selected.id} project={selected} initiallyOpen={view === 'chaves'} />
       </>}
 
       {form && <dialog className={s.dialog} ref={dialog} aria-labelledby="central-form-title" onCancel={event => { if (editing.current) event.preventDefault() }} onClose={() => setForm(null)}>
-        <div className={s.sectionHead}><h2 id="central-form-title">{form.kind === 'project' ? 'Editar ficha comercial' : form.kind === 'transfer' ? 'Prever entrada na Meta W' : form.previous ? 'Editar contato' : 'Adicionar contato'}</h2>
+        <div className={s.sectionHead}><h2 id="central-form-title">{form.kind === 'project' ? form.creating ? 'Cadastrar projeto ou mesa' : 'Editar ficha comercial' : form.kind === 'transfer' ? 'Prever entrada na Meta W' : form.previous ? 'Editar contato' : 'Adicionar contato'}</h2>
           <button type="button" disabled={saving} className={s.secondary} aria-label="Fechar" onClick={() => dialog.current?.close()}><X size={15} aria-hidden /></button></div>
-        <p className={s.sub}>{form.project.name}{form.kind === 'transfer' ? ` · ${form.previous.contact}` : ''}</p>
+        {form.project.name && <p className={s.sub}>{form.project.name}{form.kind === 'transfer' ? ` · ${form.previous.contact}` : ''}</p>}
         <form className={s.form} onSubmit={submit}><fieldset disabled={saving}>
           {form.kind === 'project' ? <>
-            <label>Oferta<textarea name="offer" autoFocus required maxLength={600} defaultValue={form.project.offer} /></label>
-            <label>Quem compra<textarea name="buyer" required maxLength={600} defaultValue={form.project.buyer} /></label>
+            {form.creating && <>
+              <label>Nome<input name="name" autoFocus required maxLength={100} placeholder="Nome do projeto ou da mesa" /></label>
+              <label>Tipo de ficha<select aria-label="Tipo de ficha" value={form.project.kind ?? 'project'} onChange={event => setForm({ ...form, project: { ...form.project, kind: event.target.value === 'trading' ? 'trading' : undefined } })}>
+                <option value="project">Projeto comercial</option><option value="trading">Mesa proprietária</option>
+              </select></label>
+            </>}
+            <label>{form.project.kind === 'trading' ? 'Descrição da mesa' : 'Oferta'}<textarea name="offer" autoFocus={!form.creating} required maxLength={600} defaultValue={form.project.offer} /></label>
+            <label>{form.project.kind === 'trading' ? 'Contraparte' : 'Quem compra'}<textarea name="buyer" required maxLength={600} defaultValue={form.project.buyer} /></label>
             <label>Próxima ação<textarea name="nextAction" required maxLength={600} defaultValue={form.project.nextAction} /></label>
             <label>Prontidão<select name="readiness" aria-label="Prontidão" defaultValue={form.project.readiness}>
               {(Object.keys(readinessLabel) as Readiness[]).map(key => <option key={key} value={key}>{readinessLabel[key]}</option>)}
             </select></label>
+            {form.creating && <label>Material de referência (opcional)<textarea name="evidence" maxLength={1000} placeholder="Documento, demonstração ou evidência disponível" /></label>}
           </> : form.kind === 'lead' ? <>
             <label>Contato ou decisor<input autoFocus required maxLength={120} name="contact" defaultValue={form.previous?.contact} placeholder="Nome e empresa" /></label>
             <div className={s.pair}>

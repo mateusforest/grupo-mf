@@ -1,6 +1,6 @@
 import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
-import { gatewayCredential, ProviderError } from '@/lib/central/providers'
+import { ProviderError } from '@/lib/central/providers'
 import { readCentral } from '@/lib/central/server'
 import { enqueueTeamStep } from '@/lib/central/team-queue'
 import { teamAvailability } from '@/lib/central/team-runtime'
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams
     const [runs, actors] = await Promise.all([
       listTeamRuns(id, params.get('projectId') ?? '', Number(params.get('offset') ?? '0')),
-      teamAvailability(id, gatewayCredential(request)),
+      teamAvailability(id, null),
     ])
     const availability = Object.fromEntries(actors.map(actor => [actor.actor, {
       ready: actor.configured, reason: actor.reason || actor.route, model: actor.model,
@@ -52,6 +52,7 @@ export async function POST(request: Request) {
     if (!['start', 'resume'].includes(action)) return json({ error: 'Escolha iniciar ou retomar a rodada.' }, 400)
 
     let run = await getTeamRun(id, projectId, runId)
+    if (run && run.protocol !== 'api') return json({ error: 'Rodada arquivada. Use o objetivo em uma nova rodada por API.' }, 409)
     const isStart = action === 'start'
     if (isStart) {
       if (typeof body.goal !== 'string' || !body.goal.trim() || body.goal.trim().length > 2000) {
@@ -68,15 +69,16 @@ export async function POST(request: Request) {
       return json({ error: 'A etapa mudou. Atualize o histórico antes de retomar.' }, 409)
     }
 
-    const actors = await teamAvailability(id, gatewayCredential(request))
-    const remaining = ['claude', 'grok', 'codex'].slice(step?.index ?? 0)
+    const actors = await teamAvailability(id, null)
+    const remaining = ['claude', 'codex'].slice(step?.index ?? 0)
     const missing = actors.filter(actor => remaining.includes(actor.actor) && !actor.configured)
     if (missing.length) return json({ error: missing.map(actor => actor.reason || `Configure ${actor.actor} no cofre.`).join(' ') }, 409)
     if (!run) {
       const central = await readCentral(id)
       const project = central?.projects.find(item => item.id === projectId)
       if (!project) return json({ error: 'Projeto não encontrado na central.' }, 404)
-      run = await createTeamRun(id, project, body.goal, runId)
+      const desk = project.kind === 'trading' ? central?.tradeDesks[project.id] : undefined
+      run = await createTeamRun(id, desk ? { ...project, desk } : project, body.goal, runId)
     }
 
     const target = run.steps[isStart ? 0 : expectedStep]

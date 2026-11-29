@@ -12,7 +12,7 @@
 .actionRow p { flex: 1 1 230px; }
 .availability { padding: 10px 13px; border: 1px solid #56503a; border-radius: 7px; background: #29271c; color: #efdfb2; font-size: .83rem; line-height: 1.5; }
 .availability a { color: #e9f6d9; text-decoration: underline; text-underline-offset: 3px; font-weight: 580; }
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+.steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
 .step { display: grid; align-content: start; min-width: 0; gap: 4px; border-top: 2px solid #414b3d; background: #20261e; border-radius: 0 0 5px 5px; padding: 9px 11px; }
 .step strong { font-size: .82rem; font-weight: 595; }
 .step p { color: var(--muted); font-size: .75rem; line-height: 1.45; }

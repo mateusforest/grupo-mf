@@ -8,6 +8,8 @@ const ts = require('typescript')
 const endpoint = 'https://central.test/api/central/equipe'
 const ownerId = randomUUID()
 const project = { id: 'projeto-teste', name: 'Projeto sintético', offer: 'Demonstração', buyer: 'Agência', nextAction: 'Revisar', evidence: 'Exemplo', readiness: 'sell' }
+const trading = { ...project, id: 'mesa-teste', name: 'Mesa de teste', kind: 'trading' }
+const desk = { stage: 'demo', rules: 'Conferir regulamento simulado.', nextReview: '2026-12-02' }
 const goal = 'Revisar a oferta fixture'
 const secret = 'fixture-pessoal-que-nao-pode-entrar-na-fila'
 const marker = 'Contato fictício de outro projeto'
@@ -46,8 +48,8 @@ async function inspect(reply, status) {
 function start(runId = randomUUID()) { return { action: 'start', projectId: project.id, goal, runId, approveUsage: true } }
 function draft(id, status = 'pending') {
   const now = '2026-11-29T13:00:00.000Z'
-  const steps = ['anthropic','xai','openai'].map((provider, index) => ({ index, provider, attempts: 0, status: 'pending' }))
-  return { id, projectId: project.id, project, goal, steps, status, createdAt: now, updatedAt: now }
+  const steps = ['anthropic','openai'].map((provider, index) => ({ index, provider, attempts: 0, status: 'pending' }))
+  return { protocol: 'api', id, projectId: project.id, project, goal, steps, status, createdAt: now, updatedAt: now }
 }
 
 function fixture() {
@@ -62,12 +64,16 @@ function fixture() {
     '@/lib/auth/session': { getAuthenticatedUser: async () => env.user },
     '@/lib/auth/internal': { isSameOrigin: request => request.headers.get('origin') === new URL(request.url).origin },
     '@/lib/company/owner': { isCompanyOwnerId: id => id === ownerId },
-    '@/lib/central/providers': { gatewayCredential: () => secret, ProviderError: class extends Error {} },
-    '@/lib/central/server': { readCentral: async id => { assert.equal(id, ownerId); return {projects: [project],leads: [{notes: marker}]} } },
+    '@/lib/central/providers': { ProviderError: class extends Error {} },
+    '@/lib/central/server': { readCentral: async id => {
+      assert.equal(id, ownerId)
+      return {projects: [project, trading], leads: [{notes: marker}], tradeDesks: {[trading.id]: desk},
+        tradeEntries: [{label: 'Lançamento privado da mesa', cents: 9173}]}
+    } },
     '@/lib/central/team-queue': queue,
     '@/lib/central/team-runtime': { teamAvailability: async (id, gateway) => {
-      assert.equal(id, ownerId); assert.equal(gateway, secret)
-      return ['claude', 'grok', 'codex'].map(actor => ({actor, configured: actor !== env.unavailable, model: 'modelo-' + actor,
+      assert.equal(id, ownerId); assert.equal(gateway, null)
+      return ['claude', 'codex'].map(actor => ({actor, configured: actor !== env.unavailable, model: 'modelo-' + actor,
         route: 'rota de teste', reason: actor === env.unavailable ? 'Agente indisponível.' : '', apiKey: secret }))
     } },
     '@/lib/central/team-store': {
@@ -83,9 +89,9 @@ function fixture() {
         return run?.projectId === projectId ? run : null
       },
       createTeamRun: async (id, p, objective, runId) => {
-        assert.equal(id, ownerId); assert.deepEqual(p, project)
+        assert.equal(id, ownerId); assert.deepEqual(p, p.id === trading.id ? {...trading, desk} : project)
         env.creates.push({id, projectId: p.id, objective, runId})
-        const run = {...draft(runId), goal: objective, updatedAt: new Date().toISOString()}
+        const run = {...draft(runId), projectId: p.id, project: p, goal: objective, updatedAt: new Date().toISOString()}
         env.runs.set(runId, run)
         return run
       },
@@ -106,7 +112,7 @@ test('private GET and POST authenticate before reading a session or queueing wor
   assert.equal(env.reads,0); assert.equal(env.sent.length,0)
   const result = await inspect(await route.GET(get()),200)
   assert.deepEqual(result.runs,[])
-  assert.deepEqual(Object.keys(result.availability),['claude','grok','codex'])
+  assert.deepEqual(Object.keys(result.availability),['claude','codex'])
   assert.deepEqual(Object.keys(result.availability.claude).sort(),['model','ready','reason'])
 })
 
@@ -158,8 +164,36 @@ test('resume checks the persisted phase and attempt; completed prior agents do n
   assert.deepEqual(env.sent[0].work,{projectId:project.id,runId:id,step:1,expectedAttempts:2,retry:true})
   run.steps[1].status='interrupted'; await inspect(await route.POST(post(command)),202)
   run.steps[1].status='running'; await inspect(await route.POST(post(command)),409)
-  run.steps[1].status='completed'; run.steps[2].status='completed'
+  run.steps[1].status='completed'
   await inspect(await route.POST(post(command)),409); assert.equal(env.sent.length,2)
+})
+
+test('legacy runs remain readable but cannot be started or resumed', async () => {
+  const {env, route} = fixture()
+  const archived = draft(randomUUID())
+  delete archived.protocol
+  archived.steps.splice(1, 0, {index:1, provider:'xai', attempts:1, status:'completed', text:'Entrega antiga'})
+  archived.steps[2].index = 2
+  env.runs.set(archived.id, archived)
+  const list = await inspect(await route.GET(get()),200)
+  assert.deepEqual(list.runs,[archived])
+  await inspect(await route.POST(post(start(archived.id))),409)
+  await inspect(await route.POST(post({action:'resume',projectId:project.id,runId:archived.id,
+    expectedStep:0,expectedAttempts:0,approveUsage:true})),409)
+  assert.equal(env.sent.length,0)
+  assert.equal(env.creates.length,0)
+})
+
+test('only the selected desk profile reaches a new run; the queue receives no private records', async () => {
+  const {env, route} = fixture()
+  const cmd = {...start(), projectId: trading.id, desk:{rules: 'Regra forjada'}, gateway:secret}
+  const {run} = await inspect(await route.POST(post(cmd)),202)
+  assert.deepEqual(run.project, {...trading, desk})
+  assert.deepEqual(run.steps.map(step => step.provider),['anthropic','openai'])
+  assert.deepEqual(env.sent[0].work,{projectId:trading.id,runId:cmd.runId,step:0,expectedAttempts:0,retry:false})
+  for (const privateValue of [secret,marker,desk.rules,'Lançamento privado da mesa']) {
+    assert.ok(!JSON.stringify(env.sent).includes(privateValue))
+  }
 })
 
 test('saved sessions survive queue failure and manual recovery waits two minutes', async () => {

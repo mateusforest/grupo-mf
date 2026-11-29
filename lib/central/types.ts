@@ -1,5 +1,6 @@
 export type CentralProject = {
   id: string
+  kind?: 'trading'
   name: string
   readiness: 'sell' | 'qualify' | 'park'
   offer: string
@@ -21,9 +22,17 @@ export type LeadData = {
 
 export type StoredLead = LeadData & { transferred?: { cents: number; date: string; hours: number } }
 export type ProjectDetails = Pick<CentralProject, 'offer' | 'buyer' | 'nextAction' | 'readiness'>
+export type DeskProfile = {
+  stage: 'research' | 'demo' | 'evaluation' | 'funded' | 'closed'
+  rules: string
+  nextReview: string
+}
+export type DeskEntry = { id: string; deskProjectId: string; label: string; date: string; cents: number }
 export type CentralLead = LeadData & { goalStatus: 'none' | 'proposal' | 'agreed' | 'received' | 'removed' }
 export type CentralState = {
   projects: CentralProject[]
+  tradeDesks: Record<string, DeskProfile>
+  tradeEntries: DeskEntry[]
   leads: CentralLead[]
   goal: { balanceCents: number; targetCents: number; gapCents: number; progress: number }
 }

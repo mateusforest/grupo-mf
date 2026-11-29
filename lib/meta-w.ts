@@ -1,9 +1,9 @@
-import type { ProjectDetails, StoredLead } from './central/types'
+import type { CentralProject, DeskProfile, ProjectDetails, StoredLead } from './central/types'
 
 export const GOAL_START = '2026-11-29'
 export const GOAL_DEADLINE = '2026-12-25'
 
-export type GoalEntry = { id: string; label: string; cents: number; date: string }
+export type GoalEntry = { id: string; label: string; cents: number; date: string; deskProjectId?: string }
 export type Opportunity = GoalEntry & {
   stage: 'proposal' | 'agreed'
   hours: number
@@ -19,6 +19,8 @@ export type GoalState = {
   retiredIds?: string[]
   commercialLeads?: StoredLead[]
   commercialProjects?: Record<string, ProjectDetails>
+  privateProjects?: CentralProject[]
+  tradeDesks?: Record<string, DeskProfile>
 }
 
 export function withDownPaymentOptions(state: GoalState, options: number[]): GoalState {

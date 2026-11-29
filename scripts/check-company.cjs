@@ -114,3 +114,34 @@ assert.equal(asContact(paid).stage, 'closed')
 assert.equal(apply(paid, transfer), paid)
 assert.equal(goalModel.summarize(paid, day).balance, 40000)
 console.log('Passed: forecast transfers, competing amounts, receipts and completed follow-ups.')
+
+const desk = { ...project, id: 'mesa-exemplo', kind: 'trading' }
+const privateDesk = { ...desk, id: 'privado-d4eb0a3d-efaf-4176-91a4-840ba5a7cf75', evidence: '' }
+const operate = (state, command) => central.applyCentralCommand(state, [desk], command, day)
+const addDesk = { action: 'addProject', project: privateDesk }
+const added = operate(original, addDesk)
+assert.equal(operate(added, addDesk), added)
+assert.equal(central.centralState(added, [desk], day).projects[1].evidence, 'Cadastro do titular.')
+const profile = { stage: 'demo', rules: 'Conferir o contrato.', nextReview: day }
+const saveDesk = { action: 'saveDesk', projectId: privateDesk.id,
+  previous: { stage: 'research', rules: '', nextReview: '' }, changes: profile }
+const configured = operate(added, saveDesk)
+assert.equal(operate(configured, saveDesk), configured)
+assert.throws(() => operate(configured, { ...saveDesk, changes: { ...profile, stage: 'closed' } }), central.CentralConflict)
+assert.equal(goalModel.summarize(configured, day).balance, original.openingCents)
+const movement = { action: 'tradeEntry', projectId: privateDesk.id, id: '140863f9-3e57-49a2-be1d-a0bcf36a407a',
+  kind: 'fee', amountCents: 2400, date: day, description: 'Taxa efetivamente paga' }
+const debited = operate(configured, movement)
+assert.equal(operate(debited, movement), debited)
+assert.throws(() => operate(debited, { ...movement, amountCents: 2500 }), central.CentralConflict)
+const payout = { ...movement, id: '153cf0d2-9adc-42e1-8d31-982e55b65558', kind: 'payout', amountCents: 7600, description: 'Repasse confirmado' }
+assert.throws(() => operate(debited, { ...payout, date: '2026-12-06' }), /data efetiva/)
+const credited = operate(debited, payout)
+const deskView = central.centralState(credited, [desk], day)
+assert.equal(deskView.tradeDesks[privateDesk.id].rules, profile.rules)
+assert.deepEqual(Array.from(deskView.tradeEntries, entry => entry.cents), [-2400, 7600])
+assert.equal(deskView.goal.balanceCents, original.openingCents - 2400 + 7600)
+const removed = goalModel.applyGoalCommand(credited, { action: 'removeEntry', id: payout.id }, day)
+assert.equal(central.centralState(removed, [desk], day).tradeEntries.length, 1)
+assert.throws(() => operate(removed, payout), central.CentralConflict)
+console.log('Passed: private project registration, trading desk updates, signed cash entries and duplicate protection.')

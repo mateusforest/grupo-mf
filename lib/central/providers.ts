@@ -50,20 +50,25 @@ function statusFor(id: ProviderId, hasVault: boolean, gateway: boolean): Provide
   return { id, configured: source !== 'none', source, model: source === 'gateway' ? `${config.gateway}/${gatewaySlug}` : model }
 }
 
-export async function listProviders(ownerId: string, gateway: boolean) {
+export async function listProviders(ownerId: string, gateway: boolean, ids = Object.keys(providers) as ProviderId[]) {
   const { data, error } = await storage().list(ownerFolder(ownerId), { limit: 10 })
   if (error) throw error
   const saved = new Set(data.map(file => file.name))
-  return (Object.keys(providers) as ProviderId[]).map(id => statusFor(id, saved.has(`${id}.json`), gateway))
+  return ids.map(id => statusFor(id, saved.has(`${id}.json`), gateway))
 }
 
-export async function writeProviderKey(ownerId: string, id: ProviderId, value: unknown) {
-  const path = `${ownerFolder(ownerId)}/${id}.json`
+function validateProviderKey(id: ProviderId, value: unknown) {
   const key = typeof value === 'string' ? value.trim() : ''
   if (!/^[\x21-\x7E]{16,2048}$/.test(key) || (key.startsWith('sk-ant-') && id !== 'anthropic') ||
       (key.startsWith('xai-') && id !== 'xai') || (id !== 'openai' && /^sk-(?:proj-|svcacct-)/.test(key))) {
     throw new ProviderError(400, 'Confira a chave e o provedor selecionado.')
   }
+  return key
+}
+
+export async function writeProviderKey(ownerId: string, id: ProviderId, value: unknown) {
+  const path = `${ownerFolder(ownerId)}/${id}.json`
+  const key = validateProviderKey(id, value)
   const iv = randomBytes(12)
   const cipher = createCipheriv('aes-256-gcm', vaultKey(ownerId, id), iv)
   const secret = Buffer.concat([cipher.update(key, 'utf8'), cipher.final()])
@@ -117,6 +122,46 @@ export async function resolveProviderCredential(ownerId: string, status: Provide
   return key
 }
 
+function providerHeaders(anthropic: boolean, credential: string) {
+  const headers = new Headers({ 'Content-Type': 'application/json' })
+  if (anthropic) {
+    headers.set('x-api-key', credential)
+    headers.set('anthropic-version', '2023-06-01')
+  } else {
+    headers.set('Authorization', `Bearer ${credential}`)
+  }
+  return headers
+}
+
+export type DirectVerification = {
+  provider: ProviderId; model: string; status: 'visible' | 'restricted' | 'unavailable' | 'rejected' | 'limited'; message: string
+}
+
+export async function verifyDirectProvider(ownerId: string, id: ProviderId, key?: unknown): Promise<DirectVerification> {
+  ownerFolder(ownerId)
+  if (id !== 'anthropic' && id !== 'openai') throw new ProviderError(400, 'Escolha Anthropic ou OpenAI.')
+  const status = key === undefined ? (await listProviders(ownerId, false, [id]))[0] : statusFor(id, false, false)
+  if (key === undefined && !status.configured) throw new ProviderError(409, 'Adicione uma chave direta para verificar o modelo.')
+  const credential = key === undefined ? await resolveProviderCredential(ownerId, status, null) : validateProviderKey(id, key)
+  const origin = id === 'anthropic' ? 'https://api.anthropic.com' : 'https://api.openai.com'
+  const result = (statusCode: DirectVerification['status'], message: string): DirectVerification =>
+    ({ provider: id, model: status.model, status: statusCode, message })
+  let response: Response
+  try {
+    response = await fetch(`${origin}/v1/models/${encodeURIComponent(status.model)}`, {
+      method: 'GET', headers: providerHeaders(id === 'anthropic', credential), redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(12_000),
+    })
+  } catch { throw new ProviderError(502, 'A consulta ao catálogo do provedor não foi concluída.') }
+  if (response.status === 401) return result('rejected', 'A API recusou a credencial na consulta ao catálogo. Confira a chave e a conta.')
+  if (response.status === 403) return result('restricted', 'A chave tem restrição para consultar o catálogo. A permissão de geração continua sem teste.')
+  if (response.status === 404) return result('unavailable', 'O modelo não apareceu no catálogo acessível a esta chave. Confira o modelo e as permissões.')
+  if (response.status === 429 || response.status === 402) return result('limited', 'A API limitou a consulta ao catálogo. Confira os limites e o faturamento da conta.')
+  if (!response.ok) throw new ProviderError(502, 'O provedor não concluiu a consulta ao catálogo.')
+  const metadata = await response.json().catch(() => null)
+  if (typeof metadata?.id !== 'string' || !metadata.id) throw new ProviderError(502, 'O provedor devolveu uma resposta de catálogo inválida.')
+  return result('visible', 'Modelo visível no catálogo desta chave. A geração e os créditos são confirmados ao executar uma etapa.')
+}
+
 export async function generateProviderDraft(ownerId: string, id: ProviderId, gateway: string | null, body: Record<string, unknown>) {
   if (body.approveUsage !== true || typeof body.requestId !== 'string' || !/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(body.requestId)) {
     throw new ProviderError(400, 'Confirme a geração e o uso de créditos.')
@@ -151,9 +196,7 @@ export async function requestProviderText(status: ProviderStatus, credential: st
     ? `https://ai-gateway.vercel.sh/v1/${chat ? 'chat/completions' : 'responses'}`
     : anthropic ? 'https://api.anthropic.com/v1/messages'
       : id === 'openai' ? 'https://api.openai.com/v1/responses' : 'https://api.x.ai/v1/responses'
-  const headers = new Headers({ 'Content-Type': 'application/json' })
-  if (anthropic) { headers.set('x-api-key', credential); headers.set('anthropic-version', '2023-06-01') }
-  else headers.set('Authorization', `Bearer ${credential}`)
+  const headers = providerHeaders(anthropic, credential)
   const messages = [{ role: 'system', content: instructions }, { role: 'user', content: prompt }]
   const payload = anthropic ? { max_tokens: outputLimit, system: instructions, messages: [messages[1]] }
     : chat ? { max_tokens: outputLimit, messages }

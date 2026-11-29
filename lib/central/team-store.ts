@@ -111,15 +111,20 @@ function field(value: unknown, limit: number, label: string) {
 export async function createTeamRun(ownerId: string, project: TeamProject, goal: string, runId: string): Promise<TeamRun> {
   const ctx = context(ownerId, project?.id, runId)
   const normalizedGoal = field(goal, 2000, 'o objetivo')
-  const snapshot = { id: project.id, name: field(project.name, 100, 'o nome do projeto'), offer: field(project.offer, 600, 'a oferta'),
+  const snapshot: TeamProject = { id: project.id, ...(project.kind === 'trading' ? { kind: project.kind } : {}), name: field(project.name, 100, 'o nome do projeto'), offer: field(project.offer, 600, 'a oferta'),
     buyer: field(project.buyer, 600, 'o público'), nextAction: field(project.nextAction, 600, 'a próxima ação') }
+  if (project.kind === 'trading') {
+    const desk = project.desk
+    snapshot.desk = { stage: desk?.stage ?? 'research', rules: desk?.rules.slice(0, 1500) ?? '', nextReview: desk?.nextReview ?? '' }
+  }
   const now = new Date().toISOString()
-  const run: StoredRun = { id: ctx.id, projectId: project.id, project: snapshot, goal: normalizedGoal,
+  const run: StoredRun = { protocol: 'api', id: ctx.id, projectId: project.id, project: snapshot, goal: normalizedGoal,
     createdAt: now, updatedAt: now, steps: TEAM_PROVIDERS.map((provider, index) => ({ provider, index, status: 'pending', attempts: 0 })) }
   const store = getStore()
   if (await writeOnce(store, ctx, ctx.manifest, run)) return visible(run)
   const saved = await readLatest(store, ctx)
   if (!saved) throw new Error('Sessão indisponível após criação.')
+  if (saved.run.protocol !== 'api') throw new TeamStoreError(409, 'Esta rodada está arquivada. Abra uma nova rodada por API.')
   if (saved.run.goal !== normalizedGoal) throw new TeamStoreError(409, 'Este identificador já foi usado para outro objetivo.')
   return visible(saved.run)
 }
@@ -174,6 +179,7 @@ export async function claimTeamStep(ownerId: string, projectId: string, runId: s
   }
   const token = randomUUID()
   const saved = await update(ctx, run => {
+    if (run.protocol !== 'api') throw new TeamStoreError(409, 'Esta rodada está arquivada. Abra uma nova rodada por API.')
     const view = visible(run)
     const first = view.steps.find(step => step.status !== 'completed')
     if (!first || first.index > expectedStep) return run
@@ -200,6 +206,7 @@ export async function finishTeamStep(ownerId: string, projectId: string, runId: 
   const ctx = context(ownerId, projectId, runId)
   if (typeof token !== 'string' || !UUID.test(token)) throw new TeamStoreError(400, 'Tentativa inválida.')
   const saved = await update(ctx, run => {
+    if (run.protocol !== 'api') throw new TeamStoreError(409, 'Esta rodada está arquivada. Abra uma nova rodada por API.')
     const step = run.steps.find(item => item.token === token)
     if (!step) throw new TeamStoreError(409, 'Outra tentativa assumiu esta etapa.')
     if (step.status !== 'running') return run

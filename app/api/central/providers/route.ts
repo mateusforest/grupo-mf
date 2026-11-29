@@ -2,8 +2,8 @@ import { isSameOrigin } from '@/lib/auth/internal'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { isCompanyOwnerId } from '@/lib/company/owner'
 import {
-  gatewayCredential, generateProviderDraft, listProviders, ProviderError,
-  removeProviderKey, validProvider, writeProviderKey,
+  generateProviderDraft, listProviders, ProviderError,
+  removeProviderKey, verifyDirectProvider, writeProviderKey,
 } from '@/lib/central/providers'
 
 export const dynamic = 'force-dynamic'
@@ -23,10 +23,10 @@ async function owner() {
   if (!isCompanyOwnerId(user.id)) throw new ProviderError(403, 'Acesso reservado ao titular.')
   return user.id
 }
-export async function GET(request: Request) {
+export async function GET() {
   try {
     const id = await owner()
-    return json({ providers: await listProviders(id, Boolean(gatewayCredential(request))) })
+    return json({ providers: await listProviders(id, false, ['anthropic', 'openai']) })
   } catch (error) { return handleError(error) }
 }
 export async function POST(request: Request) {
@@ -37,16 +37,18 @@ export async function POST(request: Request) {
     if (raw.length > 12000) throw new ProviderError(413, 'O pedido é muito extenso.')
     let body
     try { body = JSON.parse(raw) } catch { throw new ProviderError(400, 'Pedido inválido.') }
-    if (!validProvider(body?.provider)) throw new ProviderError(400, 'Escolha um provedor.')
-
-    const gateway = gatewayCredential(request)
-    if (body.action === 'draft') return json(await generateProviderDraft(id, body.provider, gateway, body))
+    if (body?.provider !== 'anthropic' && body?.provider !== 'openai') throw new ProviderError(400, 'Escolha Anthropic ou OpenAI.')
+    if (body.action === 'draft') return json(await generateProviderDraft(id, body.provider, null, body))
+    if (body.action === 'verify') {
+      const check = await verifyDirectProvider(id, body.provider)
+      return json({ ...check, providers: await listProviders(id, false, ['anthropic', 'openai']) })
+    }
     if (body.action === 'save') {
       if (new URL(request.url).protocol !== 'https:') throw new ProviderError(400, 'Abra o portal em HTTPS para salvar a chave.')
       await writeProviderKey(id, body.provider, body.key)
     } else if (body.action === 'remove') {
       await removeProviderKey(id, body.provider)
     } else throw new ProviderError(400, 'Ação inválida.')
-    return json({ providers: await listProviders(id, Boolean(gateway)) })
+    return json({ providers: await listProviders(id, false, ['anthropic', 'openai']) })
   } catch (error) { return handleError(error) }
 }
