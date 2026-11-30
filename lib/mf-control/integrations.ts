@@ -58,6 +58,7 @@ export async function collectProjectHealth(slugs?: readonly string[]) {
 
 export async function getProjectIntegrations(slugs?: string[]) {
   const sources = INTEGRATED_PROJECTS.filter(p => !slugs || slugs.includes(p.slug))
+  if (!sources.length) return []
   const db = createSupabaseAdminClient()
   const { data: products, error } = await db
     .from('mf_products')

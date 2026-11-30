@@ -13,6 +13,9 @@ import { canUseCommercialCenter } from '@/lib/company/owner'
 import { readAtendaStripe } from '@/lib/mf-control/atenda-finance'
 import { AtendaStripeCard, formatFinanceCurrency as formatCurrency, formatFinanceDate as formatDate } from '@/components/finance/atenda-stripe-card'
 import { ProductSourceAmounts } from '@/components/finance/product-source-amounts'
+import { FinanceSourceStatus } from '@/components/finance/finance-source-status'
+import { describeFinanceSource } from '@/lib/mf-control/finance-source'
+import type { FinanceProductRow } from '@/lib/mf-control/finance'
 
 function formatPercent(value: number | null) {
   if (value === null) return '—'
@@ -32,6 +35,34 @@ export default async function FinanceiroPage() {
   const totals = goal && summarize(goal)
   const canReadAtenda = canUseCommercialCenter(user?.id)
   const revenueCoverage = finance.products.filter(product => product.revenue !== null).length
+  const priorityProducts = finance.products.filter(product => featuredIds.includes(product.slug))
+  const laterProducts = finance.products.filter(product => !featuredIds.includes(product.slug))
+
+  function renderRevenueProduct(product: FinanceProductRow) {
+    const info = describeFinanceSource(
+      product, integrations?.find(source => source.slug === product.slug),
+      integrations === null && featuredIds.includes(product.slug),
+    )
+
+    return <div id={'produto-' + product.slug} key={product.id}
+      className="grid scroll-mt-6 gap-3 px-4 py-4 sm:grid-cols-[1.5fr_1fr_1fr] sm:items-start">
+      <div className="min-w-0 space-y-2">
+        <Link href={'/produtos/' + product.slug} className="font-semibold underline underline-offset-4">{product.name}</Link>
+        <FinanceSourceStatus info={info} />
+        {info.nextStep && <p className="text-xs text-muted-foreground">{info.nextStep}</p>}
+        {product.slug === 'atenda' && canReadAtenda && <a href="#atenda-stripe" className="inline-block text-xs font-medium text-primary underline">Ver pagamentos Stripe</a>}
+      </div>
+      <div>
+        <p className="text-xs text-muted-foreground">{info.revenueLabel}</p>
+        <p className="mt-1 font-medium tabular-nums">{formatCurrency(info.revenue)}</p>
+        {info.monthly !== null && <p className="mt-1 text-xs text-muted-foreground">No mês · {formatCurrency(info.monthly)}</p>}
+      </div>
+      <div>
+        <p className="text-xs text-muted-foreground">Lucro estimado</p>
+        <p className="mt-1 font-medium tabular-nums">{formatCurrency(product.estimatedProfit)}</p>
+      </div>
+    </div>
+  }
 
   return (
     <div className="mf-workspace">
@@ -104,38 +135,13 @@ export default async function FinanceiroPage() {
               <h2 className="font-semibold">Receita por produto</h2>
               <p className="text-sm text-muted-foreground">Últimos dados financeiros e status da fonte por produto</p>
             </div>
-            <div className="max-h-[32rem] overflow-auto divide-y divide-border">
-              {finance.products.map((product) => {
-                const report = reports.get(product.slug)
-                const recognized = report?.metrics.recognizedRevenueCents
-                const monthly = report?.metrics.recognizedRevenueMonthCents
-                const sourceState = report && recognized !== undefined
-                  ? 'Financeiro na origem · ' + formatDate(report.capturedAt)
-                  : product.hasSnapshot ? 'Snapshot financeiro · ' + formatDate(product.lastSyncAt)
-                  : report ? 'Só dados operacionais · ' + formatDate(report.capturedAt)
-                  : !integrations && featuredIds.includes(product.slug) ? 'Consulta à origem indisponível' : 'Sem dados financeiros recebidos'
-                return (
-                <div id={'produto-' + product.slug} key={product.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
-                  <div>
-                    <Link href={'/produtos/' + product.slug} className="font-medium underline">{product.name}</Link>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {sourceState}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">{recognized !== undefined ? 'Receita reconhecida na origem · acumulada' : 'Receita do snapshot'}</p>
-                    <p className="mt-1 font-medium tabular-nums">{formatCurrency(recognized !== undefined ? recognized / 100 : product.revenue)}</p>
-                    {monthly !== undefined && <p className="mt-1 text-xs text-muted-foreground">
-                      No mês · {formatCurrency(monthly / 100)}
-                    </p>}
-                  </div>
-                  <div>
-                    <p className="text-xs text-muted-foreground">Lucro Estimado</p>
-                    <p className="mt-1 font-medium tabular-nums">{formatCurrency(product.estimatedProfit)}</p>
-                  </div>
-                </div>
-                )
-              })}
+            <div className="divide-y divide-border">
+              {priorityProducts.map(renderRevenueProduct)}
+              {laterProducts.length > 0 && <>
+                <h3 className="bg-muted px-4 py-3 text-sm font-semibold">Para depois</h3>
+                {laterProducts.map(renderRevenueProduct)}
+              </>}
+              {!finance.products.length && <p className="p-4 text-sm text-muted-foreground">Nenhum produto disponível nesta consulta.</p>}
             </div>
           </div>
         </TabsContent>
