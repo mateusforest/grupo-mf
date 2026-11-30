@@ -32,7 +32,7 @@ test('o diretor usa um único parecer por conta e dia e mantém os projetos prio
     '@/lib/mf-control/integrations':{getProjectIntegrations:async()=>[]},
     '@/lib/central/providers':{listProviders:async()=>[{configured:true,model:'test'}],resolveProviderCredential:async()=>'fixture',
       requestProviderText:async(_,__,instructions,prompt)=>{calls++;assert.deepEqual(JSON.parse(prompt).rows.map(row=>row.slug),
-        ['agenda','central-de-trading','editormf','eme','eme-select','eme-spatial','helpu-local','spatial-ai','travelpro']);return 'Parecer de teste'}},
+        ['atenda','central-de-trading','editormf','eme','eme-select','eme-spatial','helpu-local','travelpro']);return 'Parecer de teste'}},
     '@/lib/meta-w':{todayInSaoPaulo:()=>'2026-12-01'},'@/lib/trading/bridge':{},
   })
   await assert.rejects(director.runDirector('outra-conta'))
@@ -119,7 +119,7 @@ test('o diretor separa site, coleta operacional, receita confirmada em zero e au
   assert.equal(bySlug.editormf.recognizedRevenueCents,null)
   assert.equal(bySlug['eme-select'].sourceKind,'API pública')
   assert.equal(bySlug['eme-select'].recognizedRevenueCents,0)
-  assert.match(bySlug.agenda.evidence,/Nenhuma fonte/)
+  assert.match(bySlug.atenda.evidence,/Nenhuma fonte/)
   collectionFailed = true
   const unavailable = await director.directorBoard('hub')
   assert.equal(unavailable.rows[0].collectionAvailable,false)
@@ -132,6 +132,8 @@ test('a tela do diretor mantém as evidências disponíveis quando o agendamento
   const {renderToStaticMarkup} = require('react-dom/server')
   let kinds
   const page = load('app/(dashboard)/diretor/page.tsx', {
+    '@/lib/central/portfolio': load('lib/central/portfolio.ts', {}),
+    '@/lib/company/market-focus': load('lib/company/market-focus.ts', {}),
     'react/jsx-runtime':require('react/jsx-runtime'),
     'next/link':{default:({children,...props})=>createElement('a',props,children)},
     'next/navigation':{notFound:()=>{throw Error('não autorizado')}},
@@ -156,4 +158,6 @@ test('a tela do diretor mantém as evidências disponíveis quando o agendamento
   assert.match(html,/API pública/)
   assert.match(html,/Última coleta:/)
   assert.match(html,/0,00 no relatório da origem/)
+  assert.match(html,/Mercado e foco até 25\/12/)
+  assert.doesNotMatch(html,/Spatial IA<\/h3>/)
 })

@@ -1,3 +1,5 @@
+import { marketFocus } from '@/lib/company/market-focus'
+import { canonicalPortfolioId, financialDataNotes, operationalOnly } from '@/lib/central/portfolio'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getAuthenticatedUser } from '@/lib/auth/session'
@@ -20,7 +22,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
     entrada === 'cofre' ? 'A rodada aguarda as duas credenciais da equipe. Confira Claude e Codex no cofre e entre novamente para o Dot retomar.' :
     entrada === 'ficha' ? 'A ficha do EME Select está indisponível na Central.' :
     entrada === 'indisponivel' ? 'O Dot não conseguiu confirmar o agendamento da rodada. Confira o histórico da equipe.' : null
-  const selected = board.rows.find(row => row.inPortfolio && row.slug === (projeto || 'eme-select')) ??
+  const selected = board.rows.find(row => row.inPortfolio && row.slug === canonicalPortfolioId(projeto || 'eme-select')) ??
     board.rows.find(row => row.inPortfolio && row.slug === 'eme-select') ?? board.rows.find(row => row.inPortfolio)
   const canOperate = canUseTeamApi(user.id)
   const briefing = selected && [
@@ -35,7 +37,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
     <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Acompanhe o que a equipe está fazendo, o que aguarda sua aprovação e quais dados chegaram.</p></header>
     {loginIssue && <p role="alert" className="rounded-md border p-3">{loginIssue}</p>}
     <nav aria-label="Nesta página" className="flex flex-wrap gap-4 text-sm font-medium underline underline-offset-4">
-      <a href="#operacao">Operação da equipe</a><a href="#rotina">Parecer diário</a><a href="#fontes">Dados por projeto</a><a href="#meta">Meta de 25/12</a>
+      <a href="#operacao">Operação da equipe</a><a href="#rotina">Parecer diário</a><a href="#fontes">Dados por projeto</a><a href="#mercado">Foco comercial</a><a href="#meta">Meta de 25/12</a>
     </nav>
     <section id="operacao" className="space-y-3 rounded-xl border bg-card p-5">
       <h2 className="text-lg font-semibold">Operação da equipe</h2>
@@ -67,6 +69,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           <div><dt className="font-medium">Relatório operacional</dt><dd className="text-muted-foreground">{!row.collectionAvailable ? 'Consulta indisponível' : row.reportAt ? 'Última coleta: ' + when(row.reportAt) : 'Sem coleta confirmada'}</dd></div>
           <div><dt className="font-medium">Receita na origem</dt><dd className="text-muted-foreground">{!row.collectionAvailable ? 'Consulta indisponível' : row.reportAt && row.recognizedRevenueCents !== null ? money(row.recognizedRevenueCents) + ' no relatório da origem' : 'Sem valor nesta fonte. Consulte o Financeiro.'}</dd></div>
         </dl>
+        {(financialDataNotes[row.slug] || operationalOnly[row.slug]) && <p className="text-sm text-muted-foreground">{operationalOnly[row.slug] || financialDataNotes[row.slug]}</p>}
         <div><h4 className="text-xs font-semibold text-muted-foreground">Próximo passo sugerido</h4><p>{row.next}</p></div>
         {row.savedAction && row.savedAction!==row.next && <details className="text-sm"><summary>Ação registrada na ficha</summary><p>{row.savedAction}</p></details>}
         <p className="text-sm text-muted-foreground">{row.contacts} contatos em aberto na Central · {row.due} retornos até hoje</p>
@@ -77,6 +80,18 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
           {row.slug==='editormf' && <Link href="/editor-mf">Abrir editor</Link>}
           {row.slug==='central-de-trading' && <Link href="/central-trading#mesa">Abrir mesa</Link>}
         </div></article>)}</div></section>
+    <section id="mercado" className="space-y-4">
+      <header><h2 className="text-xl font-semibold">Mercado e foco até 25/12</h2>
+        <p className="text-sm text-muted-foreground">Sugestão de esforço: 60% em Spatial e M Select, 30% em Atenda e TravelPro, 10% em M e Help Local. Revisar com propostas e datas de recebimento, não pelo tamanho do mercado.</p>
+        <p className="text-sm text-muted-foreground">Os funis são metas de teste, não previsões verificadas. Para projetar caixa: oportunidades qualificadas × conversão estimada × valor líquido que pode entrar até o prazo. Quando preço, prazo ou participação não estão confirmados, não estime em reais.</p></header>
+      <div className="grid gap-3 lg:grid-cols-2">{marketFocus.map(item => <article key={item.slug} className="space-y-2 rounded-xl border bg-card p-4 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-base font-semibold">{item.name}</h3><span className="rounded-md bg-muted px-2 py-1 text-xs">{item.priority}</span></div>
+        <p><strong>Público inicial:</strong> {item.audience}</p>
+        <p><strong>Referência de mercado:</strong> {item.market} <a className="underline" href={item.url}>{item.source}</a></p>
+        <p><strong>Funil de teste:</strong> {item.funnel}</p>
+        <p className="text-muted-foreground">{item.next}</p>
+      </article>)}</div>
+    </section>
     <details id="meta" className="rounded-xl border bg-card p-5"><summary className="cursor-pointer font-semibold">Meta W · entrada da BMW M3 CS até 25/12/2026</summary>
       <p className="mt-2">Reservado na Meta W: {money(board.goal.balanceCents)} de {money(board.goal.targetCents)} · Faltam {money(board.goal.gapCents)}</p>
       <p className="text-sm text-muted-foreground">Valor registrado na Meta W. Não é faturamento do Grupo MF nem saldo bancário verificado.</p>

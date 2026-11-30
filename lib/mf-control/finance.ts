@@ -1,5 +1,6 @@
 import 'server-only'
-import { dashboardCatalog } from '@/lib/central/portfolio'
+import { canonicalPortfolioId, dashboardCatalog, financialPriorityIds } from '@/lib/central/portfolio'
+import { financialMeasures, sumKnown } from './finance-measures'
 
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
@@ -38,72 +39,23 @@ export interface FinanceProductRow {
   hasSnapshot: boolean
 }
 
-export interface FinanceMonthlyPoint {
-  month: string
-  revenue: number
-  clients: number
-  subscriptions: number
-}
-
-export interface FinanceDashboardData {
+export interface FinanceDashboardData extends ReturnType<typeof financialMeasures> {
   totalRevenue: number | null
   netRevenue: number | null
-  margin: number | null
   estimatedProfit: number | null
-  totalMrr: number | null
-  totalArr: number | null
-  arpu: number | null
   totalAiCost: number | null
   products: FinanceProductRow[]
-  monthlyRevenue: FinanceMonthlyPoint[]
-  hasAnySnapshot: boolean
-}
-
-function buildMonthlyRevenue(snapshots: SnapshotRow[]): FinanceMonthlyPoint[] {
-  if (snapshots.length === 0) {
-    return []
-  }
-
-  const formatter = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
-  const grouped = new Map<string, FinanceMonthlyPoint>()
-
-  snapshots.forEach((snapshot) => {
-    const date = new Date(snapshot.captured_at)
-    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
-    const current = grouped.get(key) ?? {
-      month: formatter.format(date),
-      revenue: 0,
-      clients: 0,
-      subscriptions: 0,
-    }
-
-    current.revenue += snapshot.total_revenue ?? 0
-    current.clients += snapshot.active_customers ?? 0
-    current.subscriptions += snapshot.mrr ?? 0
-
-    grouped.set(key, current)
-  })
-
-  return [...grouped.entries()]
-    .sort(([left], [right]) => left.localeCompare(right))
-    .slice(-12)
-    .map(([, value]) => value)
 }
 
 export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
   if (!isSupabaseConfigured()) {
     return {
+      ...financialMeasures([]),
       totalRevenue: null,
       netRevenue: null,
-      margin: null,
       estimatedProfit: null,
-      totalMrr: null,
-      totalArr: null,
-      arpu: null,
       totalAiCost: null,
       products: [],
-      monthlyRevenue: [],
-      hasAnySnapshot: false,
     }
   }
 
@@ -132,7 +84,7 @@ export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
     }
   })
 
-  const products = productRows.map((product) => {
+  const products = productRows.filter(product => canonicalPortfolioId(product.slug) === product.slug).map((product) => {
     const latest = latestSnapshotByProduct.get(product.id)
 
     return {
@@ -151,55 +103,12 @@ export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
     }
   })
 
-  const hasAnySnapshot = products.some((product) => product.hasSnapshot)
-
-  if (!hasAnySnapshot) {
-    return {
-      totalRevenue: null,
-      netRevenue: null,
-      margin: null,
-      estimatedProfit: null,
-      totalMrr: null,
-      totalArr: null,
-      arpu: null,
-      totalAiCost: null,
-      products,
-      monthlyRevenue: [],
-      hasAnySnapshot: false,
-    }
-  }
-
-  const totals = products.reduce(
-    (acc, product) => {
-      acc.revenue += product.revenue ?? 0
-      acc.mrr += product.mrr ?? 0
-      acc.arr += product.arr ?? 0
-      acc.activeCustomers += product.activeCustomers ?? 0
-      acc.aiCost += product.aiCost ?? 0
-      acc.estimatedProfit += product.estimatedProfit ?? 0
-      return acc
-    },
-    {
-      revenue: 0,
-      mrr: 0,
-      arr: 0,
-      activeCustomers: 0,
-      aiCost: 0,
-      estimatedProfit: 0,
-    }
-  )
-
   return {
-    totalRevenue: totals.revenue,
+    ...financialMeasures(products.filter(product => (financialPriorityIds as readonly string[]).includes(product.slug))),
+    totalRevenue: sumKnown(products.map(product => product.revenue)),
     netRevenue: null,
-    margin: totals.revenue > 0 ? Number(((totals.estimatedProfit / totals.revenue) * 100).toFixed(1)) : null,
-    estimatedProfit: totals.estimatedProfit,
-    totalMrr: totals.mrr,
-    totalArr: totals.arr,
-    arpu: totals.activeCustomers > 0 ? Number((totals.mrr / totals.activeCustomers).toFixed(2)) : null,
-    totalAiCost: totals.aiCost,
+    estimatedProfit: sumKnown(products.map(product => product.estimatedProfit)),
+    totalAiCost: sumKnown(products.map(product => product.aiCost)),
     products,
-    monthlyRevenue: buildMonthlyRevenue(snapshotRows),
-    hasAnySnapshot: true,
   }
 }

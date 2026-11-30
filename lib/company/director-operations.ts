@@ -8,7 +8,7 @@ import { canUseCommercialCenter, canUseTeamApi } from './owner'
 // handoff without retrying any provider call that may already have incurred cost.
 export async function recoverDirectorOperations(accountId: string) {
   if (!canUseCommercialCenter(accountId) || !canUseTeamApi(accountId)) return
-  for (const projectId of [...featuredIds, 'atenda', 'ventra-mini']) {
+  for (const projectId of [...new Set([...featuredIds, 'atenda', 'ventra-mini'])]) {
     const runs = await listTeamRuns(accountId, projectId, 0, 5)
     for (const run of runs) {
       if (run.coordinator !== 'dot' || run.status !== 'pending') continue
