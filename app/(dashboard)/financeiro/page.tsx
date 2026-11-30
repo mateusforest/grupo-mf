@@ -17,7 +17,7 @@ function formatCurrency(value: number | null) {
     style: 'currency',
     currency: 'BRL',
     minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
+    maximumFractionDigits: 2,
   }).format(value)
 }
 
@@ -32,15 +32,16 @@ function formatDate(value: string | null) {
   return new Intl.DateTimeFormat('pt-BR', {
     dateStyle: 'short',
     timeStyle: 'short',
+    timeZone: 'America/Sao_Paulo',
   }).format(new Date(value))
 }
 
 export default async function FinanceiroPage() {
   const [finance, user, integrations] = await Promise.all([
-    getFinanceDashboardData(), getAuthenticatedUser(), getProjectIntegrations(featuredIds).catch(() => []),
+    getFinanceDashboardData(), getAuthenticatedUser(), getProjectIntegrations(featuredIds).catch(() => null),
   ])
-  const reports = new Map<string, (typeof integrations)[number]['report']>(
-    integrations.map(project => [project.slug, project.report]),
+  const reports = new Map<string, NonNullable<typeof integrations>[number]['report']>(
+    integrations?.map(project => [project.slug, project.report]),
   )
   const goal = user && await readPersonalGoal(user.id).catch(() => undefined)
   const totals = goal && summarize(goal)
@@ -99,25 +100,31 @@ export default async function FinanceiroPage() {
           <div className="rounded-xl border border-border bg-card">
             <div className="border-b border-border p-5">
               <h3 className="font-semibold">Receita por produto</h3>
-              <p className="text-sm text-muted-foreground">Snapshot mais recente de cada produto cadastrado</p>
+              <p className="text-sm text-muted-foreground">Últimos dados financeiros e status da fonte por produto</p>
             </div>
             <div className="max-h-[32rem] overflow-auto divide-y divide-border">
               {finance.products.map((product) => {
                 const report = reports.get(product.slug)
                 const recognized = report?.metrics.recognizedRevenueCents
+                const monthly = report?.metrics.recognizedRevenueMonthCents
+                const sourceState = report && recognized !== undefined
+                  ? 'Financeiro na origem · ' + formatDate(report.capturedAt)
+                  : product.hasSnapshot ? 'Snapshot financeiro · ' + formatDate(product.lastSyncAt)
+                  : report ? 'Só dados operacionais · ' + formatDate(report.capturedAt)
+                  : !integrations && featuredIds.includes(product.slug) ? 'Consulta à origem indisponível' : 'Sem dados financeiros recebidos'
                 return (
                 <div id={'produto-' + product.slug} key={product.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
                   <div>
                     <Link href={'/produtos/' + product.slug} className="font-medium underline">{product.name}</Link>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {product.hasSnapshot ? `Última sincronização financeira: ${formatDate(product.lastSyncAt)}` : 'Sem snapshot financeiro'}
+                      {sourceState}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-muted-foreground">Receita Total</p>
-                    <p className="mt-1 font-medium tabular-nums">{formatCurrency(product.revenue)}</p>
-                    {report && recognized !== undefined && <p className="mt-1 text-xs text-muted-foreground">
-                      Receita reconhecida na origem · {formatCurrency(recognized / 100)} · {formatDate(report.capturedAt)}
+                    <p className="text-xs text-muted-foreground">{recognized !== undefined ? 'Receita reconhecida na origem · acumulada' : 'Receita do snapshot'}</p>
+                    <p className="mt-1 font-medium tabular-nums">{formatCurrency(recognized !== undefined ? recognized / 100 : product.revenue)}</p>
+                    {monthly !== undefined && <p className="mt-1 text-xs text-muted-foreground">
+                      No mês · {formatCurrency(monthly / 100)}
                     </p>}
                   </div>
                   <div>
