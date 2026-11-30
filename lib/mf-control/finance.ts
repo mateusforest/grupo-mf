@@ -41,8 +41,6 @@ export interface FinanceProductRow {
 export interface FinanceMonthlyPoint {
   month: string
   revenue: number
-  clients: number
-  subscriptions: number
 }
 
 export interface FinanceDashboardData {
@@ -59,35 +57,39 @@ export interface FinanceDashboardData {
   hasAnySnapshot: boolean
 }
 
+const saoPauloMonth = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit',
+})
+const monthLabel = new Intl.DateTimeFormat('pt-BR', {
+  timeZone: 'America/Sao_Paulo', month: 'short', year: '2-digit',
+})
+
 function buildMonthlyRevenue(snapshots: SnapshotRow[]): FinanceMonthlyPoint[] {
-  if (snapshots.length === 0) {
-    return []
+  const months = new Map<string, { label: string; latest: Map<string, SnapshotRow> }>()
+  for (const snapshot of snapshots) {
+    const date = new Date(snapshot.captured_at)
+    const parts = saoPauloMonth.formatToParts(date)
+    const year = parts.find(part => part.type === 'year')!.value
+    const month = parts.find(part => part.type === 'month')!.value
+    const key = year + '-' + month
+    const bucket = months.get(key) ?? { label: monthLabel.format(date), latest: new Map<string, SnapshotRow>() }
+    // The query supplies newest records first. Each product contributes once per month.
+    if (!bucket.latest.has(snapshot.product_id)) bucket.latest.set(snapshot.product_id, snapshot)
+    months.set(key, bucket)
   }
 
-  const formatter = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
-  const grouped = new Map<string, FinanceMonthlyPoint>()
-
-  snapshots.forEach((snapshot) => {
-    const date = new Date(snapshot.captured_at)
-    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
-    const current = grouped.get(key) ?? {
-      month: formatter.format(date),
-      revenue: 0,
-      clients: 0,
-      subscriptions: 0,
-    }
-
-    current.revenue += snapshot.total_revenue ?? 0
-    current.clients += snapshot.active_customers ?? 0
-    current.subscriptions += snapshot.mrr ?? 0
-
-    grouped.set(key, current)
-  })
-
-  return [...grouped.entries()]
+  return [...months.entries()]
     .sort(([left], [right]) => left.localeCompare(right))
+    .flatMap(([, bucket]) => {
+      const revenue = sumReported([...bucket.latest.values()].map(snapshot => snapshot.total_revenue))
+      return revenue === null ? [] : [{ month: bucket.label, revenue }]
+    })
     .slice(-12)
-    .map(([, value]) => value)
+}
+
+function sumReported(values: (number | null)[]): number | null {
+  const reported = values.filter((value): value is number => value !== null)
+  return reported.length ? reported.reduce((total, value) => total + value, 0) : null
 }
 
 export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
@@ -122,7 +124,9 @@ export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
   if (snapshotsResult.error) throw snapshotsResult.error
 
   const productRows = dashboardCatalog((productsResult.data ?? []) as ProductRow[])
-  const snapshotRows = (snapshotsResult.data ?? []) as SnapshotRow[]
+  const productIds = new Set(productRows.map(product => product.id))
+  const snapshotRows = ((snapshotsResult.data ?? []) as SnapshotRow[])
+    .filter(snapshot => productIds.has(snapshot.product_id))
 
   const latestSnapshotByProduct = new Map<string, SnapshotRow>()
 
@@ -151,55 +155,26 @@ export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
     }
   })
 
-  const hasAnySnapshot = products.some((product) => product.hasSnapshot)
-
-  if (!hasAnySnapshot) {
-    return {
-      totalRevenue: null,
-      netRevenue: null,
-      margin: null,
-      estimatedProfit: null,
-      totalMrr: null,
-      totalArr: null,
-      arpu: null,
-      totalAiCost: null,
-      products,
-      monthlyRevenue: [],
-      hasAnySnapshot: false,
-    }
-  }
-
-  const totals = products.reduce(
-    (acc, product) => {
-      acc.revenue += product.revenue ?? 0
-      acc.mrr += product.mrr ?? 0
-      acc.arr += product.arr ?? 0
-      acc.activeCustomers += product.activeCustomers ?? 0
-      acc.aiCost += product.aiCost ?? 0
-      acc.estimatedProfit += product.estimatedProfit ?? 0
-      return acc
-    },
-    {
-      revenue: 0,
-      mrr: 0,
-      arr: 0,
-      activeCustomers: 0,
-      aiCost: 0,
-      estimatedProfit: 0,
-    }
-  )
+  const marginProducts = products.filter(p => p.revenue !== null && p.estimatedProfit !== null)
+  const arpuProducts = products.filter(p => p.mrr !== null && p.activeCustomers !== null)
+  const marginRevenue = sumReported(marginProducts.map(p => p.revenue))
+  const marginProfit = sumReported(marginProducts.map(p => p.estimatedProfit))
+  const recurringRevenue = sumReported(arpuProducts.map(p => p.mrr))
+  const customers = sumReported(arpuProducts.map(p => p.activeCustomers))
 
   return {
-    totalRevenue: totals.revenue,
+    totalRevenue: sumReported(products.map(p => p.revenue)),
     netRevenue: null,
-    margin: totals.revenue > 0 ? Number(((totals.estimatedProfit / totals.revenue) * 100).toFixed(1)) : null,
-    estimatedProfit: totals.estimatedProfit,
-    totalMrr: totals.mrr,
-    totalArr: totals.arr,
-    arpu: totals.activeCustomers > 0 ? Number((totals.mrr / totals.activeCustomers).toFixed(2)) : null,
-    totalAiCost: totals.aiCost,
+    margin: marginRevenue !== null && marginRevenue > 0 && marginProfit !== null
+      ? Number((marginProfit / marginRevenue * 100).toFixed(1)) : null,
+    estimatedProfit: sumReported(products.map(p => p.estimatedProfit)),
+    totalMrr: sumReported(products.map(p => p.mrr)),
+    totalArr: sumReported(products.map(p => p.arr)),
+    arpu: customers !== null && customers > 0 && recurringRevenue !== null
+      ? Number((recurringRevenue / customers).toFixed(2)) : null,
+    totalAiCost: sumReported(products.map(p => p.aiCost)),
     products,
     monthlyRevenue: buildMonthlyRevenue(snapshotRows),
-    hasAnySnapshot: true,
+    hasAnySnapshot: products.some(p => p.hasSnapshot),
   }
 }

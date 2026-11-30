@@ -31,6 +31,7 @@ export default async function FinanceiroPage() {
   const goal = user && await readPersonalGoal(user.id).catch(() => undefined)
   const totals = goal && summarize(goal)
   const canReadAtenda = canUseCommercialCenter(user?.id)
+  const revenueCoverage = finance.products.filter(product => product.revenue !== null).length
 
   return (
     <div className="mf-workspace">
@@ -57,11 +58,17 @@ export default async function FinanceiroPage() {
           </dl>
         </section>}
       </div>}
-      <section aria-label="Resumo financeiro do grupo" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <MetricCard title="Receita Bruta" value={formatCurrency(finance.totalRevenue)} icon={<DollarSign className="size-5" />} />
-        <MetricCard title="Receita Líquida" value={formatCurrency(finance.netRevenue)} icon={<TrendingUp className="size-5" />} />
-        <MetricCard title="Margem" value={formatPercent(finance.margin)} icon={<Percent className="size-5" />} />
-        <MetricCard title="Lucro" value={formatCurrency(finance.estimatedProfit)} icon={<BarChart3 className="size-5" />} />
+      <section aria-labelledby="finance-summary" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="finance-summary" className="font-semibold">Resumo dos snapshots financeiros</h2>
+          <p className="text-sm text-muted-foreground">{revenueCoverage} de {finance.products.length} produtos com receita reportada em snapshot</p>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <MetricCard title="Receita Bruta" value={formatCurrency(finance.totalRevenue)} icon={<DollarSign className="size-5" />} />
+          <MetricCard title="Receita Líquida" value={formatCurrency(finance.netRevenue)} icon={<TrendingUp className="size-5" />} />
+          <MetricCard title="Margem Estimada" value={formatPercent(finance.margin)} icon={<Percent className="size-5" />} />
+          <MetricCard title="Lucro Estimado" value={formatCurrency(finance.estimatedProfit)} icon={<BarChart3 className="size-5" />} />
+        </div>
       </section>
       <ProductSourceAmounts spatial={reports.get('eme-spatial')} helpu={reports.get('helpu-local')} />
       <Tabs defaultValue="receita" className="space-y-6">
@@ -76,8 +83,8 @@ export default async function FinanceiroPage() {
           {finance.monthlyRevenue.length > 0 ? (
             <div className="rounded-xl border border-border bg-card">
               <div className="border-b border-border p-5">
-                <h3 className="font-semibold">Receita mensal</h3>
-                <p className="text-sm text-muted-foreground">Histórico real consolidado de snapshots</p>
+                <h2 className="font-semibold">Histórico da receita reportada</h2>
+                <p className="text-sm text-muted-foreground">Em cada mês, o último total informado por cada produto.</p>
               </div>
               <div className="p-5">
                 <RevenueChart data={finance.monthlyRevenue} dataKey="revenue" />
@@ -166,18 +173,18 @@ export default async function FinanceiroPage() {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-8 text-center">
-            {finance.hasAnySnapshot ? (
+            {finance.margin !== null ? (
               <>
                 <p className="font-medium">Margem calculada a partir do lucro estimado real</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  A margem é derivada de lucro estimado dividido pela receita total consolidada dos snapshots mais recentes.
+                  Calculada com os produtos que informaram receita e lucro estimado no último snapshot.
                 </p>
               </>
             ) : (
               <>
                 <p className="font-medium">Nenhum dado de margem disponível</p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Ainda não há informações suficientes para calcular margem e resultado.
+                  O cálculo requer receita positiva e lucro estimado nos mesmos produtos.
                 </p>
               </>
             )}

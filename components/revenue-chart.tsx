@@ -6,7 +6,7 @@ import type { DashboardOverviewChartPoint } from '@/lib/mf-control/types'
 
 interface RevenueChartProps {
   dataKey?: 'revenue' | 'clients' | 'subscriptions'
-  data?: DashboardOverviewChartPoint[]
+  data?: (Pick<DashboardOverviewChartPoint, 'month'> & Partial<Omit<DashboardOverviewChartPoint, 'month'>>)[]
   className?: string
   height?: number
 }
@@ -19,7 +19,9 @@ export function RevenueChart({
 }: RevenueChartProps) {
   const formatValue = (value: number) => {
     if (dataKey === 'revenue') {
-      return `R$ ${(value / 1000).toFixed(0)}k`
+      return new Intl.NumberFormat('pt-BR', {
+        style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1,
+      }).format(value)
     }
     return value.toString()
   }
@@ -65,7 +67,9 @@ export function RevenueChart({
                   <div className="rounded-lg border border-border bg-popover px-3 py-2 shadow-elevated">
                     <p className="text-xs font-medium text-muted-foreground">{tooltipLabel}</p>
                     <p className="mt-0.5 text-sm font-semibold tabular-nums">
-                      {label}: {formatValue(payload[0].value as number)}
+                      {label}: {dataKey === 'revenue'
+                        ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(payload[0].value))
+                        : formatValue(Number(payload[0].value))}
                     </p>
                   </div>
                 )
