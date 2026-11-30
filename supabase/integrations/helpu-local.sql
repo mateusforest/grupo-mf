@@ -18,11 +18,26 @@ begin
 end $$;
 revoke all on function mf_portal_private.send_report(text,jsonb,text) from public, anon, authenticated;
 
+create or replace function mf_portal_private.helpu_local_catalog_metrics() returns jsonb language sql stable security invoker set search_path = '' as $$
+  with published_prices as (
+    select case when (item->>'priceCents') ~ '^[0-9]{1,15}$' then (item->>'priceCents')::bigint end as price
+    from helpulocal.records
+    cross join lateral (select data::jsonb as item) record
+    where kind = 'local_product' and item->'approved' = 'true'::jsonb and item->>'state' = 'Publicado'
+  )
+  select jsonb_strip_nulls(jsonb_build_object(
+    'publishedPricedListings', count(*),
+    'publishedListingMinPriceCents', min(price),
+    'publishedListingMaxPriceCents', max(price)
+  )) from published_prices where price > 0;
+$$;
+revoke all on function mf_portal_private.helpu_local_catalog_metrics() from public, anon, authenticated;
+
 create or replace function mf_portal_private.sync_helpu_local() returns bigint language sql security invoker set search_path = '' as $$
 select mf_portal_private.send_report('helpu-local',jsonb_build_object(
  'accounts',(select count(*) from helpulocal.records where kind='local_account'),
  'companies',(select count(*) from helpulocal.records where kind='local_business'),
  'records',(select count(*) from helpulocal.records where kind in ('local_business','local_product'))
-),'Supabase · Helpu Local');
+) || mf_portal_private.helpu_local_catalog_metrics(),'Supabase · Helpu Local');
 $$;
 revoke all on function mf_portal_private.sync_helpu_local() from public, anon, authenticated;

@@ -18,6 +18,29 @@ begin
 end $$;
 revoke all on function mf_portal_private.send_report(text,jsonb,text) from public, anon, authenticated;
 
+create or replace function mf_portal_private.spatial_product_metrics() returns jsonb language sql stable security invoker set search_path = '' as $$
+  with latest as (
+    select data from public.eme_spatial_projects order by updated_at desc, id limit 1
+  )
+  select jsonb_build_object('spatialProjects', (select count(*) from public.eme_spatial_projects))
+    || coalesce((select jsonb_strip_nulls(jsonb_build_object(
+      -- The Spatial Studio estimates remaining hours, direct resources and contingency in BRL.
+      'spatialEstimatedCostCents', case when jsonb_typeof(data->'manualHours') = 'number'
+        and jsonb_typeof(data->'automatableShare') = 'number'
+        and jsonb_typeof(data->'reductionTarget') = 'number'
+        and jsonb_typeof(data->'hourCost') = 'number'
+        and jsonb_typeof(data->'resources') = 'number'
+        and jsonb_typeof(data->'contingency') = 'number'
+      then round(100 * (
+        (data->>'manualHours')::numeric * (1 - (data->>'automatableShare')::numeric * (data->>'reductionTarget')::numeric)
+          * (data->>'hourCost')::numeric + (data->>'resources')::numeric
+      ) * (1 + (data->>'contingency')::numeric)) end,
+      'spatialPlannedInvestmentCents', case when jsonb_typeof(data->'platformInvestment') = 'number'
+        then nullif(round((data->>'platformInvestment')::numeric * 100), 0) end
+    )) from latest), '{}'::jsonb);
+$$;
+revoke all on function mf_portal_private.spatial_product_metrics() from public, anon, authenticated;
+
 create or replace function mf_portal_private.sync_eme() returns bigint[] language plpgsql security invoker set search_path = '' as $$
 declare m jsonb; requests bigint[]; visits bigint; views bigint;
 begin
@@ -57,7 +80,7 @@ begin
     'financeEntries',(select coalesce(sum(jsonb_array_length(case when jsonb_typeof(data->'entries')='array' then data->'entries' else '[]'::jsonb end)),0) from public.eme_finance_state)
   );
   requests := array[mf_portal_private.send_report('eme-select',m,'Supabase · EME Select')];
-  requests := array_append(requests,mf_portal_private.send_report('eme-spatial',jsonb_build_object('spatialProjects',(select count(*) from public.eme_spatial_projects)),'Supabase · EME Spatial'));
+  requests := array_append(requests,mf_portal_private.send_report('eme-spatial',mf_portal_private.spatial_product_metrics(),'Supabase · EME Spatial'));
   return requests;
 end $$;
 revoke all on function mf_portal_private.sync_eme() from public, anon, authenticated;

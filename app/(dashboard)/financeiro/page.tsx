@@ -12,6 +12,7 @@ import { featuredIds } from '@/lib/central/portfolio'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { readAtendaStripe } from '@/lib/mf-control/atenda-finance'
 import { AtendaStripeCard, formatFinanceCurrency as formatCurrency, formatFinanceDate as formatDate } from '@/components/finance/atenda-stripe-card'
+import { ProductSourceAmounts } from '@/components/finance/product-source-amounts'
 
 function formatPercent(value: number | null) {
   if (value === null) return '—'
@@ -62,6 +63,7 @@ export default async function FinanceiroPage() {
         <MetricCard title="Margem" value={formatPercent(finance.margin)} icon={<Percent className="size-5" />} />
         <MetricCard title="Lucro" value={formatCurrency(finance.estimatedProfit)} icon={<BarChart3 className="size-5" />} />
       </section>
+      <ProductSourceAmounts spatial={reports.get('eme-spatial')} helpu={reports.get('helpu-local')} />
       <Tabs defaultValue="receita" className="space-y-6">
         <TabsList>
           <TabsTrigger value="receita">Receita</TabsTrigger>
