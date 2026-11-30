@@ -10,49 +10,12 @@ import Link from 'next/link'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { featuredIds } from '@/lib/central/portfolio'
 import { canUseCommercialCenter } from '@/lib/company/owner'
-
-async function readAtendaStripe() {
-  const token = process.env.MF_ATENDA_FINANCE_TOKEN
-  if (!token) return null
-  try {
-    const response = await fetch('https://atendadot.com/api/mf-finance', {
-      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
-      redirect: 'error', signal: AbortSignal.timeout(15000),
-    })
-    if (!response.ok) return null
-    const report = await response.json()
-    if (![report.paidCents, report.monthCents, report.payments].every(value => Number.isSafeInteger(value) && value >= 0) ||
-        typeof report.capturedAt !== 'string' || !Number.isFinite(Date.parse(report.capturedAt))) return null
-    return report as { paidCents: number; monthCents: number; payments: number; capturedAt: string }
-  } catch {
-    return null
-  }
-}
-
-function formatCurrency(value: number | null) {
-  if (value === null) return '—'
-
-  return new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(value)
-}
+import { readAtendaStripe } from '@/lib/mf-control/atenda-finance'
+import { AtendaStripeCard, formatFinanceCurrency as formatCurrency, formatFinanceDate as formatDate } from '@/components/finance/atenda-stripe-card'
 
 function formatPercent(value: number | null) {
   if (value === null) return '—'
   return `${value.toFixed(1)}%`
-}
-
-function formatDate(value: string | null) {
-  if (!value) return 'Produto cadastrado. Aguardando integração.'
-
-  return new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-    timeZone: 'America/Sao_Paulo',
-  }).format(new Date(value))
 }
 
 export default async function FinanceiroPage() {
@@ -66,38 +29,39 @@ export default async function FinanceiroPage() {
   )
   const goal = user && await readPersonalGoal(user.id).catch(() => undefined)
   const totals = goal && summarize(goal)
+  const canReadAtenda = canUseCommercialCenter(user?.id)
 
   return (
     <div className="mf-workspace">
-      <div>
-        <h1 className="mf-workspace-title">Financeiro</h1>
-        <p className="mt-1 text-muted-foreground">Análise financeira completa do Grupo MF.</p>
-      </div>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="mf-workspace-title">Financeiro</h1>
+          <p className="mt-1 text-muted-foreground">Pagamentos, receita e custos por produto.</p>
+        </div>
+        {canReadAtenda && <a href="#atenda-stripe" className="inline-flex min-h-11 items-center rounded-lg border bg-card px-3 text-sm font-medium text-primary hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring">Pagamentos do Atenda</a>}
+      </header>
 
-      {canUseCommercialCenter(user?.id) && <section id="atenda-stripe" className="rounded-xl border bg-card p-5">
-        <h2 className="font-semibold">Atenda · Pagamentos Stripe</h2>
-        {atendaStripe ? <>
-          <p className="mt-2">Acumulado bruto <strong>{formatCurrency(atendaStripe.paidCents / 100)}</strong> · No mês <strong>{formatCurrency(atendaStripe.monthCents / 100)}</strong></p>
-          <p className="text-sm text-muted-foreground">{atendaStripe.payments} pagamentos de faturas · {formatDate(atendaStripe.capturedAt)}</p>
-        </> : <p className="text-sm text-muted-foreground">Consulta ao Stripe do Atenda indisponível.</p>}
-      </section>}
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {goal === undefined && <p role="status">Não foi possível consultar o saldo da meta pessoal.</p>}
+      {(canReadAtenda || totals) && <div className={canReadAtenda && totals ? 'grid min-w-0 gap-4 xl:grid-cols-2' : 'min-w-0'}>
+        {canReadAtenda && <AtendaStripeCard report={atendaStripe} />}
+        {totals && goal && <section id="entrada-m3" className="min-w-0 rounded-2xl border bg-card p-5 shadow-card sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-4"><h2 className="text-lg font-semibold">Entrada da M3 até 25/12</h2>
+            <Link href="/meta-w#w-opportunities" className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">Conferir recebimentos</Link></div>
+          <progress aria-label="Progresso da entrada da M3" className="mt-2 block h-2 w-full accent-primary"
+            value={Math.max(0, Math.min(totals.balance, goal.targetCents))} max={goal.targetCents} />
+          <dl className="mt-4 grid grid-cols-2 gap-4">
+            {([['Saldo reservado', totals.balance], ['Falta reservar', totals.gap], ['A receber', totals.agreed - totals.balance],
+              ['Em proposta', totals.possible - totals.agreed]] as const).map(([label, cents]) =>
+              <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="break-words text-lg font-semibold tabular-nums">{formatCurrency(cents / 100)}</dd></div>)}
+          </dl>
+        </section>}
+      </div>}
+      <section aria-label="Resumo financeiro do grupo" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard title="Receita Bruta" value={formatCurrency(finance.totalRevenue)} icon={<DollarSign className="size-5" />} />
         <MetricCard title="Receita Líquida" value={formatCurrency(finance.netRevenue)} icon={<TrendingUp className="size-5" />} />
         <MetricCard title="Margem" value={formatPercent(finance.margin)} icon={<Percent className="size-5" />} />
         <MetricCard title="Lucro" value={formatCurrency(finance.estimatedProfit)} icon={<BarChart3 className="size-5" />} />
-      </div>
-
-      {goal === undefined && <p role="status">Não foi possível consultar o saldo da meta pessoal.</p>}
-      {totals && <section id="entrada-m3" className="rounded-xl border bg-card p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">Entrada da M3 até 25/12</h2>
-          <a href="/meta-w#w-opportunities" className="text-sm font-medium underline">Conferir recebimentos na Meta W</a></div>
-        <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {([['Saldo reservado', totals.balance], ['Falta reservar', totals.gap], ['A receber · combinado', totals.agreed - totals.balance],
-            ['Em proposta', totals.possible - totals.agreed]] as const).map(([label, cents]) =>
-            <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="text-xl font-semibold">{formatCurrency(cents / 100)}</dd></div>)}
-        </dl></section>}
+      </section>
       <Tabs defaultValue="receita" className="space-y-6">
         <TabsList>
           <TabsTrigger value="receita">Receita</TabsTrigger>
@@ -126,9 +90,9 @@ export default async function FinanceiroPage() {
             </div>
           )}
 
-          <div className="rounded-xl border border-border bg-card">
+          <div id="receita-por-produto" className="scroll-mt-6 rounded-xl border border-border bg-card">
             <div className="border-b border-border p-5">
-              <h3 className="font-semibold">Receita por produto</h3>
+              <h2 className="font-semibold">Receita por produto</h2>
               <p className="text-sm text-muted-foreground">Últimos dados financeiros e status da fonte por produto</p>
             </div>
             <div className="max-h-[32rem] overflow-auto divide-y divide-border">

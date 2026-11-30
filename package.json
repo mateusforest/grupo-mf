@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/prepare-media.cjs && next dev",
-    "build": "node scripts/prepare-media.cjs && next build",
+    "build": "node scripts/verify-atenda-finance.cjs && node scripts/prepare-media.cjs && next build",
     "start": "next start",
     "lint": "eslint ."
   },
