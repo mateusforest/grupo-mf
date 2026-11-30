@@ -66,14 +66,17 @@ export async function directorBoard(id: string) {
     const source = integrations?.find(p => p.slug === slug)
     const health = source?.health
     const local = slug === 'editormf' || slug === 'central-de-trading'
+    const sourceKind = !source ? null : local ? 'Estação local' : slug === 'eme-select' || slug === 'atenda' ? 'API pública' : 'Site público'
     const checked = health?.checked_at
     const stale = checked && Date.now() - Date.parse(checked) > (local ? 15 : 120) * 60000
     const label = slug === 'ventra-mini' ? 'Material de simulação' : !integrations ? 'Coleta indisponível' : !health ? 'Sem verificação' :
-      stale ? 'Verificação antiga' : health.status !== 'online' ? 'Verificar conexão' : slug === 'eme-spatial' ? 'Site respondeu' : 'API respondeu'
+      stale ? 'Verificação antiga' : health.status !== 'online' ? 'Verificar conexão' : local ? 'Estação enviou dados' : sourceKind === 'API pública' ? 'API respondeu' : 'Site respondeu'
     const next = projects[slug][1]
     const leads = central.leads.filter(l => l.projectId === slug && l.stage !== 'closed')
     const due = leads.filter(l => l.nextContact <= todayInSaoPaulo()).length
-    let evidence = health?.message ?? 'Fonte operacional ainda não identificada.'
+    let evidence = health?.message ?? (!integrations ? 'Não foi possível ler os registros de integração agora.' :
+      !source ? 'Nenhuma fonte de integração configurada no painel para este projeto.' :
+      !source.id ? 'Projeto ainda não localizado no catálogo de integrações.' : 'Não há verificação registrada para esta fonte.')
     if (slug === 'ventra-mini') evidence = material ? 'Estudo de trajetórias disponível na biblioteca privada.' : 'Estudo de trajetórias identificado na estação. Abra o material para consultá-lo.'
     if (slug === 'spatial-ai') evidence = 'A identidade da ferramenta de visão precisa ser confirmada antes de conectar uma API.'
     if (local && source?.report && health?.status === 'online') {
@@ -84,7 +87,11 @@ export async function directorBoard(id: string) {
     if (slug === 'eme-spatial' && typeof source?.report?.metrics.spatialProjects === 'number') {
       evidence += ' Relatório de ' + new Date(source.report.capturedAt).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo'}) + ': ' + source.report.metrics.spatialProjects + ' projeto(s) 3D no banco.'
     }
-    return {slug, name:project?.name ?? projects[slug][0], label, evidence, checked:checked ?? (slug === 'ventra-mini' ? material?.created_at : null) ?? null,
+    const report = source?.report
+    const reportAt = report?.capturedAt && Number.isFinite(Date.parse(report.capturedAt)) ? report.capturedAt : null
+    const recognized = report?.metrics?.recognizedRevenueCents
+    const recognizedRevenueCents = typeof recognized === 'number' && Number.isSafeInteger(recognized) ? recognized : null
+    return {sourceKind, reportAt, recognizedRevenueCents, collectionAvailable:Boolean(integrations), slug, name:project?.name ?? projects[slug][0], label, evidence, checked:checked ?? (slug === 'ventra-mini' ? material?.created_at : null) ?? null,
       next, savedAction:project?.nextAction, due, contacts:leads.length, inPortfolio:Boolean(project)}
   })
   return {goal:central.goal,rows}

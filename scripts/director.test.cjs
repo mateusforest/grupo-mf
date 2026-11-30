@@ -4,7 +4,7 @@ const fs = require('node:fs')
 const ts = require('typescript')
 
 function load(file, deps) {
-  const js = ts.transpileModule(fs.readFileSync(file,'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText
+  const js = ts.transpileModule(fs.readFileSync(file,'utf8'), {compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText
   const out = {}
   new Function('require','exports',js)(name => { if (name in deps) return deps[name]; throw Error(name) },out)
   return out
@@ -88,4 +88,72 @@ test('o acesso do hub despacha a mesma rodada; entrega e aprovação sobrevivem 
   assert.equal(queued.size,2)
   run.approval={at:new Date().toISOString()}
   assert.equal(await dispatch(user),null)
+})
+
+test('o diretor separa site, coleta operacional, receita confirmada em zero e ausência de dados', async () => {
+  const portfolio = load('lib/central/portfolio.ts', {})
+  const stamp = new Date().toISOString()
+  const online = {status:'online', checked_at:stamp, message:'Resposta confirmada'}
+  const sources = [
+    {id:'site', slug:'eme-spatial', health:online, report:null},
+    {id:'station', slug:'editormf', health:online, report:{capturedAt:stamp,metrics:{videoProjects:2}}},
+    {id:'api', slug:'eme-select', health:online, report:{capturedAt:stamp,metrics:{recognizedRevenueCents:0}}},
+  ]
+  let collectionFailed = false
+  const director = load('lib/company/director.ts', {
+    'server-only':{}, 'node:crypto':require('node:crypto'), '@/lib/central/portfolio':portfolio,
+    './owner':{canUseCommercialCenter:()=>true},
+    '@/lib/supabase/admin':{createSupabaseAdminClient:()=>({storage:{from:()=>({list:async()=>({data:[]})})}})},
+    '@/lib/central/server':{readCentral:async()=>({projects:[],leads:[],goal:{}})},
+    '@/lib/mf-control/integrations':{getProjectIntegrations:async()=>{if(collectionFailed) throw Error('coleta indisponível');return sources}},
+    '@/lib/central/providers':{}, '@/lib/meta-w':{todayInSaoPaulo:()=> '2026-12-01'}, '@/lib/trading/bridge':{},
+  })
+  const board = await director.directorBoard('hub')
+  const bySlug = Object.fromEntries(board.rows.map(row=>[row.slug,row]))
+  assert.equal(bySlug['eme-spatial'].sourceKind,'Site público')
+  assert.equal(bySlug['eme-spatial'].label,'Site respondeu')
+  assert.equal(bySlug['eme-spatial'].reportAt,null)
+  assert.equal(bySlug.editormf.sourceKind,'Estação local')
+  assert.equal(bySlug.editormf.label,'Estação enviou dados')
+  assert.equal(bySlug.editormf.reportAt,stamp)
+  assert.equal(bySlug.editormf.recognizedRevenueCents,null)
+  assert.equal(bySlug['eme-select'].sourceKind,'API pública')
+  assert.equal(bySlug['eme-select'].recognizedRevenueCents,0)
+  assert.match(bySlug.agenda.evidence,/Nenhuma fonte/)
+  collectionFailed = true
+  const unavailable = await director.directorBoard('hub')
+  assert.equal(unavailable.rows[0].collectionAvailable,false)
+  assert.match(unavailable.rows[0].evidence,/Não foi possível ler/)
+})
+
+
+test('a tela do diretor mantém as evidências disponíveis quando o agendamento não pode ser lido', async () => {
+  const {createElement} = require('react')
+  const {renderToStaticMarkup} = require('react-dom/server')
+  let kinds
+  const page = load('app/(dashboard)/diretor/page.tsx', {
+    'react/jsx-runtime':require('react/jsx-runtime'),
+    'next/link':{default:({children,...props})=>createElement('a',props,children)},
+    'next/navigation':{notFound:()=>{throw Error('não autorizado')}},
+    '@/lib/auth/session':{getAuthenticatedUser:async()=>({id:'hub'})},
+    '@/lib/company/owner':{canUseCommercialCenter:()=>true,canUseTeamApi:()=>true},
+    '@/lib/company/director':{
+      directorBoard:async()=>({goal:{balanceCents:0,targetCents:1,gapCents:1,progress:0},rows:[
+        {slug:'eme-select',name:'EME Select',checked:'2026-12-01T09:00:00Z',label:'API respondeu',evidence:'Catálogo respondeu.',
+          sourceKind:'API pública',reportAt:'2026-12-01T08:00:00Z',recognizedRevenueCents:0,collectionAvailable:true,
+          inPortfolio:true,savedAction:null,next:'Preparar demonstração',contacts:0,due:0},
+      ]}),
+      directorSettings:async()=>{throw Error('consulta indisponível')},
+    },
+    '@/components/company/director-controls':{DirectorControls:()=>createElement('button',{},'Ativar análise de teste')},
+    '@/components/central/team-panel':{TeamPanel:props=>{kinds=props;return createElement('span',{},'Histórico da equipe')}},
+  }).default
+  const html = renderToStaticMarkup(await page({searchParams:Promise.resolve({})}))
+  assert.match(html,/Histórico da equipe/)
+  assert.equal(kinds.project.id,'eme-select')
+  assert.match(html,/Não foi possível confirmar o agendamento/)
+  assert.doesNotMatch(html,/Ativar análise de teste/)
+  assert.match(html,/API pública/)
+  assert.match(html,/Última coleta:/)
+  assert.match(html,/0,00 no relatório da origem/)
 })

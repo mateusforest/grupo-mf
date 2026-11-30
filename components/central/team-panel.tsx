@@ -101,6 +101,7 @@ export function TeamPanel({ project, onOperationStarted, directorBrief }: {
   const mounted = useRef(false)
   const draft = useRef<{ goal: string, id: string } | null>(null)
   const goalField = useRef<HTMLTextAreaElement>(null)
+  const composer = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
     const offsets = new Set<number>()
@@ -224,6 +225,7 @@ export function TeamPanel({ project, onOperationStarted, directorBrief }: {
     setGoal(value)
     setActionError('')
     setReused(true)
+    if (composer.current) composer.current.open = true
     goalField.current?.focus()
   }
 
@@ -231,19 +233,16 @@ export function TeamPanel({ project, onOperationStarted, directorBrief }: {
   const sameActive = runs.some(run => inProgress(run) && run.goal === goal.trim())
   const history = [...runs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const activeRun = history.find(inProgress)
-  return <section id="equipe" className={onOperationStarted ? t.team : `${s.shell} ${t.team}`} aria-labelledby="team-title">
-    <div className={t.header}>
-      <div><h2 id="team-title">{directorBrief ? 'Operação do Dot · ' + project.name : 'Trabalho em equipe'}</h2><p className={s.sub}>Claude prepara a primeira entrega. O Codex recebe o texto, revisa a oferta e devolve o material para aprovação.</p></div>
-    </div>
-    <ol className={t.steps} aria-label="Sequência de trabalho">{agents.map(agent => {
-      const step = activeRun?.steps.find(item => item.provider === agent.provider)
-      const availabilityNote = availability?.[agent.key]
-      return <li className={t.step} key={agent.key} data-state={step?.status}>
-        <strong>{agent.name}</strong><div><p>{agent.task}</p>
-          {step ? <small>{statusLabel[step.status]}</small> : availabilityNote?.ready && availabilityNote.reason && <small>{availabilityNote.reason}</small>}
-        </div>
-      </li>
-    })}</ol>
+  const readyForReview = history.find(run => run.protocol === 'api' && run.status === 'completed' && !run.approval)
+  const latest = history[0]
+  const activeStep = activeRun && nextStep(activeRun)
+  const queueDelayed = activeRun && activeStep?.status === 'pending' && checkedAt - Date.parse(activeRun.updatedAt) >= 120000
+  const summary = readError ? 'Situação não confirmada' : !availability ? 'Consultando o histórico' :
+    queueDelayed ? 'Rodada aguardando retomada' : activeRun ? (activeRun.status === 'pending' ? 'Rodada na fila' : 'Rodada em execução') :
+    readyForReview ? 'Você tem uma entrega para revisar' :
+    latest?.protocol === 'api' && (latest.status === 'failed' || latest.status === 'interrupted') ? 'Última rodada não terminou' :
+    unavailable.length ? 'Nenhuma rodada ativa · equipe indisponível' : 'Nenhuma rodada ativa'
+  const form = (
     <form className={t.form} onSubmit={start}>
       <label>Objetivo da equipe<textarea required ref={goalField} value={goal} maxLength={2000} onChange={event => setGoal(event.target.value)} /></label>
       {reused && <p className={s.muted} role="status">Objetivo recuperado. Revise o texto e autorize quando quiser iniciar a nova rodada.</p>}
@@ -256,6 +255,34 @@ export function TeamPanel({ project, onOperationStarted, directorBrief }: {
         <Play size={14} aria-hidden /> {sending ? 'Enviando…' : sameActive ? 'Objetivo em execução' : directorBrief ? 'Dot, iniciar operação' : onOperationStarted ? 'Iniciar operação' : 'Autorizar e iniciar equipe'}
       </button><p className={s.muted} id="team-cost">Ao iniciar, você autoriza o envio do objetivo e da ficha do projeto à Anthropic e à OpenAI.{project.kind === 'trading' && ' Para esta mesa, a ficha inclui a etapa, as regras registradas e a próxima revisão.'} As duas chamadas de API podem consumir créditos.</p></div>
     </form>
+  )
+  return <section id="equipe" className={onOperationStarted ? t.team : `${s.shell} ${t.team}`} aria-labelledby="team-title">
+    <div className={t.header}>
+      <div><h2 id="team-title">{directorBrief ? 'Operação do Dot · ' + project.name : 'Trabalho em equipe'}</h2><p className={s.sub}>Claude prepara a primeira entrega. O Codex recebe o texto, revisa a oferta e devolve o material para aprovação.</p></div>
+    </div>
+    {directorBrief && <div className="rounded-lg border bg-muted/40 p-4 text-sm">
+      <p className="font-semibold" role="status">{summary}</p>
+      {!readError && activeStep && <p>{providerName[activeStep.provider]} · {statusLabel[activeStep.status]}. O histórico é atualizado enquanto a rodada estiver aberta.</p>}
+      {readError && <p>Os registros abaixo podem estar desatualizados. Use Atualizar histórico.</p>}
+      {!readError && availability && unavailable.length > 0 && <p className="mt-1">
+        Novas rodadas indisponíveis: {unavailable.map(agent => agent.name).join(' e ')}. <a className="underline" href={'/empresa/equipe?projeto='+project.id+'#cofre-central'}>Conferir credenciais</a>
+      </p>}
+      <p className="mt-1 text-muted-foreground">A equipe prepara um material. Aprovar registra sua decisão no painel e não envia nada a clientes.</p>
+      {readyForReview && <a className="mt-2 inline-block font-medium underline" href="#entrega-para-revisar">Ver entrega para revisão</a>}
+    </div>}
+    <ol className={t.steps} aria-label="Sequência de trabalho">{agents.map(agent => {
+      const step = activeRun?.steps.find(item => item.provider === agent.provider)
+      const availabilityNote = availability?.[agent.key]
+      return <li className={t.step} key={agent.key} data-state={step?.status}>
+        <strong>{agent.name}</strong><div><p>{agent.task}</p>
+          {step ? <small>{statusLabel[step.status]}</small> : availabilityNote?.ready && availabilityNote.reason && <small>{availabilityNote.reason}</small>}
+        </div>
+      </li>
+    })}</ol>
+    {directorBrief ? <details ref={composer} className="rounded-lg border p-3">
+      <summary className="cursor-pointer font-semibold">Preparar nova rodada</summary>
+      <div className="mt-3">{form}</div>
+    </details> : form}
     {actionError && <p className={s.error} role="alert">{actionError}</p>}
     <div className={t.history}>
       <div className={t.historyHead}><h3>Execuções de {project.name}</h3>
@@ -271,7 +298,7 @@ export function TeamPanel({ project, onOperationStarted, directorBrief }: {
           const actor = agents.find(agent => agent.provider === item.provider)
           return item.status === 'completed' || (actor && availability?.[actor.key]?.ready)
         })
-        return <details className={t.run} key={run.id} open={index === 0}>
+        return <details className={t.run} key={run.id} id={directorBrief && readyForReview?.id === run.id ? 'entrega-para-revisar' : undefined} open={directorBrief ? run.id === (readyForReview?.id ?? activeRun?.id ?? history[0]?.id) : index === 0}>
           <summary>{run.coordinator === 'dot' ? 'Tarefa do Dot · '+project.name : run.goal} <span className={t.status}>{run.approval ? 'Entrega aprovada' : !legacy && run.status === 'completed' ? 'Aguardando aprovação' : legacy && run.status !== 'completed' ? 'Histórico · Incompleta' : statusLabel[run.status]}</span></summary>
           <div className={t.runBody}><div className={t.runMeta}><time dateTime={run.createdAt}>{formatDate(run.createdAt)} · Brasília</time>
             {legacy && <span>Rodada anterior com três agentes</span>}
