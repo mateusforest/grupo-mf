@@ -60,6 +60,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">{product.name}</h1>
+        <Link href={'/financeiro#produto-' + product.slug} className="text-sm underline">Abrir no Financeiro</Link>
         <p className="mt-1 text-muted-foreground">
           {product.description || 'Sem descrição disponível.'}
         </p>

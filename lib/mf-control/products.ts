@@ -1,4 +1,5 @@
 import 'server-only'
+import { dashboardCatalog } from '@/lib/central/portfolio'
 
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
@@ -64,7 +65,7 @@ export async function getDashboardProducts(): Promise<MFControlProductRecord[]> 
   if (productsResult.error) throw productsResult.error
   if (snapshotsResult.error) throw snapshotsResult.error
 
-  const productRows = (productsResult.data ?? []) as ProductRow[]
+  const productRows = dashboardCatalog((productsResult.data ?? []) as ProductRow[])
   const snapshotRows = (snapshotsResult.data ?? []) as SnapshotRow[]
 
   const latestSnapshotByProduct = new Map<string, SnapshotRow>()
@@ -107,5 +108,5 @@ export async function getDashboardProducts(): Promise<MFControlProductRecord[]> 
 
 export async function getDashboardProductById(id: string) {
   const products = await getDashboardProducts()
-  return products.find((product) => product.id === id) ?? null
+  return products.find((product) => product.id === id || product.slug === id) ?? null
 }

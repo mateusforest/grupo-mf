@@ -6,6 +6,9 @@ import { getFinanceDashboardData } from '@/lib/mf-control/finance'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { readPersonalGoal } from '@/lib/meta-w-server'
 import { summarize } from '@/lib/meta-w'
+import Link from 'next/link'
+import { getProjectIntegrations } from '@/lib/mf-control/integrations'
+import { featuredIds } from '@/lib/central/portfolio'
 
 function formatCurrency(value: number | null) {
   if (value === null) return '—'
@@ -33,7 +36,12 @@ function formatDate(value: string | null) {
 }
 
 export default async function FinanceiroPage() {
-  const [finance, user] = await Promise.all([getFinanceDashboardData(), getAuthenticatedUser()])
+  const [finance, user, integrations] = await Promise.all([
+    getFinanceDashboardData(), getAuthenticatedUser(), getProjectIntegrations(featuredIds).catch(() => []),
+  ])
+  const reports = new Map<string, (typeof integrations)[number]['report']>(
+    integrations.map(project => [project.slug, project.report]),
+  )
   const goal = user && await readPersonalGoal(user.id).catch(() => undefined)
   const totals = goal && summarize(goal)
 
@@ -94,24 +102,31 @@ export default async function FinanceiroPage() {
               <p className="text-sm text-muted-foreground">Snapshot mais recente de cada produto cadastrado</p>
             </div>
             <div className="max-h-[32rem] overflow-auto divide-y divide-border">
-              {finance.products.map((product) => (
-                <div key={product.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
+              {finance.products.map((product) => {
+                const report = reports.get(product.slug)
+                const recognized = report?.metrics.recognizedRevenueCents
+                return (
+                <div id={'produto-' + product.slug} key={product.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[1.2fr_1fr_1fr] sm:items-center">
                   <div>
-                    <p className="font-medium">{product.name}</p>
+                    <Link href={'/produtos/' + product.slug} className="font-medium underline">{product.name}</Link>
                     <p className="mt-1 text-sm text-muted-foreground">
-                      {product.hasSnapshot ? `Última sincronização: ${formatDate(product.lastSyncAt)}` : 'Produto cadastrado. Aguardando integração.'}
+                      {product.hasSnapshot ? `Última sincronização financeira: ${formatDate(product.lastSyncAt)}` : 'Sem snapshot financeiro'}
                     </p>
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Receita Total</p>
                     <p className="mt-1 font-medium tabular-nums">{formatCurrency(product.revenue)}</p>
+                    {report && recognized !== undefined && <p className="mt-1 text-xs text-muted-foreground">
+                      Receita reconhecida na origem · {formatCurrency(recognized / 100)} · {formatDate(report.capturedAt)}
+                    </p>}
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground">Lucro Estimado</p>
                     <p className="mt-1 font-medium tabular-nums">{formatCurrency(product.estimatedProfit)}</p>
                   </div>
                 </div>
-              ))}
+                )
+              })}
             </div>
           </div>
         </TabsContent>

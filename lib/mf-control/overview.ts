@@ -1,4 +1,5 @@
 import 'server-only'
+import { orderPortfolio } from '@/lib/central/portfolio'
 
 import type { Activity } from '@/lib/types'
 import type {
@@ -226,7 +227,7 @@ export async function getDashboardOverviewState(): Promise<DashboardOverviewStat
     if (alertsResult.error) throw alertsResult.error
     if (healthResult.error) throw healthResult.error
 
-    const productRows = (productsResult.data ?? []) as ProductRow[]
+    const productRows = orderPortfolio((productsResult.data ?? []) as ProductRow[], product => product.slug)
     const snapshotRows = (snapshotsResult.data ?? []) as SnapshotRow[]
     const alertRows = (alertsResult.data ?? []) as AlertRow[]
     const healthRows = (healthResult.data ?? []) as HealthRow[]

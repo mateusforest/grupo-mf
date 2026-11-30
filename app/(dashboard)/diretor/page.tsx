@@ -32,7 +32,7 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
     'Indique a próxima ação e o critério de sucesso. Deixe o texto pronto para aprovação.',
   ].join('\n')
   return <div className="mf-workspace">
-    <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Operação dos sete projetos do Grupo MF</p></header>
+    <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Operação dos projetos prioritários do Grupo MF</p></header>
     {loginIssue && <p role="alert" className="rounded-md border p-3">{loginIssue}</p>}
     <section className="rounded-xl bg-sidebar p-5 text-white"><h2 className="text-lg font-semibold">Entrada da BMW M3 CS · 25/12/2026</h2>
       <p className="mt-2">{money(board.goal.balanceCents)} de {money(board.goal.targetCents)} · Faltam {money(board.goal.gapCents)}</p>

@@ -1,6 +1,6 @@
 import 'server-only'
 
-import { featuredIds } from './portfolio'
+import { commercialPriority, featuredIds, orderPortfolio, priorityProjects } from './portfolio'
 import { brotliDecompressSync } from 'node:zlib'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { canUseTeamApi, canUseCommercialCenter } from '@/lib/company/owner'
@@ -17,7 +17,13 @@ function getPortfolio() {
     const raw = brotliDecompressSync(compressed, { maxOutputLength: 256 * 1024 }).toString('utf8')
     catalog = projectCatalog(JSON.parse(raw))
   }
-  return catalog
+  const missing = priorityProjects.filter(p => !catalog!.some(row => row.id === p.slug)).map(p => {
+    const details = commercialPriority.find(row => row.id === p.slug)!
+    return {id:p.slug, name:p.name, readiness:'qualify' as const, offer:details.reason, buyer:'Público a validar',
+      nextAction:'Validar a demonstração e o primeiro comprador.', evidence:details.material,
+      ...(p.slug === 'central-de-trading' ? {kind:'trading' as const} : {})}
+  })
+  return [...catalog, ...missing]
 }
 
 async function portfolioFor(id: string) {
@@ -29,10 +35,16 @@ async function portfolioFor(id: string) {
   return [...catalog, ...live.filter(p => !base.some(b => b.id === p.id || b.name.toLowerCase() === p.name.toLowerCase()))]
 }
 
+function orderedState(state: CentralState): CentralState {
+  return { ...state, projects: orderPortfolio(state.projects, p => p.id)
+    .map(p => ({ ...p, archivedDevelopment: !featuredIds.includes(p.id) })) }
+}
+
 export async function readCentral(ownerId: string): Promise<CentralState | null> {
   if (!canUseCommercialCenter(ownerId)) return null
   const goal = await readPersonalGoal(ownerId)
-  return goal ? centralState(goal, await portfolioFor(ownerId)) : null
+  if (!goal) return null
+  return orderedState(centralState(goal, await portfolioFor(ownerId)))
 }
 
 export async function updateCentral(ownerId: string, command: unknown): Promise<CentralState | null> {
@@ -46,7 +58,7 @@ export async function updateCentral(ownerId: string, command: unknown): Promise<
       throw error
     }
   })
-  return goal ? centralState(goal, projects) : null
+  return goal ? orderedState(centralState(goal, projects)) : null
 }
 
 export async function memberProjects(id: string): Promise<CentralProject[]> {

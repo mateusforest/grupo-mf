@@ -1,4 +1,5 @@
 import 'server-only'
+import { dashboardCatalog } from '@/lib/central/portfolio'
 
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
@@ -120,7 +121,7 @@ export async function getFinanceDashboardData(): Promise<FinanceDashboardData> {
   if (productsResult.error) throw productsResult.error
   if (snapshotsResult.error) throw snapshotsResult.error
 
-  const productRows = (productsResult.data ?? []) as ProductRow[]
+  const productRows = dashboardCatalog((productsResult.data ?? []) as ProductRow[])
   const snapshotRows = (snapshotsResult.data ?? []) as SnapshotRow[]
 
   const latestSnapshotByProduct = new Map<string, SnapshotRow>()

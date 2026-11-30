@@ -268,7 +268,7 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
             <ul className={s.projectList} aria-label="Projetos">{active.map(project => <li key={project.id}>
               <button className={s.projectBtn} type="button" aria-pressed={project.id === selected?.id} onClick={() => setSelectedId(project.id)}>{project.name}<ChevronRight size={15} aria-hidden /></button>
             </li>)}</ul>
-            {archive.length > 0 && <details className={s.archive}><summary>Arquivo · Em desenvolvimento ({archive.length})</summary>
+            {archive.length > 0 && <details className={s.archive}><summary>Para depois ({archive.length})</summary>
               <ul className={s.projectList}>{archive.map(p => <li key={p.id}><button type="button" className={s.projectBtn}
                 aria-pressed={p.id === selected?.id} onClick={() => setSelectedId(p.id)}>{p.name}</button></li>)}</ul>
             </details>}

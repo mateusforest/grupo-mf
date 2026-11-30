@@ -10,7 +10,7 @@ function load(file, deps) {
   return out
 }
 
-test('o diretor usa um único parecer por conta e dia e mantém os sete projetos mesmo sem telemetria',async () => {
+test('o diretor usa um único parecer por conta e dia e mantém os projetos prioritários mesmo sem telemetria',async () => {
   const files = new Map()
   const bucket = {
     list:async (path,opts) => ({data:[...files.keys()].filter(k=>k.startsWith(path+'/')).map(k=>({name:k.slice(path.length+1)})).filter(f=>!opts.search || f.name===opts.search)}),
@@ -31,7 +31,8 @@ test('o diretor usa um único parecer por conta e dia e mantém os sete projetos
     '@/lib/central/server':{readCentral:async()=>({projects:[],leads:[],goal:{gapCents:150}})},
     '@/lib/mf-control/integrations':{getProjectIntegrations:async()=>[]},
     '@/lib/central/providers':{listProviders:async()=>[{configured:true,model:'test'}],resolveProviderCredential:async()=>'fixture',
-      requestProviderText:async(_,__,instructions,prompt)=>{calls++;assert.equal(JSON.parse(prompt).rows.length,7);return 'Parecer de teste'}},
+      requestProviderText:async(_,__,instructions,prompt)=>{calls++;assert.deepEqual(JSON.parse(prompt).rows.map(row=>row.slug),
+        ['agenda','central-de-trading','editormf','eme','eme-select','eme-spatial','helpu-local','spatial-ai','travelpro']);return 'Parecer de teste'}},
     '@/lib/meta-w':{todayInSaoPaulo:()=>'2026-12-01'},'@/lib/trading/bridge':{},
   })
   await assert.rejects(director.runDirector('outra-conta'))

@@ -43,8 +43,8 @@ export default async function ProductsPage() {
   const products = await getDashboardProducts()
   const featured = priority.flatMap(slug => products.filter(p => p.slug === slug))
   const remaining = products.filter(p => !priority.includes(p.slug))
-  const visible = [...featured, ...remaining.filter(p => p.status !== 'development')]
-  const archived = remaining.filter(p => p.status === 'development')
+  const visible = featured
+  const archived = remaining
 
   return (
     <div className="mf-workspace">
@@ -155,7 +155,7 @@ export default async function ProductsPage() {
       {archived.length > 0 && <details className="rounded-xl border bg-card shadow-card">
         <summary className="cursor-pointer px-5 py-4 font-semibold">
           <FolderClosed aria-hidden="true" className="mx-2 inline size-5 text-primary" />
-          Arquivo · Em desenvolvimento ({archived.length})
+          Para depois ({archived.length})
         </summary>
         <ul className="grid gap-px border-t bg-border sm:grid-cols-2 lg:grid-cols-3">
           {archived.map(product => <li className="min-w-0 bg-card" key={product.id}>
