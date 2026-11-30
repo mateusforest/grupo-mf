@@ -9,6 +9,25 @@ import { summarize } from '@/lib/meta-w'
 import Link from 'next/link'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { featuredIds } from '@/lib/central/portfolio'
+import { canUseCommercialCenter } from '@/lib/company/owner'
+
+async function readAtendaStripe() {
+  const token = process.env.MF_ATENDA_FINANCE_TOKEN
+  if (!token) return null
+  try {
+    const response = await fetch('https://atendadot.com/api/mf-finance', {
+      headers: { Authorization: 'Bearer ' + token }, cache: 'no-store',
+      redirect: 'error', signal: AbortSignal.timeout(15000),
+    })
+    if (!response.ok) return null
+    const report = await response.json()
+    if (![report.paidCents, report.monthCents, report.payments].every(value => Number.isSafeInteger(value) && value >= 0) ||
+        typeof report.capturedAt !== 'string' || !Number.isFinite(Date.parse(report.capturedAt))) return null
+    return report as { paidCents: number; monthCents: number; payments: number; capturedAt: string }
+  } catch {
+    return null
+  }
+}
 
 function formatCurrency(value: number | null) {
   if (value === null) return '—'
@@ -37,8 +56,10 @@ function formatDate(value: string | null) {
 }
 
 export default async function FinanceiroPage() {
-  const [finance, user, integrations] = await Promise.all([
-    getFinanceDashboardData(), getAuthenticatedUser(), getProjectIntegrations(featuredIds).catch(() => null),
+  const userPromise = getAuthenticatedUser()
+  const [finance, user, integrations, atendaStripe] = await Promise.all([
+    getFinanceDashboardData(), userPromise, getProjectIntegrations(featuredIds).catch(() => null),
+    userPromise.then(account => canUseCommercialCenter(account?.id) ? readAtendaStripe() : null),
   ])
   const reports = new Map<string, NonNullable<typeof integrations>[number]['report']>(
     integrations?.map(project => [project.slug, project.report]),
@@ -52,6 +73,14 @@ export default async function FinanceiroPage() {
         <h1 className="mf-workspace-title">Financeiro</h1>
         <p className="mt-1 text-muted-foreground">Análise financeira completa do Grupo MF.</p>
       </div>
+
+      {canUseCommercialCenter(user?.id) && <section id="atenda-stripe" className="rounded-xl border bg-card p-5">
+        <h2 className="font-semibold">Atenda · Pagamentos Stripe</h2>
+        {atendaStripe ? <>
+          <p className="mt-2">Acumulado bruto <strong>{formatCurrency(atendaStripe.paidCents / 100)}</strong> · No mês <strong>{formatCurrency(atendaStripe.monthCents / 100)}</strong></p>
+          <p className="text-sm text-muted-foreground">{atendaStripe.payments} pagamentos de faturas · {formatDate(atendaStripe.capturedAt)}</p>
+        </> : <p className="text-sm text-muted-foreground">Consulta ao Stripe do Atenda indisponível.</p>}
+      </section>}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <MetricCard title="Receita Bruta" value={formatCurrency(finance.totalRevenue)} icon={<DollarSign className="size-5" />} />
