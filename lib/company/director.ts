@@ -72,7 +72,7 @@ export async function directorBoard(id: string) {
       stale ? 'Verificação antiga' : health.status !== 'online' ? 'Verificar conexão' : slug === 'eme-spatial' ? 'Site respondeu' : 'API respondeu'
     const next = projects[slug][1]
     const leads = central.leads.filter(l => l.projectId === slug && l.stage !== 'closed')
-    const due = leads.filter(l => l.nextContact <= todayInSaoPaulo()).length
+    const due = leads.filter(l => l.stage !== 'draft' && l.nextContact <= todayInSaoPaulo()).length
     let evidence = health?.message ?? 'Fonte operacional ainda não identificada.'
     if (slug === 'ventra-mini') evidence = material ? 'Estudo de trajetórias disponível na biblioteca privada.' : 'Estudo de trajetórias identificado na estação. Abra o material para consultá-lo.'
     if (slug === 'spatial-ai') evidence = 'A identidade da ferramenta de visão precisa ser confirmada antes de conectar uma API.'

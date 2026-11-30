@@ -2,7 +2,14 @@ import type { CentralLead } from '@/lib/central/types'
 import s from './central.module.css'
 
 type Stage = CentralLead['stage']
-export const stageLabel: Record<Stage, string> = { contact: 'Em contato', proposal: 'Proposta', agreed: 'Combinado', closed: 'Encerrado' }
+export const stageLabel: Record<Stage, string> = {
+  draft: 'Rascunho',
+  contact: 'A qualificar',
+  inbound: 'Interesse recebido',
+  proposal: 'Proposta',
+  agreed: 'Combinado',
+  closed: 'Encerrado',
+}
 
 export function LeadFields({previous, today}: {previous?: CentralLead; today: string}) {
   return <>

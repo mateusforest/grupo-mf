@@ -10,6 +10,7 @@ const PUBLIC_ROUTES = new Set([
   '/carreiras',
   '/parceiros',
   '/projetos/eme-select',
+  '/captar',
   '/recuperar-senha',
   '/redefinir-senha',
 ])

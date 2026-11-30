@@ -17,7 +17,7 @@ export type LeadData = {
   contact: string
   nextAction: string
   nextContact: string
-  stage: 'contact' | 'proposal' | 'agreed' | 'closed'
+  stage: 'draft' | 'contact' | 'inbound' | 'proposal' | 'agreed' | 'closed'
   notes: string
 }
 

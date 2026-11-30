@@ -131,7 +131,7 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
     document.getElementById('central-projects')?.scrollIntoView({ block: 'start' })
   }
   const leads = state.leads.filter(item => item.projectId === selected?.id).sort(byNextContact)
-  const due = state.leads.filter(item => item.stage !== 'closed' && item.nextContact <= today).sort(byNextContact)
+  const due = state.leads.filter(item => item.stage !== 'closed' && item.stage !== 'draft' && item.nextContact <= today).sort(byNextContact)
   const reference = referenceUrl(selected?.reference)
   const { goal } = state
 

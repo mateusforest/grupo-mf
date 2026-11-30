@@ -51,7 +51,10 @@ export function projectCatalog(input: unknown): CentralProject[] {
 
 function leadView(goal: GoalState, lead: StoredLead): CentralLead {
   const { transferred, ...data } = lead
-  if (!transferred) return { ...data, goalStatus: 'none' }
+  if (!transferred) {
+    const stage = data.stage === 'contact' && /^aguardar aprovação.+primeiro e-mail/i.test(data.nextAction) ? 'draft' : data.stage
+    return { ...data, stage, goalStatus: 'none' }
+  }
   const chance = goal.opportunities.find(o => o.id === lead.id)
   if (chance) return { ...data, stage: chance.stage, goalStatus: chance.stage }
   const received = goal.entries.some(entry => entry.id === lead.id)
@@ -77,7 +80,7 @@ function parseLead(value: unknown, projects: CentralProject[]): LeadData {
   const project = projects.find(p => p.id === row.projectId)
   if (!project) throw new Error('Projeto não encontrado.')
   const stage = row.stage
-  if (stage !== 'contact' && stage !== 'proposal' && stage !== 'agreed' && stage !== 'closed') throw new Error('Etapa inválida.')
+  if (stage !== 'draft' && stage !== 'contact' && stage !== 'inbound' && stage !== 'proposal' && stage !== 'agreed' && stage !== 'closed') throw new Error('Etapa inválida.')
   return { id: id.toLowerCase(), projectId: project.id, stage,
     contact: textField(row.contact, 'o contato', 120), nextAction: textField(row.nextAction, 'a próxima ação', 200),
     nextContact: dateField(row.nextContact), notes: textField(row.notes ?? '', 'as notas', 500, true) }
