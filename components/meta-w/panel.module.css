@@ -96,6 +96,14 @@
 .plan b { color: var(--ice-navy); font-weight: 580; }
 .planLink { display: inline-block; color: var(--accent); font-size: .875rem; text-decoration: underline; text-underline-offset: 3px; margin-bottom: .8rem; }
 .commercialPlan > h3 { font-size: 1rem; font-weight: 600; margin: 1rem 0 .5rem; }
+.commercialPlan { scroll-margin-top: 1.5rem; }
+.operationNumbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
+.operationNumbers > div { min-width: 0; padding: 8px 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--ice-mist); }
+.operationNumbers dt { color: var(--muted); font-size: .75rem; font-weight: 500; }
+.operationNumbers dd { color: var(--text); font-size: 1rem; font-weight: 650; margin: 2px 0 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.operationLinks { display: flex; flex-wrap: wrap; gap: 0 12px; margin-top: 8px; }
+.operationLinks a { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 0; }
+.operationTextLink { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .schedule { border-top: 1px solid var(--edge); margin-top: 1rem; padding-top: .8rem; font-size: .875rem; }
 .schedule summary { cursor: pointer; color: var(--accent); font-weight: 600; }
 .schedule summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }

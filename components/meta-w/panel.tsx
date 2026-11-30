@@ -273,7 +273,7 @@ export function GoalPanel({ initial }: { initial: GoalState }) {
             <h3>Revise quem já tem pagamento combinado.</h3>
             <p>Confirme com cada cliente o valor líquido e a data prevista. Registre o próximo contato.</p>
           </div>}
-          <CommercialPlan />
+          <CommercialPlan today={today} gap={totals.gap} opportunities={state.opportunities} />
         </section>
       </div>
 
