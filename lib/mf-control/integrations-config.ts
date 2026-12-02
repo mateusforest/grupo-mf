@@ -29,6 +29,14 @@ export const INTEGRATED_PROJECTS = [
     note: 'Projetos 3D registrados no banco compartilhado com EME Select.',
   },
   {
+    slug: 'travelpro',
+    name: 'TravelPro',
+    url: 'https://www.usetravelpro.com/',
+    mode: 'live',
+    note: 'Agências, atividade e lançamentos financeiros pela API de relatório do TravelPro.',
+    report: 'https://www.usetravelpro.com/api/grupo-mf/relatorio',
+  },
+  {
     slug: 'helpu',
     name: 'Helpu',
     url: 'https://helpu-seven.vercel.app/',
@@ -148,6 +156,8 @@ export const METRIC_LABELS: Record<string, string> = {
   records: 'Registros no marketplace',
   aiRuns: 'Execuções de IA registradas',
   financeEntries: 'Lançamentos financeiros cadastrados',
+  activeCompanies30d: 'Empresas com atividade · 30 dias',
+  activeAccounts30d: 'Contas que entraram · 30 dias',
 }
 
 export interface OperationalReport {

@@ -3,8 +3,10 @@ import { healthService, probeProduct } from './product-probe'
 import { createSupabaseAdminClient } from '@/lib/supabase/admin'
 import {
   INTEGRATED_PROJECTS,
+  parseOperationalReport,
   type OperationalReport,
 } from './integrations-config'
+import { pullOperationalReport, reportKeyName } from './report-pull'
 
 export async function collectProjectHealth(slugs?: readonly string[]) {
   const selected = INTEGRATED_PROJECTS.filter(p => !slugs || slugs.includes(p.slug))
@@ -48,7 +50,23 @@ export async function collectProjectHealth(slugs?: readonly string[]) {
               checked_at: new Date().toISOString(),
             })
           if (writeError) throw writeError
-          return { slug: project.slug, status }
+          if (!('report' in project)) return { slug: project.slug, status }
+          // Relatório agregado do próprio produto, guardado onde Financeiro e Métricas já leem.
+          const pulled = await pullOperationalReport(
+            project.report,
+            process.env[reportKeyName(project.slug)],
+            parseOperationalReport,
+          )
+          if (pulled.report) {
+            const { error: reportError } = await db.from('mf_product_payloads').insert({
+              product_id: product.id,
+              status: 'telemetry',
+              payload: pulled.report,
+              processed_at: new Date().toISOString(),
+            })
+            if (reportError) throw reportError
+          }
+          return { slug: project.slug, status, report: pulled.status, reportMessage: pulled.message }
         }),
       )),
     )
