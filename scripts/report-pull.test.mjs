@@ -42,3 +42,25 @@ test('refusals, failures and malformed reports are never stored as data', async 
   assert.equal((await pullOperationalReport(url, key, parseOperationalReport, reply(200, unknownMetric))).status, 'invalid')
   assert.equal((await pullOperationalReport(url, key, parseOperationalReport, reply(200, 'x'.repeat(12_001)))).status, 'invalid')
 })
+
+test('every metric the five product reports send is accepted', () => {
+  const keys = {
+    travelpro: ['companies', 'activeCompanies30d', 'activeAccounts30d', 'financeEntries'],
+    atenda: ['accounts', 'newAccounts30d', 'companies', 'activeCompanies30d', 'records', 'leads', 'leads30d', 'aiOutputTokensMonth',
+      'activeSubscriptions', 'mrrCents', 'paidInvoices', 'recognizedRevenueCents', 'recognizedRevenueMonthCents'],
+    'eme-select': ['leads', 'leads30d', 'visits30d', 'pageViews30d', 'publishedPricedListings', 'publishedListingMinPriceCents',
+      'publishedListingMaxPriceCents', 'financeEntries', 'recognizedRevenueCents', 'recognizedRevenueMonthCents', 'accounts', 'aiRuns', 'switchRequests'],
+    'helpu-local': ['accounts', 'newAccounts30d', 'companies', 'publishedCompanies', 'records', 'leads', 'leads30d', 'pageViews30d',
+      'whatsappClicks30d', 'activeSubscriptions', 'recognizedRevenueCents', 'recognizedRevenueMonthCents'],
+    eme: ['accounts', 'activeAccounts30d', 'newAccounts30d', 'leads', 'leads30d', 'leadsWon', 'properties', 'publishedProperties', 'aiRuns',
+      'aiRuns30d', 'activeSubscriptions', 'extraPackagesRevenueCents', 'extraPackagesRevenueMonthCents'],
+    pingou: ['alertDevices', 'mercadoPagoLinks'],
+  }
+  for (const [product, list] of Object.entries(keys)) {
+    const metrics = Object.fromEntries(list.map((key, i) => [key, i]))
+    const parsed = parseOperationalReport({ version: 1, source: product, capturedAt: new Date().toISOString(), metrics })
+    assert.ok(parsed, product)
+    assert.deepEqual(parsed.metrics, metrics, product)
+  }
+})
+

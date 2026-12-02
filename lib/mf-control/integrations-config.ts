@@ -11,7 +11,23 @@ export const LOCAL_METRICS = {
 } as const
 
 export const INTEGRATED_PROJECTS = [
-  { slug: 'atenda', name: 'Atenda', url: 'https://atendadot.com/', mode: 'live', note: 'Sonda da API de autenticação e do armazenamento privado do Atenda.' },
+  { slug: 'atenda', name: 'Atenda', url: 'https://atendadot.com/', mode: 'live', note: 'Sonda da API de autenticação e do armazenamento privado do Atenda.', report: 'https://atendadot.com/api/grupo-mf/relatorio' },
+  {
+    slug: 'eme',
+    name: 'EME',
+    url: 'https://www.meueme.com/',
+    mode: 'live',
+    note: 'Corretores, imóveis e assinaturas pela API de relatório do EME.',
+    report: 'https://www.meueme.com/api/grupo-mf/relatorio',
+  },
+  {
+    slug: 'pingou',
+    name: 'Pingou',
+    url: 'https://pingou-six.vercel.app/',
+    mode: 'live',
+    note: 'Os dados dos comerciantes ficam no celular. O servidor só conta avisos e conexões.',
+    report: 'https://pingou-six.vercel.app/api/grupo-mf/relatorio',
+  },
   { slug: 'central-de-trading', name: 'Central Trading', url: null, mode: 'local', note: 'Sessões, pesquisa e ferramentas da estação de trading.' },
   { slug: 'editormf', name: 'Editor MF', url: null, mode: 'local', note: 'Edição, calendário editorial e captação na estação de marketing.' },
   {
@@ -20,6 +36,7 @@ export const INTEGRATED_PROJECTS = [
     url: 'https://www.emeselect.com/',
     mode: 'live',
     note: 'Leads, visitas e registros operacionais no Supabase.',
+    report: 'https://www.emeselect.com/api/grupo-mf/relatorio',
   },
   {
     slug: 'eme-spatial',
@@ -49,6 +66,7 @@ export const INTEGRATED_PROJECTS = [
     url: 'https://helpulocal.com/',
     mode: 'live',
     note: 'Contas, empresas e cadastros do marketplace no Supabase.',
+    report: 'https://helpulocal.com/api/grupo-mf/relatorio',
   },
   {
     slug: 'cuidelo',
@@ -158,6 +176,22 @@ export const METRIC_LABELS: Record<string, string> = {
   financeEntries: 'Lançamentos financeiros cadastrados',
   activeCompanies30d: 'Empresas com atividade · 30 dias',
   activeAccounts30d: 'Contas que entraram · 30 dias',
+  newAccounts30d: 'Contas novas · 30 dias',
+  activeSubscriptions: 'Assinaturas ativas',
+  mrrCents: 'Receita recorrente mensal (preço de tabela)',
+  paidInvoices: 'Faturas pagas',
+  aiOutputTokensMonth: 'Tokens de IA gerados · mês atual',
+  switchRequests: 'Pedidos recebidos no Switch',
+  publishedCompanies: 'Páginas publicadas na vitrine',
+  whatsappClicks30d: 'Cliques no WhatsApp · 30 dias',
+  alertDevices: 'Aparelhos com aviso diário',
+  mercadoPagoLinks: 'Cadernos ligados ao Mercado Pago (beta)',
+  leadsWon: 'Leads ganhos',
+  properties: 'Imóveis cadastrados',
+  publishedProperties: 'Imóveis publicados',
+  aiRuns30d: 'Operações de IA · 30 dias',
+  extraPackagesRevenueCents: 'Receita de pacotes extras · acumulada',
+  extraPackagesRevenueMonthCents: 'Receita de pacotes extras · mês atual',
 }
 
 export interface OperationalReport {
