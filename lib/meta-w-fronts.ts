@@ -21,19 +21,19 @@ export const FRONTS_CHECKED_AT = '2026-12-02'
 export const FRONTS: Front[] = [
   {
     id: 'pingou', name: 'Pingou', state: 'live', url: 'https://pingou-six.vercel.app', readiness: 95,
-    missing: 'Funciona no modo gratuito. Para vender o Pro faltam WhatsApp, chave Pix, razão social, CNPJ e e-mail na configuração. As chaves de licença só existem nesta máquina, sem git nem cópia.',
+    missing: 'Funciona no modo gratuito. Para vender o Pro faltam WhatsApp, chave Pix, razão social, CNPJ e e-mail na configuração. As chaves de licença só existem nesta máquina, sem git nem cópia. Ligado ao painel do Grupo MF desde 02/12: o servidor só informa aparelhos com aviso diário e cadernos no Mercado Pago, hoje nenhum.',
     next: 'Informar os dados da empresa e fazer um Pix de teste de R$ 1 pelo celular.',
     waitsOnOwner: true,
   },
   {
     id: 'eme-select', name: 'Site novo Select', state: 'live', url: 'https://www.emeselect.com', readiness: 90,
-    missing: 'O site em produção ainda é o anterior. A landing nova está fechada num commit no branch refino/landing-select, o build passa e a prévia está pronta na Vercel. Falta a aprovação visual e a junção ao main, que publica em emeselect.com.',
+    missing: 'O site em produção ainda é o anterior. A landing nova está fechada num commit no branch refino/landing-select, o build passa e a prévia está pronta na Vercel. Falta a aprovação visual e a junção ao main, que publica em emeselect.com. Ligado ao painel do Grupo MF desde 02/12, com visitas, anúncios e lançamentos. A receita reconhecida aparece zerada: nenhum dos 50 lançamentos está classificado como receita reconhecida.',
     next: 'Abrir a prévia, aprovar o visual e autorizar a junção ao main.',
     waitsOnOwner: true,
   },
   {
     id: 'helpu-local', name: 'Helpu Local', state: 'live', url: 'https://helpulocal.com', readiness: 80,
-    missing: 'Assinatura (R$ 89,90 por mês, com 60 dias grátis) e envio de e-mail estão prontos no código e testados com simulação. Faltam as contas no Stripe e no Resend, os registros de DNS e as chaves na Vercel. Os termos de uso aguardam os dados da empresa.',
+    missing: 'Assinatura (R$ 89,90 por mês, com 60 dias grátis) e envio de e-mail estão prontos no código e testados com simulação. Faltam as contas no Stripe e no Resend, os registros de DNS e as chaves na Vercel. Os termos de uso aguardam os dados da empresa. Ligado ao painel do Grupo MF desde 02/12, com contas, anunciantes, visitas e cliques no WhatsApp.',
     next: 'Criar as contas do Stripe e do Resend e seguir o passo a passo do README.',
     waitsOnOwner: true,
   },
@@ -45,13 +45,13 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'atenda', name: 'Atenda', state: 'live', url: 'https://atendadot.com', readiness: 80,
-    missing: 'A franquia em respostas e os demais itens da versão candidata estão no pull request 36, com 190 testes passando e prévia pronta. Juntar publica em produção e passa a limitar quem usa mais de 3.000 respostas por mês. Termos e privacidade aguardam os dados da empresa. O pareamento com um WhatsApp real não foi testado de ponta a ponta. O Atenda ainda não publica no Instagram.',
+    missing: 'A franquia em respostas e os demais itens da versão candidata estão no pull request 36, com 190 testes passando e prévia pronta. Juntar publica em produção e passa a limitar quem usa mais de 3.000 respostas por mês. Termos e privacidade aguardam os dados da empresa. O pareamento com um WhatsApp real não foi testado de ponta a ponta. O Atenda ainda não publica no Instagram. Ligado ao painel do Grupo MF desde 02/12, com contas, empresas, leads, uso do Dot e receita paga de produção, hoje zerada.',
     next: 'Testar a prévia com um Dot real e decidir a junção do pull request 36.',
     waitsOnOwner: true,
   },
   {
     id: 'travelpro', name: 'TravelPro', state: 'live', url: 'https://www.usetravelpro.com', readiness: 80,
-    missing: 'Auditoria geral de 02/12 com 400 de 400 testes passando, correções de segurança e produção sem erros nos sete dias anteriores. Restam pendências que dependem de decisão ou acesso, listadas em docs/auditoria-2026-12-02.md. Preço e entrada de clientes seguem sem definição.',
+    missing: 'Auditoria geral de 02/12 com 400 de 400 testes passando, correções de segurança e produção sem erros nos sete dias anteriores. Restam pendências que dependem de decisão ou acesso, listadas em docs/auditoria-2026-12-02.md. Preço e entrada de clientes seguem sem definição. Ligado ao painel do Grupo MF desde 02/12, com agências e lançamentos. Falta o número de contas ativas porque a tabela de sessões, de uma migração de setembro, não existe no banco.',
     next: 'Decidir as pendências da auditoria e definir preço e entrada de clientes.',
     waitsOnOwner: true,
   },
@@ -93,7 +93,7 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 75,
-    missing: 'O banco ficou fora do ar em 02/12, das 06h18 até a restauração do projeto no Supabase, e voltou a responder. A produção roda o main de 18/11. O portal premium (13 commits, build ok, sem migração de banco, sem dependência nova) está pronto e com prévia na Vercel. Não há cópia de segurança do banco fora do Supabase.',
+    missing: 'O banco ficou fora do ar em 02/12, das 06h18 até a restauração do projeto no Supabase, e voltou a responder. A produção roda o main de 18/11. O portal premium (13 commits, build ok, sem migração de banco, sem dependência nova) está pronto e com prévia na Vercel. Não há cópia de segurança do banco fora do Supabase. Ligado ao painel do Grupo MF desde 02/12, com corretores, leads, imóveis e assinaturas. A receita das mensalidades fica só no Stripe e não aparece.',
     next: 'Testar a prévia com a sua conta de corretor e autorizar a publicação. Depois, ativar backups do banco.',
     waitsOnOwner: true,
   },
