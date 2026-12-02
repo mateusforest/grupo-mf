@@ -92,9 +92,9 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 75,
-    missing: 'A produção roda o main de 18/11. O branch feat/portal-premium tem 13 commits novos (portal premium, catálogo público com o corretor em destaque e o Dot respondendo com o motor do Atenda), já inclui a landing premium, não conflita com o main e tem prévia na Vercel. O código está em outro GitHub, mateus-forest/EME, e no disco D:.',
-    next: 'Aprovar a prévia do portal premium e autorizar a publicação.',
+    id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 30,
+    missing: 'Fora do ar desde 02/12 às 06h18: o banco do EME no Supabase (projeto scarbkodsmhblhpbjaxn) deixou de existir e o endereço não resolve. A página inicial abre, mas login, portal e páginas de imóveis falham. Não há cópia de segurança local. O portal premium (13 commits, build ok, sem migração) está pronto, mas não adianta publicar sem o banco.',
+    next: 'Abrir o Supabase com a conta dona do EME: restaurar se estiver pausado ou acionar o suporte se foi apagado.',
     waitsOnOwner: true,
   },
   {
