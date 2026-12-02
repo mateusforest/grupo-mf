@@ -92,9 +92,9 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 30,
-    missing: 'Fora do ar desde 02/12 às 06h18: o banco do EME no Supabase (projeto scarbkodsmhblhpbjaxn) deixou de existir e o endereço não resolve. A página inicial abre, mas login, portal e páginas de imóveis falham. Não há cópia de segurança local. O portal premium (13 commits, build ok, sem migração) está pronto, mas não adianta publicar sem o banco.',
-    next: 'Abrir o Supabase com a conta dona do EME: restaurar se estiver pausado ou acionar o suporte se foi apagado.',
+    id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 75,
+    missing: 'O banco ficou fora do ar em 02/12, das 06h18 até a restauração do projeto no Supabase, e voltou a responder. A produção roda o main de 18/11. O portal premium (13 commits, build ok, sem migração de banco, sem dependência nova) está pronto e com prévia na Vercel. Não há cópia de segurança do banco fora do Supabase.',
+    next: 'Testar a prévia com a sua conta de corretor e autorizar a publicação. Depois, ativar backups do banco.',
     waitsOnOwner: true,
   },
   {
