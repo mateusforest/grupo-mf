@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142a25"><title>Faro · Mesa comercial</title><style>:root{--ink:#162720;--sub:#52615a;--line:#d8dfd8;--paper:#f6f7f3;--card:#fff;--brand:#20563e;--accent:#c9f29e;--night:#132821;font:16px/1.5 "Geist","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--paper);font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,textarea,select{font:inherit}button,a,input,textarea,select{outline-offset:4px}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #347f69}a{color:inherit;text-decoration:none}button,.button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid var(--line);border-radius:9px;padding:9px 16px;background:white;color:var(--ink);font-weight:600;cursor:pointer;transition:background .16s,border-color .16s}a,button{touch-action:manipulation}button:hover,.button:hover{background:#f0f5ee;border-color:#94a795}button:disabled{opacity:.65;cursor:wait}.primary{background:var(--brand);color:white;border-color:var(--brand)}.primary:hover{background:#183f2e;color:white}.shell{display:grid;grid-template-columns:218px minmax(0,1fr);min-height:100vh}.side{background:var(--night);color:#e6eee5;padding:31px 18px;display:flex;flex-direction:column;gap:33px}.brand{font-size:38px;font-weight:750;letter-spacing:-.09em;display:inline-flex;align-items:center;gap:11px;line-height:1}.brand i{height:23px;width:23px;border:3px solid var(--accent);border-radius:100% 0 100% 100%;position:relative}.brand i:after{content:"";position:absolute;inset:5px;background:var(--accent);border-radius:50%}.side .brand{margin-left:12px}.side nav{display:grid;gap:5px}.side nav a,.foot a{display:flex;align-items:center;gap:11px;min-height:44px;padding:9px 13px;border-radius:8px;color:#ccdbd0}.side nav a[aria-current="page"],.side nav a:hover,.foot a:hover{background:#294234;color:#fff}.navIcon{font-size:16px;width:18px;color:#c3d1c4}.foot{margin-top:auto;display:grid;gap:4px}.frame{min-width:0}.top{min-height:73px;padding:12px clamp(18px,4vw,52px);display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);background:#fbfcf9}.top>span,small,.muted{color:var(--sub)}.selectwrap{display:flex;align-items:center;gap:10px}.selectwrap select{width:auto;max-width:44vw}.main{width:min(1290px,100%);margin:auto;padding:32px clamp(18px,4vw,52px) 60px}h1,h2,h3,p{margin:0}h1{letter-spacing:-.055em;line-height:1.06;font-size:clamp(33px,4vw,57px);font-weight:570}h2{font-size:clamp(21px,2vw,27px);letter-spacing:-.045em;font-weight:610}h3{font-size:18px;letter-spacing:-.025em}.over{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:650;color:var(--sub)}.mast,.hero{background:var(--night);color:white;position:relative;isolation:isolate;overflow:hidden;padding:36px clamp(22px,4vw,50px);border-radius:16px}.mast:after,.hero:after{content:"";position:absolute;z-index:-1;right:-60px;top:50%;width:430px;height:430px;transform:translateY(-50%);background:repeating-radial-gradient(circle at center,transparent 0 27px,#86ba8738 28px 29px,transparent 30px),conic-gradient(from 38deg,transparent 245deg,#73a96a33 295deg,transparent 296deg);border-radius:50%}.mast .over,.hero .over{color:#c6dfbc}.mast h1,.hero h1{margin:12px 0 7px}.mast p,.hero p{color:#d5e3d6;max-width:64%}.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 29px}.stat,.box,.entries,.panel{border:1px solid var(--line);background:white;border-radius:14px}.stat{padding:18px 20px}.stat strong{display:block;font-size:clamp(22px,2.3vw,34px);line-height:1.2;letter-spacing:-.055em;font-weight:580;margin-top:8px;font-variant-numeric:tabular-nums}.box,.panel{padding:22px}.panel+.panel{margin-top:14px}.sectionHead,.pageHead,.modalHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.pageHead,.pageTitle{margin-bottom:22px}.pageTitle h1{margin:8px 0}.sectionHead{margin-bottom:14px}.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:20px;margin-top:25px}.split aside{align-self:start}.split aside p{margin-top:8px}.item,.dealRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 19px}.item+.item,.dealRow+.dealRow{border-top:1px solid var(--line)}.item small,.dealRow small{display:block}.dealRow:hover,a.item:hover{background:#f3f7f0}.dealRow div{min-width:0}.pill,.state{font-size:13px;border-radius:24px;padding:4px 10px;background:#edf1eb;color:#344e3a;white-space:nowrap}.ready{background:#e2efda}.actions,.links{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:17px}.tabs a,.tabs button{min-height:44px;display:inline-flex;align-items:center;padding:8px 13px;border-radius:8px;color:var(--sub)}.tabs [aria-current]{background:#e4ecdf;color:#193621}.empty{padding:26px 20px;color:var(--sub)}.empty strong{display:block;color:var(--ink);margin-bottom:3px}.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:grid;gap:6px;margin:13px 0;font-size:14px;font-weight:600}input,textarea,select{width:100%;min-height:44px;border:1px solid #b9c7bb;border-radius:8px;background:white;color:var(--ink);padding:9px 11px}textarea{resize:vertical;min-height:84px}label small{font-weight:400}dialog{width:min(560px,94vw);max-height:88vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:24px;color:var(--ink)}dialog::backdrop{background:#0c1b16a6}.error{color:#9a2c24;margin-top:10px}.entryTime{padding:12px 0;border-bottom:1px solid var(--line)}.entryTime time{display:block;font-size:13px;color:var(--sub)}#message:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#163526;color:white;border-radius:8px;padding:12px 18px;z-index:5}.landing{min-height:100vh;background:var(--night);color:#fafbf6;padding:30px max(6vw,20px)}.landing header{display:flex;justify-content:space-between;align-items:center}.pitch{max-width:1000px;margin:clamp(45px,9vh,105px) auto 50px}.pitch>.over{color:#b8d8a3}.pitch h1{font-size:clamp(43px,6vw,85px);max-width:850px;margin:18px 0}.pitch>p{max-width:620px;color:#d5e3d6;font-size:19px}.pitch .primary{background:var(--accent);color:#173825}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}.features article{border-top:1px solid #52695b;padding:18px 0}.features p{color:#c6d3c8;margin-top:6px}.loginForm{max-width:470px;margin:30px auto;color:var(--ink);background:white;padding:26px;border-radius:15px}.skip{position:absolute;left:-9999px}.skip:focus{left:10px;top:10px;background:white;z-index:10;padding:12px}.spaced,.simnav,#verdict:not(:empty),#result:not(:empty){margin-top:18px}.reasons{padding-left:20px}.flow .item{display:grid;grid-template-columns:minmax(130px,1fr) 2fr}.entries,.panel,.main,.item strong,.dealRow strong,h1,p{overflow-wrap:anywhere}select{appearance:auto}.mono,time{font-variant-numeric:tabular-nums}.companyCard{display:flex;justify-content:space-between;align-items:center;gap:12px}.formsearch{max-width:400px;margin:0 0 15px}.progress{height:5px;background:#e2e8de;border-radius:5px;overflow:hidden;margin:14px 0}.progress span{display:block;height:100%;background:#658b51}.cardStack{display:grid;gap:12px}.labelPair{margin:12px 0}.labelPair small{display:block}.main:focus{outline:none}
+@media(max-width:850px){.shell{grid-template-columns:1fr}.side{display:flex;flex-direction:row;align-items:center;padding:12px 18px;gap:18px;flex-wrap:wrap}.side .brand{margin:0;font-size:29px}.side nav{display:flex;flex-wrap:wrap;gap:2px}.side nav a{padding:8px;font-size:14px}.foot{display:flex;margin:0 0 0 auto}.foot a{padding:5px;font-size:14px}.navIcon{display:none}.split{grid-template-columns:1fr}.top{min-height:56px}.main{padding-top:20px}}@media(max-width:570px){.side{gap:7px}.side nav{order:3;width:100%}.foot a{font-size:13px}.top>span{display:none}.selectwrap{width:100%;justify-content:space-between}.selectwrap select{max-width:68%}.statgrid{grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}.stat{border:0;border-radius:0;display:flex;align-items:center;justify-content:space-between;padding:10px 16px}.stat+.stat{border-top:1px solid var(--line)}.stat strong{margin:0}.cols,.features,.flow .item{grid-template-columns:1fr;gap:3px}.mast:after,.hero:after{right:-270px}.mast p,.hero p{max-width:96%}.box,.panel{padding:16px}.item,.dealRow{padding:13px 14px}.features{gap:3px}}@media(prefers-reduced-motion:reduce){*,*:after,*:before{transition:none!important;animation:none!important}}
+
+.quotePrint{padding:16px 0}.quotePrint h2{margin:8px 0}.quotePrint .labelPair{padding:8px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:44px;padding:10px 0}@media print{body:has(.quotePrint)>:not(dialog){display:none}dialog:has(.quotePrint){position:static;width:100%;max-height:none;border:0;padding:12mm}dialog:has(.quotePrint) button,dialog:has(.quotePrint) .modalHead{display:none}dialog::backdrop{background:white}}
+
+.intakeRow{padding:20px}.intakeRow+.intakeRow{border-top:1px solid var(--line)}.intakeRow p{margin:6px 0}.intakeRow .sectionHead{margin-bottom:6px}.intakeRow .actions{margin-top:10px}
+</style></head><body>
+<a class="skip" href="#main">Ir ao conteúdo</a><div id="root"></div>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="modalHead"><h2 id="dialogTitle"></h2><button type="button" id="dismiss" aria-label="Fechar janela">Fechar</button></div><div id="dialogBody"></div></dialog>
+<div id="message" role="status" aria-live="polite"></div>
+<script>window.mountPlanner=function(plan,persist,previous){
+const byId=id=>document.getElementById(id),escapeText=window.FaroEscape; const money=cents=>(cents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const stages = [
+  ['Sinal identificado','Empresa, região, indício de compra e fonte.'],
+  ['Oportunidade qualificada','Público compatível e motivo para uma conversa.'],
+  ['Abordagem','Canal definido e mensagem contextualizada.'],
+  ['Negociação','Escopo, preço e condições em discussão.'],
+  ['Proposta','Condições registradas e exceções resolvidas.'],
+  ['Venda confirmada','Aceite e confirmação de recebimento registrados.']
+];
+const groups = [
+  ['Campanha','campanha',['name','scope','audience','region']],
+  ['Critérios do radar','criterios',['signals','sources']],
+  ['Condições de venda','condicoes',['price','discount','payment','delivery']],
+  ['Canal e responsável','canal',['channel','handoff']]
+];
+const defined = key => String(plan[key] ?? '').trim() !== '' && plan[key] !== 'A definir';
+function complete(keys){return keys.every(defined);}
+function minCents(price,discount) {
+  const base=Math.round(Number(price)*100), points=Math.round(Number(discount)*100);
+  return Math.ceil(base*(10000-points)/10000);
+}
+function canPrice(){return defined('price') && defined('discount');}
+function route() {
+  const raw = location.hash.slice(1);
+  return ({oferta:'campanha', radar:'criterios', negociacoes:'fluxo'})[raw] || raw || 'inicio';
+}
+const link = (page,label) => '<a class="button" href="#'+page+'">'+label+'</a>';
+function heading(kicker,title,subtitle) {
+  return '<div class="pageTitle"><span class="over">'+kicker+'</span><h1>'+title+'</h1><p class="muted">'+subtitle+'</p></div>';
+}
+function formField(label,key,mode='text',hint='') {
+  const id=escapeText(key), val=escapeText(plan[key]);
+  const number=mode==='number';
+  const control=mode==='textarea'?'<textarea id="'+id+'" name="'+id+'" rows="3">'+val+'</textarea>':
+    '<input id="'+id+'" name="'+id+'" type="'+mode+'" value="'+val+'" '+(number?'min="'+(key==='price'?'0.01':'0')+'" max="'+(key==='price'?'999999999':'100')+'" step="0.01"':'')+'>';
+  return '<label for="'+id+'">'+label+control+(hint?'<small>'+hint+'</small>':'')+'</label>';
+}
+function editor(title,description,fields){
+  return heading('Preparação',title,description)+'<form class="box" id="settings">'+fields+'<div class="actions"><button class="primary" type="submit">Salvar alterações</button>'+link('campanhas','Voltar à campanha')+'</div></form>';
+}
+function overview(){
+  const done=groups.filter(g=>complete(g[2])).length;
+  const cards=groups.map(([name,page,keys])=>'<a class="item" href="#'+page+'"><div><strong>'+name+'</strong><small>'+escapeText(({
+    campanha:plan.audience+' · '+plan.region,criterios:plan.signals,condicoes:canPrice()?'Preço mínimo '+money(minCents(plan.price,plan.discount)):'Preço, desconto, pagamento e prazo',canal:defined('channel')?plan.channel:'Escolher canal e responsável pelas exceções'
+  })[page])+'</small></div><span class="state '+(complete(keys)?'ready':'')+'">'+(complete(keys)?'Definido':'A definir')+'</span></a>').join('');
+  return '<section class="hero"><div><span class="over">Planejamento comercial</span><h1>'+escapeText(plan.name || 'Campanha em preparação')+'</h1><p>'+escapeText(plan.region || 'Região a definir')+'</p></div><div class="scope" aria-hidden="true"></div></section>'+
+    '<div class="split"><section><div class="sectionHead"><h2>Configuração da campanha</h2><small>'+done+' de 4 definidos</small></div><div class="entries">'+cards+'</div></section><aside class="box"><span class="over">Operação</span><h2>Em preparação</h2><p>O radar, os envios e as cobranças estão desativados nesta versão.</p><div class="actions">'+link('teste-radar','Testar radar')+link('simulacao','Testar preço')+link('fluxo','Ver fluxo de venda')+'</div></aside></div>';
+}
+function normalizeRule(value) {
+  return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function screenSignal(config, sample) {
+  const regions = config.region.split(/[,;\n]+/).map(normalizeRule).filter(Boolean);
+  const region = normalizeRule(sample.region);
+  const observed = ' ' + normalizeRule(sample.observation) + ' ';
+  const terms = config.signals.split(/[,;\n]+/).map(s => s.trim()).filter(s => normalizeRule(s));
+  const hits = terms.filter(term => observed.includes(' ' + normalizeRule(term) + ' '));
+  const checks = [];
+  function check(label, state, reason) { checks.push({label,state,reason}); }
+  if (!region || !regions.length) check('Região','pending','Falta a localidade da empresa ou da campanha.');
+  else if (regions.includes(region) || regions.includes('brasil') || regions.includes('todo o brasil'))
+    check('Região','yes',sample.region + ' está no território informado.');
+  else if (regions.some(r => r.startsWith(region+' ') || region.startsWith(r+' ')))
+    check('Região','pending','Confira a cidade e a UF para resolver a diferença entre os registros.');
+  else check('Região','no',sample.region+' fica fora do recorte configurado ('+config.region+').');
+  function manual(label, rule, answer) {
+    if (!rule.trim() || !['yes','no'].includes(answer)) check(label,'pending','Aguardando conferência.');
+    else check(label,answer,answer==='yes'?'Compatibilidade marcada no teste.':'Incompatibilidade marcada no teste.');
+  }
+  manual('Perfil do comprador',config.audience,sample.profile);
+  if (!terms.length || !normalizeRule(sample.observation)) check('Sinal','pending','Falta a descrição do caso ou um termo na campanha.');
+  else if (hits.length) check('Sinal','yes','Termos presentes no relato: '+hits.join(', ')+'.');
+  else check('Sinal','no','O relato não contém nenhum termo configurado.');
+  manual('Fonte',config.sources,sample.source);
+  return {status:checks.some(c=>c.state==='no')?'Fora dos critérios':checks.some(c=>c.state==='pending')?'Revisão necessária':'Compatível no teste', checks};
+}
+const samples = [
+  ['Lançamento local','Vacaria (RS)','A empresa fictícia anunciou o lançamento de um loteamento.','yes','yes'],
+  ['Outra cidade','Caxias do Sul (RS)','A empresa fictícia divulgou um novo loteamento.','yes','yes'],
+  ['Fonte a confirmar','Vacaria (RS)','Há um relato de pré-lançamento, ainda sem origem identificada.','yes','pending']
+];
+function assessment(label, key, rule) {
+  return '<label>'+label+'<small>Critério da campanha: '+escapeText(rule || 'a definir')+'</small><select name="'+key+'"><option value="pending">A conferir</option><option value="yes">Atende</option><option value="no">Fora do critério</option></select></label>';
+}
+function signalTest(){
+  return heading('Teste interno','Testar o radar','Compare um caso fictício com os critérios salvos da campanha.')+
+    '<div class="actions simnav">'+link('simulacao','Testar preço')+'</div><form class="box" id="signalTest">'+
+    '<div class="sectionHead"><h2>Caso de teste</h2><label>Carregar exemplo<select id="sample"><option value="">Personalizado</option>'+samples.map((s,i)=>'<option value="'+i+'">'+escapeText(s[0])+'</option>').join('')+'</select></label></div>'+
+    '<label>Cidade e UF da empresa<input name="region" placeholder="Vacaria (RS)"></label>'+
+    '<label>Sinal observado<textarea name="observation" placeholder="O que aconteceu na empresa fictícia?"></textarea></label>'+
+    '<div class="cols">'+assessment('Perfil da empresa','profile',plan.audience)+assessment('Origem da informação','source',plan.sources)+'</div>'+
+    '<button class="primary">Avaliar caso</button><div id="verdict" aria-live="polite"></div></form>';
+}
+function bindSignalTest(form) {
+  const result=byId('verdict');
+  function evaluate(){
+    const finding=screenSignal(plan,Object.fromEntries(new FormData(form)));
+    result.innerHTML='<h3>'+finding.status+'</h3><ul class="reasons">'+finding.checks.map(c=>'<li><b>'+c.label+'</b> · '+escapeText(c.reason)+'</li>').join('')+'</ul>';
+  }
+  form.onsubmit=event=>{ event.preventDefault();evaluate(); };
+  form.oninput=()=>{result.innerHTML='';};
+  byId('sample').onchange=event=>{
+    const selected=event.target.value;
+    if(selected===''){form.reset();result.innerHTML='';return;}
+    const [,region,observation,profile,source]=samples[Number(selected)];
+    for(const [key,value] of Object.entries({region,observation,profile,source}))form.elements.namedItem(key).value=value;
+    evaluate();
+  };
+}
+
+function render(){
+  const page=route();
+  document.querySelectorAll('[data-planner-nav] a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page || (page==='teste-radar' && a.hash==='#simulacao') || (a.hash==='#inicio' && groups.some(g=>g[1]===page))));
+  let content;
+  switch(page) {
+    case 'campanha': content=editor('Campanha','Defina a oferta e onde ela faz sentido.', formField('Nome da oferta','name')+formField('O que será entregue','scope','textarea')+formField('Perfil do comprador','audience')+formField('Região de atuação','region','text','Informe cidade e UF. Para várias localidades, separe por ponto e vírgula. Para alcance nacional, use Brasil.'));break;
+    case 'criterios': content=editor('Critérios do radar','Registre quais sinais e fontes justificariam incluir uma empresa.',formField('Sinais de compra','signals','textarea','Separe os termos por vírgula ou por linha.')+formField('Fontes previstas','sources','textarea'));break;
+    case 'condicoes': content=editor('Condições de venda','Registre as condições reais quando estiverem decididas. Campos vazios ficam pendentes.', '<div class="cols">'+formField('Preço de referência (R$)','price','number')+formField('Desconto máximo (%)','discount','number','Use zero para preço fixo.')+'</div>'+formField('Condições de pagamento','payment')+formField('Prazo de entrega','delivery'));break;
+    case 'canal': {
+      const channels=['A definir','WhatsApp via Atenda','E-mail','Telefone'];
+      content=editor('Canal e responsável','Planeje por onde a conversa acontecerá e quem decide as exceções.', '<label>Canal previsto<select name="channel">'+channels.map(c=>'<option '+(plan.channel===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+formField('Responsável por condições fora da regra','handoff'));break;
+    }
+    case 'fluxo': {
+      const legacy=Array.isArray(previous.leads)?previous.leads.filter(l=>l && (l.origin!=='Exemplo fictício' || l.stage!=='radar')):[];
+      content=heading('Operação planejada','Fluxo de venda','O que cada etapa precisa registrar quando a operação começar.')+'<div class="entries flow">'+stages.map(([title,desc])=>'<div class="item"><strong>'+title+'</strong><span>'+desc+'</span></div>').join('')+'</div>'+
+      (legacy.length?'<details class="box spaced"><summary>Histórico do piloto anterior ('+legacy.length+')</summary>'+legacy.map(l=>'<p class="spaced"><strong>'+escapeText(l.company)+'</strong> · '+escapeText(l.origin)+'<br>'+escapeText(l.signal)+'</p>').join('')+'</details>':'');break;
+    }
+    case 'teste-radar': content=signalTest(); break;
+    case 'simulacao':
+      content=heading('Teste interno','Simular uma condição','O resultado serve para conferir a regra de preço. Nenhuma proposta é criada.')+
+        '<div class="actions simnav">'+link('teste-radar','Testar radar')+'</div>'+
+        (canPrice()?'<form class="box" id="test"><p>Preço de referência <b>'+money(Math.round(Number(plan.price)*100))+'</b> · desconto máximo <b>'+escapeText(plan.discount)+'%</b></p><label>Preço proposto (R$)<input type="number" name="requested" min="0.01" max="999999999" step="0.01" required></label><button class="primary">Avaliar condição</button><p role="status" id="result"></p></form>':'<div class="box"><h2>Preço e desconto a definir</h2><p>Preencha os dois campos para testar o limite da campanha.</p>'+link('condicoes','Definir condições')+'</div>');break;
+    default:content=overview();
+  }
+  byId('app').innerHTML=content;
+  const form=byId('settings');
+  if(form)form.onsubmit=async e=>{
+    e.preventDefault();const next={...plan,...Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim()]))};
+    try {await persist(next);} catch(error){ byId('message').textContent=error.message;return; }
+    plan=next;location.hash='campanhas';byId('message').textContent='Configuração salva.';setTimeout(()=>byId('message').textContent='',3000);
+  };
+  if(page==='teste-radar')bindSignalTest(byId('signalTest'));
+  const test=byId('test');
+  if(test)test.onsubmit=e=>{
+    e.preventDefault();const asked=Math.round(Number(new FormData(test).get('requested'))*100), min=minCents(plan.price,plan.discount);
+    byId('result').textContent=(asked>=min?'Dentro do limite.':'Requer decisão de '+(plan.handoff.trim()||'um responsável')+'.')+' Preço mínimo da campanha: '+money(min)+'.';
+  };
+}
+
+render();
+
+};</script><script>const intakeLabels={pending:'Em triagem',converted:'Na carteira',archived:'Arquivadas'};
+let intakeFilter='pending';
+function inboxView(c){
+  const items=c.inbox||[],visible=items.filter(i=>i.status===intakeFilter).slice().reverse();
+  return head('Caixa de entrada',esc(c.name),btn('lead:new','Registrar entrada','primary'))+
+    '<div class="tabs" aria-label="Filtrar entradas">'+Object.entries(intakeLabels).map(([k,v])=>'<button data-action="lead:filter:'+k+'" aria-pressed="'+(intakeFilter===k)+'" '+(intakeFilter===k?'aria-current="true"':'')+'>'+v+' · '+items.filter(i=>i.status===k).length+'</button>').join('')+'</div>'+
+    '<div class="split"><section class="entries">'+(visible.length?visible.map(i=>'<div class="intakeRow"><div class="sectionHead"><div><small>'+esc(i.origin)+' · '+esc(date(i.created))+'</small><h3>'+esc(i.name)+'</h3></div></div><p>'+esc(i.signal)+'</p><small>'+esc(i.contact)+'</small>'+(i.consent?'<p><small>'+esc(i.consent)+'</small></p>':'')+'<div class="actions">'+(i.status==='pending'?btn('lead:convert:'+i.id,'Criar negociação','primary')+btn('lead:archive:'+i.id,'Arquivar'):i.status==='converted'?link('ficha/'+i.dealId,'Abrir negociação'):btn('lead:restore:'+i.id,'Voltar à triagem'))+'</div></div>').join(''):'<div class="empty"><strong>'+({pending:'Triagem em dia',converted:'Nenhuma entrada convertida',archived:'Nenhuma entrada arquivada'})[intakeFilter]+'</strong>Os registros desta etapa aparecem aqui.</div>')+'</section>'+
+    '<aside class="panel"><h2>Receber interessados</h2><p class="muted">'+(mode==='node'&&!demo?'Abra o formulário da campanha para receber solicitações direto nesta caixa.':'Registre indicações e pedidos já recebidos.')+'</p><div class="actions">'+(mode==='node'&&!demo?btn('lead:form','Configurar formulário'):'')+btn('lead:refresh','Atualizar caixa')+'</div></aside></div>';
+}
+async function configureIntake(c){
+  const endpoint='/api/forms/'+encodeURIComponent(c.id);
+  async function setting(enabled){
+    const response=await fetch(endpoint,enabled===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled})});
+    const data=await response.json();if(!response.ok)throw Error(data.error||'Não foi possível atualizar.');return data.path;
+  }
+  const path=await setting();if(current()?.id!==c.id||route()!=='entradas')return;
+  const url=path?new URL(path,location.origin).href:'';
+  const loopback=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  modal('Formulário da campanha','<p>'+esc(c.name)+(loopback?' · Servidor local. Para receber de outros dispositivos, use a edição hospedada em HTTPS.':'')+'</p>'+
+    (url?'<label>Link para interessados<input readonly value="'+esc(url)+'"></label><a class="button" href="'+esc(url)+'" target="_blank" rel="noopener">Ver formulário</a>':'<p class="spaced">Ao ativar, o Faro cria um link de solicitação de contato para esta empresa.</p>')+
+    submitBtn(url?'Desativar link':'Ativar formulário'),async()=>{await setting(!path);note(path?'Link desativado.':'Formulário ativado. Abra a configuração para copiar o link.')});
+}
+async function intakeAction(action,c){
+  const [,type,id]=action.split(':');
+  if(type==='filter'){intakeFilter=id;render();return}
+  if(type==='refresh'){if(!local&&!demo)await loadRemote();else if(local&&!demo)loadLocal();render();note('Caixa atualizada.');return}
+  if(type==='form'){await configureIntake(c);return}
+  if(type==='new'){
+    modal('Registrar entrada',field('Nome da pessoa ou empresa','name','','text',true,'maxlength="140"')+
+      field('Contato','contact','','text',true,'maxlength="240"')+field('Origem','origin','','text',true,'maxlength="180" placeholder="Ex.: indicação ou formulário do site"')+
+      field('Pedido ou sinal observado','signal','','textarea',true,'maxlength="1200"')+submitBtn('Adicionar à triagem'),async v=>{
+        const values=Object.fromEntries(Object.entries(v).map(([k,val])=>[k,val.trim()]));
+        if(Object.values(values).some(x=>!x))throw Error('Preencha todos os campos.');
+        await change(s=>{const b=s.companies.find(x=>x.id===c.id);const items=b.inbox??=[];
+          if(items.length>=1000)throw Error('Limite de entradas desta empresa atingido.');
+          if(items.some(x=>x.status==='pending'&&x.contact.toLowerCase()===values.contact.toLowerCase()&&x.signal.toLowerCase()===values.signal.toLowerCase()))throw Error('Esta solicitação já está em triagem.');
+          items.push({...values,id:uid(),created:new Date().toISOString(),status:'pending',consent:'',dealId:''});});
+        intakeFilter='pending';
+      });return;
+  }
+  if(!['convert','archive','restore'].includes(type))return;
+  let target;
+  await change(s=>{
+    const b=s.companies.find(x=>x.id===c.id),i=b.inbox?.find(x=>x.id===id);
+    if(!i)throw Error('Entrada indisponível.');
+    if(type==='convert'){
+      if(i.status!=='pending')throw Error('Esta entrada já foi processada.');
+      if(b.deals.length>=1200)throw Error('Limite de negociações da empresa atingido.');
+      const d=newDeal({name:i.name,contact:i.contact,origin:i.origin,stage:'signal',next:'Qualificar a solicitação',
+        events:[{date:today(),note:'Entrada recebida em '+date(i.created)+'. '+i.signal+(i.consent?' · '+i.consent:'')}]});
+      b.deals.push(d);i.status='converted';i.dealId=d.id;target=d.id;
+    }else if(type==='archive'&&i.status==='pending')i.status='archived';
+    else if(type==='restore'&&i.status==='archived')i.status='pending';
+    else throw Error('A etapa desta entrada mudou.');
+  });
+  if(target)goto('ficha/'+target);else render();
+}
+
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+window.FaroEscape=esc;
+const stageNames={signal:'Sinal identificado',qualified:'Qualificada',conversation:'Em conversa',proposal:'Proposta',accepted:'Aceita',lost:'Encerrada'};
+const planKeys=['name','scope','audience','region','signals','sources','price','discount','payment','delivery','channel','handoff'];
+const template=()=>Object.fromEntries(planKeys.map(k=>[k,k==='channel'?'A definir':'']));
+const spatial={...template(),name:'Spatial · Apresentação 3D',scope:'Apresentação comercial em 3D de um empreendimento.',audience:'Incorporadoras e loteadoras',region:'Vacaria (RS)',signals:'Pré-lançamento, lançamento, novo loteamento',sources:'Site oficial do empreendimento e comunicados da incorporadora.'};
+const uid=()=>crypto.randomUUID();
+const today=()=>new Date().toLocaleDateString('sv-SE');
+const fmt=n=>(n/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const date=s=>s?s.slice(0,10).split('-').reverse().join('/'):'Sem data';
+const local=location.protocol==='file:';
+const localKey='faro.premium.v1';
+let state={companies:[]},rev='0',active='',mode=local?'file':'',authenticated=false,demo=false,held=null,saving=false,warn='',viewFilter='todos',query='';
+let localUnavailable=false,needsInvite=false;
+const current=()=>state.companies.find(c=>c.id===active)||state.companies[0];
+const company=(name,plan=template())=>({id:uid(),name,plan,deals:[]});
+function readLocal(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function newDeal(fields){return {id:uid(),name:'',contact:'',origin:'',next:'',due:'',stage:'signal',amount:0,paid:0,events:[],...fields}}
+function sample(){
+  const c=company('Estúdio Aurora · Demo',{...spatial,name:'Experiência 3D',region:'Vacaria (RS)',price:'5000',discount:'10',payment:'Entrada e saldo',delivery:'A combinar'});
+  c.inbox=[{id:uid(),name:'Arquitetura Campo Sul · Exemplo',contact:'Equipe de projetos',origin:'Indicação fictícia',signal:'Quer conhecer a visita em 3D para apresentar o lançamento.',status:'pending',dealId:'',consent:'',created:new Date().toISOString()}];
+  c.deals=[
+    newDeal({name:'Loteamento Horizonte',contact:'Equipe comercial',origin:'Caso fictício · indicação',next:'Apresentar visita virtual',due:today(),stage:'proposal',amount:500000}),
+    newDeal({name:'Residencial Pátio Norte',origin:'Caso fictício · formulário',next:'Confirmar briefing',stage:'accepted',amount:640000,paid:240000}),
+    newDeal({name:'Incorporadora Serra',origin:'Caso fictício · evento',next:'Entender o cronograma',stage:'qualified'})
+  ];return {companies:[c]};
+}
+function loadLocal(){
+  const saved=readLocal(localKey);
+  if(saved?.data?.companies){state=saved.data;rev=saved.version;return;}
+  const legacy=readLocal('faro.preparacao.v1')||{}, c=company('Spatial',{...spatial});
+  for(const k of planKeys)if(typeof legacy[k]==='string')c.plan[k]=legacy[k];
+  const old=readLocal('faro.pilot.v1')?.leads||[];
+  for(const item of old){if(item.origin==='Exemplo fictício'&&item.stage==='radar')continue;
+    const amount=Math.max(0,Math.round(Number(item.amount||0)*100));c.deals.push(newDeal({name:String(item.company||'Registro anterior'),origin:String(item.origin||''),amount,paid:item.stage==='won'?amount:0,stage:({radar:'signal',conversation:'conversation',review:'conversation',proposal:'proposal',won:'accepted'})[item.stage]||'signal',events:[item.signal,...(item.history||[])].filter(Boolean).map(note=>({date:'',note:String(note)}))}));}
+  state={companies:[c]};rev='0';
+  try{localStorage.setItem(localKey,JSON.stringify({version:rev,data:state}))}catch{localUnavailable=true}
+}
+async function loadRemote(){
+  const res=await fetch('/api/faro/workspace',{cache:'no-store'});
+  const data=await res.json();mode=data.mode||mode;
+  if(res.status===401){needsInvite=Boolean(data.licensed);authenticated=false;state={companies:[]};return}
+  if(data.inactive){await fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});authenticated=false;state={companies:[]};needsInvite=true;note(data.error);return;}
+  if(!res.ok||!Array.isArray(data.data?.companies))throw Error(data.error||'Falha ao carregar os dados.');
+  authenticated=true;state=data.data;rev=data.version;
+}
+async function change(fn){
+  if(saving)throw Error('Há uma alteração em andamento.');
+  saving=true;try{
+    const copy=structuredClone(state);fn(copy);let next=String(Number(rev)+1);
+    if(!demo&&local){const prior=readLocal(localKey);if(prior&&prior.version!==rev){state=prior.data;rev=prior.version;if($('dialog').open)$('dialog').close();render();note('Carteira atualizada por outra janela. Reabra a ficha.');throw Error('Outra janela alterou a carteira. Feche e reabra a ficha.')}
+      try{localStorage.setItem(localKey,JSON.stringify({version:next,data:copy}));localUnavailable=false}catch{throw Error('Não foi possível gravar neste navegador.')}}
+    if(!demo&&!local){const r=await fetch('/api/faro/workspace',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({version:rev,data:copy})});
+      const out=await r.json();if(!r.ok){if(r.status===409){await loadRemote();if($('dialog').open)$('dialog').close();render();note('Carteira atualizada. Reabra a ficha.');}throw Error(out.error||'Falha ao gravar.')}next=out.version;}
+    state=copy;rev=next;
+  }finally{saving=false}
+}
+const route=()=>decodeURIComponent(location.hash.slice(1))||'mesa';
+const goto=p=>{if(route()===p)render();else location.hash=p};
+const btn=(a,label,cl='')=>'<button type="button" class="'+cl+'" data-action="'+a+'">'+label+'</button>';
+const link=(p,l,cl='button')=>'<a class="'+cl+'" href="#'+p+'">'+l+'</a>';
+const brand='<span class="brand"><i aria-hidden="true"></i>faro</span>';
+function note(msg){$('message').textContent=msg;clearTimeout(note.timer);note.timer=setTimeout(()=>$('message').textContent='',3800)}
+function head(title,msg,action=''){return '<div class="pageHead"><div><h1>'+title+'</h1>'+(msg?'<p class="muted">'+msg+'</p>':'')+'</div>'+action+'</div>'}
+function landing(){return '<section class="landing"><header>'+brand+(authenticated||local?link('mesa','Abrir minha mesa'):enterLink('Entrar'))+'</header><div class="pitch"><span class="over">Faro comercial</span><h1>Uma mesa de vendas para cada empresa.</h1><p>Defina sua oferta, acompanhe cada negociação e saiba o que precisa acontecer para o dinheiro entrar.</p><div class="actions">'+btn('demo','Explorar demonstração','primary')+(authenticated||local?link('empresas','Configurar empresa'):enterLink('Criar meu espaço',true))+'</div><div class="features">'+[['Campanhas','Defina território, comprador e autonomia de negociação.'],['Carteira','Reúna contato, contexto, próximo passo e histórico de cada oportunidade.'],['Recebimentos','Acompanhe proposta, aceite e entrada de dinheiro em valores separados.']].map(([a,b])=>'<article><h2>'+a+'</h2><p>'+b+'</p></article>').join('')+'</div></div></section>'}
+function enterLink(label){return '<a class="button" href="/login?redirectTo=%2Ffaro">'+label+'</a>'}
+function authForm(signup){return '<div class="landing"><header>'+brand+link('apresentacao','Conhecer o Faro')+'</header><form class="loginForm" id="auth"><h1>'+ (signup?'Criar conta':'Entrar')+'</h1>'+field('E-mail','email','','email',true)+field('Senha','password','','password',true,'autocomplete="'+(signup?'new-password':'current-password')+'" minlength="'+(signup?'12':'1')+'"')+(signup?'<small>Use pelo menos 12 caracteres.</small>':'')+(signup&&needsInvite?field('Código de ativação','invite','','text',true):'')+'<div class="actions"><button class="primary">'+(signup?'Criar meu espaço':'Entrar')+'</button>'+link(signup?'entrar':'cadastro',signup?'Já tenho conta':'Criar conta')+'</div><p class="error" role="alert"></p></form></div>'}
+function field(label,name,v='',type='text',required=false,other=''){
+  const attrs=' name="'+name+'" '+(required?' required':'')+' '+other;
+  return '<label>'+label+(type==='textarea'?'<textarea'+attrs+'>'+esc(v)+'</textarea>':'<input type="'+type+'" value="'+esc(v)+'"'+attrs+'>')+'</label>';
+}
+function modal(title,body,submit){
+  $('dialogTitle').textContent=title;$('dialogBody').innerHTML='<form id="modalForm">'+body+'<p class="error" role="alert"></p></form>';
+  $('modalForm').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget,button=form.querySelector('[type="submit"]');if(button)button.disabled=true;
+    try{await submit(Object.fromEntries(new FormData(form)));$('dialog').close();render()}catch(err){form.querySelector('.error').textContent=err.message}finally{if(button)button.disabled=false}};
+  $('dialog').showModal();
+}
+const submitBtn=label=>'<div class="actions"><button type="submit" class="primary">'+label+'</button></div>';
+function dealRows(ds){return ds.map(d=>'<a class="dealRow" href="#ficha/'+d.id+'"><div><strong>'+esc(d.name)+'</strong><small>'+esc(d.next||'Definir próxima ação')+' · '+date(d.due)+'</small></div><span class="pill">'+stageNames[d.stage]+'</span></a>').join('')}
+function overview(c){
+  const groups=[['Em proposta',c.deals.filter(d=>d.stage==='proposal').reduce((a,d)=>a+d.amount,0)],['Valor aceito',c.deals.filter(d=>d.stage==='accepted').reduce((a,d)=>a+d.amount,0)],['Recebido',c.deals.reduce((a,d)=>a+d.paid,0)]];
+  const ds=c.deals.filter(d=>d.stage!=='lost'&&(d.stage!=='accepted'||d.paid<d.amount||d.next)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5);
+  const n=planKeys.filter(k=>c.plan[k]&&c.plan[k]!=='A definir').length;
+  return '<section class="mast"><span class="over">'+esc(c.name)+'</span><h1>Mesa comercial</h1><p>'+esc(c.plan.name||'Campanha em preparação')+(c.plan.region?' · '+esc(c.plan.region):'')+'</p></section><div class="statgrid">'+groups.map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+fmt(v)+'</strong></div>').join('')+'</div><div class="split"><section><div class="sectionHead"><h2>Próximas ações</h2>'+btn('newDeal','Nova negociação')+'</div><div class="entries">'+(ds.length?dealRows(ds):'<div class="empty"><strong>Agenda livre</strong>Cadastre uma negociação e marque a próxima ação.</div>')+'</div></section><aside class="panel"><span class="over">Campanha</span><h2>'+esc(c.plan.name||'Definir oferta')+'</h2><div class="progress"><span style="width:'+n/12*100+'%"></span></div><p>'+n+' de 12 campos definidos</p><div class="actions">'+link('campanhas','Revisar campanha')+'</div></aside></div>';
+}
+function pipeline(c){
+  const ds=c.deals.filter(d=>(viewFilter==='todos'||d.stage===viewFilter)&&[d.name,d.contact,d.origin].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+  return head('Negociações',esc(c.name),btn('newDeal','Nova negociação','primary'))+'<div class="cols"><label>Pesquisar<input id="query" value="'+esc(query)+'" placeholder="Empresa ou contato"></label><label>Etapa<select id="filter">'+[['todos','Todas as etapas'],...Object.entries(stageNames)].map(([k,v])=>'<option value="'+k+'" '+(k===viewFilter?'selected':'')+'>'+v+'</option>').join('')+'</select></label></div><div id="rows" class="entries">'+(ds.length?dealRows(ds):'<p class="empty">Nenhuma negociação nesta seleção.</p>')+'</div>';
+}
+function dossier(c,d){
+  if(!d)return head('Ficha indisponível','Confira a empresa selecionada.',link('carteira','Voltar à carteira'));
+  return head(esc(d.name),stageNames[d.stage]+' · '+esc(c.name),btn('editDeal','Atualizar ficha','primary'))+'<div class="statgrid">'+[['Valor do negócio',d.amount],['Recebido',d.paid],['Saldo do aceite',d.stage==='accepted'?d.amount-d.paid:0]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+fmt(v)+'</strong></div>').join('')+'</div><div class="split"><section class="panel"><h2>Histórico</h2>'+[...d.events].reverse().map(ev=>'<div class="entryTime"><time>'+date(ev.date)+'</time>'+esc(ev.note)+'</div>').join('')+'<div class="actions">'+btn('note','Adicionar nota')+(['proposal','accepted'].includes(d.stage)?btn('proposal','Ver proposta'):'')+(d.stage==='accepted'&&d.paid<d.amount?btn('payment','Registrar recebimento'):'')+'</div></section><aside class="panel"><h2>Próxima ação</h2><p>'+esc(d.next||'A definir')+'</p><small>'+date(d.due)+'</small><div class="labelPair"><small>Contato</small>'+esc(d.contact||'A definir')+'</div><div class="labelPair"><small>Origem</small>'+esc(d.origin||'A definir')+'</div></aside></div>';
+}
+function companies(){return head('Empresas','Cada empresa tem sua própria campanha e carteira.',btn('newCompany','Adicionar empresa','primary'))+'<div class="cardStack">'+state.companies.map(c=>'<div class="panel companyCard"><div><h2>'+esc(c.name)+'</h2><small>'+c.deals.length+' negociações · '+esc(c.plan.region||'Região a definir')+'</small></div>'+btn('switch:'+c.id,'Abrir mesa')+'</div>').join('')+'</div>'}
+const planningRoutes=['campanhas','campanha','oferta','criterios','condicoes','canal','fluxo','simulacao','teste-radar','negociacoes','radar','inicio'];
+function campaign(c){return head('Campanha',esc(c.name))+'<div class="cardStack">'+[['campanha','Oferta e público',c.plan.name||'Definir o que será vendido'],['criterios','Critérios do radar',c.plan.signals||'Definir sinais e fontes'],['condicoes','Condições de venda',c.plan.price?'Referência '+fmt(Math.round(c.plan.price*100)):'Definir preço, prazo e pagamento'],['canal','Canal e autonomia',c.plan.channel||'A definir']].map(([p,t,v])=>'<a class="panel dealRow" href="#'+p+'"><div><h3>'+t+'</h3><small>'+esc(v)+'</small></div><span>Abrir</span></a>').join('')+'</div><div class="actions">'+link('teste-radar','Testar radar')+link('simulacao','Testar preço')+link('fluxo','Fluxo de venda')+link('entradas','Abrir captação')+'</div>'}
+function changeCompany(id){active=id;intakeFilter='pending';viewFilter='todos';query='';goto('mesa')}
+function render(){
+  const p=route(),c=current();if(warn){$('root').innerHTML='<main class="main panel"><h1>Conexão indisponível</h1><p>'+esc(warn)+'</p>'+btn('retry','Tentar novamente')+'</main>';return}
+  if(p==='apresentacao'||(!demo&&!local&&!authenticated)){const auth=!authenticated&&mode==='node'&&['entrar','cadastro'].includes(p);$('root').innerHTML=auth?authForm(p==='cadastro'):landing();return;}
+  const nav=[['mesa','Mesa comercial'],['entradas','Captação'],['carteira','Negociações'],['campanhas','Campanha'],['empresas','Empresas']];
+  const selected=planningRoutes.includes(p)?'campanhas':p.startsWith('ficha/')?'carteira':p;
+  $('root').innerHTML='<div class="shell"><aside class="side"><a href="#mesa" aria-label="Faro, mesa comercial">'+brand+'</a><nav aria-label="Navegação principal">'+nav.map(([k,l])=>'<a href="#'+k+'" '+(selected===k?'aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><div class="foot">'+(demo?btn('endDemo','Sair da demonstração'):link('apresentacao','Apresentação',''))+(!demo&&!local?btn('logout','Sair'):'')+'</div></aside><div class="frame"><div class="top"><span>'+ (demo?'Dados fictícios':local?'Área pessoal · neste navegador':'Área da conta')+'</span><div class="selectwrap"><label for="org" style="margin:0">Empresa</label><select id="org">'+state.companies.map(b=>'<option value="'+b.id+'" '+(b.id===c?.id?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div></div><main id="main" class="main" tabindex="-1"><div id="app"></div></main></div></div>';
+  const app=$('app');if(!c){app.innerHTML=head('Seu espaço comercial','Comece pela empresa que vai operar no Faro.')+btn('newCompany','Criar primeira empresa','primary');return}
+  $('org').onchange=e=>changeCompany(e.target.value);
+  if(p==='entradas')app.innerHTML=inboxView(c);else if(p==='empresas')app.innerHTML=companies();else if(p==='carteira')app.innerHTML=pipeline(c);else if(p.startsWith('ficha/'))app.innerHTML=dossier(c,c.deals.find(d=>d.id===p.slice(6)));
+  else if(['campanhas','inicio'].includes(p))app.innerHTML=campaign(c);
+  else if(planningRoutes.includes(p))window.mountPlanner({...c.plan},plan=>change(s=>s.companies.find(b=>b.id===c.id).plan=plan),{});
+  else app.innerHTML=overview(c);
+}
+function dealForm(c,d){
+  const isNew=!d;const base=d||newDeal({});
+  modal(isNew?'Nova negociação':'Atualizar negociação',field('Empresa ou oportunidade','name',base.name,'text',true,'maxlength="180"')+
+   '<div class="cols">'+field('Pessoa ou canal de contato','contact',base.contact,'text',false,'maxlength="240"')+field('Origem da oportunidade','origin',base.origin,'text',false,'maxlength="640"')+'</div>'+
+   '<div class="cols"><label>Etapa<select name="stage" aria-label="Etapa">'+Object.entries(stageNames).map(([k,v])=>'<option value="'+k+'" '+(k===base.stage?'selected':'')+'>'+v+'</option>').join('')+'</select></label>'+
+   field('Valor do negócio (R$)','value',base.amount?String(base.amount/100):'','number',false,'step=".01" min="0" max="999999999"')+'</div>'+
+   '<details><summary>Exceção comercial</summary>'+field('Justificativa para valor abaixo do mínimo','exception','','textarea',false,'maxlength="600"')+'</details>'+
+   field('Próxima ação','next',base.next,'text',false,'maxlength="500"')+field('Data do retorno','due',base.due,'date')+submitBtn('Salvar negociação'),async v=>{
+    const amount=Math.round(Number(v.value||0)*100);if(!v.name.trim())throw Error('Informe o nome da oportunidade.');
+    if(['accepted','proposal'].includes(v.stage)&&!amount)throw Error('Informe o valor da proposta ou do aceite.');
+    if(base.paid&&(v.stage!=='accepted'||amount<base.paid))throw Error('Confira os recebimentos já registrados nesta ficha.');
+    const changed={...base,name:v.name.trim(),contact:v.contact.trim(),origin:v.origin.trim(),next:v.next.trim(),due:v.due,stage:v.stage,amount};
+    const terms=base.terms||{name:c.plan.name,scope:c.plan.scope,payment:c.plan.payment,delivery:c.plan.delivery,price:c.plan.price,discount:c.plan.discount};
+    const commercial=['proposal','accepted'].includes(v.stage);
+    const floor=terms.price && terms.discount!=='' ? Math.ceil(Math.round(Number(terms.price)*100)*(10000-Math.round(Number(terms.discount)*100))/10000) : 0;
+    const needsException=commercial && amount<floor && !(base.exception && base.amount===amount);
+    if(needsException && !v.exception.trim())throw Error('O mínimo da campanha é '+fmt(floor)+'. Registre a justificativa em Exceção comercial.');
+    if(commercial){changed.terms={...terms};changed.exception=needsException?v.exception.trim():(base.amount===amount?base.exception||'':'');}
+    const descriptions=[];
+    if(needsException)descriptions.push('Exceção comercial registrada: '+v.exception.trim()+'.');
+    if(isNew)descriptions.push('Negociação criada.');
+    if(isNew||base.stage!==v.stage)descriptions.push('Etapa: '+stageNames[v.stage]+'.');
+    if(amount!==base.amount)descriptions.push('Valor: '+fmt(amount)+'.');
+    if(changed.next!==base.next||changed.due!==base.due)descriptions.push('Próxima ação: '+(changed.next||'a definir')+' · '+date(changed.due)+'.');
+    changed.events=[...base.events,{date:today(),note:descriptions.join(' ')||'Ficha atualizada.'}];
+    await change(s=>{const b=s.companies.find(x=>x.id===c.id);if(isNew)b.deals.push(changed);else b.deals[b.deals.findIndex(x=>x.id===base.id)]=changed;});goto('ficha/'+changed.id);
+  });
+}
+document.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-action]')?.dataset.action;if(!a)return;
+ const c=current(),d=c?.deals.find(x=>x.id===route().slice(6));
+ try{
+ if(a.startsWith('lead:')){await intakeAction(a,c);return}
+ if(a==='retry'){warn='';await start();return}
+ if(a==='demo'){if(!demo){held={state,rev,active};state=sample();demo=true;active=state.companies[0].id;}goto('mesa');return}
+ if(a==='endDemo'){({state,rev,active}=held);held=null;demo=false;goto('apresentacao');return}
+ if(a==='logout'){const res=await fetch('/api/auth/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});if(!res.ok)throw Error('Falha ao sair.');location.replace('/login?redirectTo=%2Ffaro');return}
+ if(a==='newCompany'){modal('Adicionar empresa',field('Nome da empresa','name','','text',true,'maxlength="120"')+field('Região inicial','region','','text',false,'maxlength="180"')+'<label>Campanha inicial<select name="model"><option value="blank">Começar em branco</option><option value="spatial">Modelo Spatial · Vacaria (RS)</option></select></label>'+submitBtn('Criar empresa'),async v=>{
+    if(!v.name.trim())throw Error('Informe um nome.');const b=company(v.name.trim(),v.model==='spatial'?{...spatial}:template());b.plan.region=v.region.trim()||b.plan.region;await change(s=>{if(s.companies.some(x=>x.name.toLocaleLowerCase()===b.name.toLocaleLowerCase()))throw Error('Esta empresa já existe na conta.');s.companies.push(b)});changeCompany(b.id)});return}
+ if(a.startsWith('switch:')){changeCompany(a.slice(7));return}
+ if(a==='newDeal'||a==='editDeal'){dealForm(c,d);return}
+ if(a==='proposal'&&d){
+   const t=d.terms||c.plan;
+   $('dialogTitle').textContent='Proposta comercial';
+   $('dialogBody').innerHTML='<article class="quotePrint"><small>'+esc(c.name)+'</small><h2>'+esc(t.name||'Proposta')+'</h2><p>Para '+esc(d.name)+'</p><div class="labelPair"><small>Entrega</small>'+esc(t.scope||'A definir')+'</div><div class="labelPair"><small>Valor</small><strong>'+fmt(d.amount)+'</strong></div><div class="labelPair"><small>Pagamento</small>'+esc(t.payment||'A definir')+'</div><div class="labelPair"><small>Prazo</small>'+esc(t.delivery||'A definir')+'</div></article>'+btn('print','Imprimir ou salvar PDF');
+   $('dialog').showModal();return;
+ }
+ if(a==='print'){window.print();return;}
+ if(a==='note'||a==='payment'){
+   const payment=a==='payment';
+   const fields=payment
+     ? '<p>Saldo do aceite: '+fmt(d.amount-d.paid)+'</p>'+field('Valor recebido (R$)','value','','number',true,'min=".01" step=".01" max="'+(d.amount-d.paid)/100+'"')+field('Referência do pagamento','text','','text',true,'maxlength="180"')
+     : field('Anotação','text','','textarea',true,'maxlength="2400"');
+   modal(payment?'Registrar recebimento':'Adicionar nota',fields+submitBtn(payment?'Confirmar registro manual':'Salvar nota'),async v=>{
+     if(!v.text.trim())throw Error('Informe uma referência ou nota.');
+     await change(s=>{
+       const target=s.companies.find(b=>b.id===c.id).deals.find(o=>o.id===d.id);
+       const cents=Math.round(Number(v.value)*100);
+       if(payment){
+         if(target.stage!=='accepted'||!Number.isSafeInteger(cents)||cents<=0||cents>target.amount-target.paid)throw Error('Confira o valor e o saldo disponível.');
+         target.paid+=cents;
+       }
+       target.events.push({date:today(),note:(payment?'Recebido manualmente: '+fmt(cents)+' · ':'')+v.text.trim()});
+     });
+   });
+ }
+ }catch(err){note(err.message)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='query'){query=e.target.value;const c=current();$('rows').innerHTML=dealRows(c.deals.filter(d=>(viewFilter==='todos'||d.stage===viewFilter)&&[d.name,d.contact,d.origin].join(' ').toLowerCase().includes(query.toLowerCase())))||'<p class="empty">Nenhuma negociação nesta seleção.</p>'}});
+document.addEventListener('change',e=>{if(e.target.id==='filter'){viewFilter=e.target.value;render()}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='auth')return;e.preventDefault();const form=e.target,b=form.querySelector('button');b.disabled=true;try{const r=await fetch('/api/'+(route()==='cadastro'?'register':'login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const out=await r.json();if(!r.ok)throw Error(out.error);await loadRemote();goto('mesa')}catch(err){form.querySelector('.error').textContent=err.message}finally{b.disabled=false}});
+$('dismiss').onclick=()=>$('dialog').close();
+window.addEventListener('hashchange',()=>{if($('dialog').open)$('dialog').close();render()});
+async function start(){try{if(local){loadLocal();authenticated=true}else await loadRemote()}catch{warn='Não foi possível abrir a conta. Confira a conexão e tente novamente.'}render();if(localUnavailable)note('A gravação local está indisponível neste navegador.')}
+start();
+</script></body></html>

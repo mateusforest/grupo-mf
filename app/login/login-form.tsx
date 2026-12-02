@@ -51,7 +51,8 @@ export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?
         )
         return
       }
-      router.replace(loginDestination(payload.data?.operationDestination ?? redirectTo))
+      const destination = redirectTo === '/faro' ? redirectTo : payload.data?.operationDestination ?? redirectTo
+      router.replace(loginDestination(destination))
       router.refresh()
     } catch {
       setError(

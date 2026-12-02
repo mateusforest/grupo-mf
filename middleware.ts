@@ -42,6 +42,8 @@ export async function middleware(request: NextRequest) {
     response.headers.set('Referrer-Policy', 'no-referrer')
     return response
   }
+  // Seller sessions and invitation links have their own scoped authorization.
+  if (pathname === '/trato' || pathname.startsWith('/trato/')) return NextResponse.next()
   const config = getSupabasePublicConfig()
   const accessToken = request.cookies.get(MF_AUTH_ACCESS_COOKIE)?.value
   const isPublicRoute = PUBLIC_ROUTES.has(pathname) || /^\/ecossistema\/[^/]+$/.test(pathname)

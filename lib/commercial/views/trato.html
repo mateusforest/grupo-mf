@@ -1,0 +1,143 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#28294d"><title>Trato · Parcerias comerciais</title><style>:root{font:16px/1.5 "Geist","Segoe UI",Arial,sans-serif;color:#22243b;background:#f7f7f4;--ink:#24253e;--blue:#48459d;--line:#dcdcd8;--sub:#57596a}*{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:1px solid var(--line)}.top,main{width:min(1160px,92%);margin:auto}.top{min-height:76px;display:flex;align-items:center;gap:48px}.brand{font-weight:750;letter-spacing:-.075em;font-size:39px;display:inline-flex;align-items:center;gap:10px;line-height:1}.brand i,.brand i:after{display:block;width:16px;height:24px;background:var(--blue);border-radius:3px;transform:skew(-20deg)}.brand i{position:relative;margin-right:9px}.brand i:after{content:"";position:absolute;left:12px;top:4px;background:#938ae0;transform:none}a{color:inherit;text-decoration:none}nav{display:flex;gap:22px}nav a{min-height:46px;display:inline-flex;align-items:center;color:var(--sub);border-bottom:2px solid transparent}nav [aria-current]{border-color:var(--blue);color:var(--ink)}#identity{margin-left:auto;color:var(--sub);font-size:14px}main{padding:34px 0 70px}.hero{border-radius:19px;background:#292947;color:white;padding:40px clamp(22px,4vw,50px);position:relative;overflow:hidden;isolation:isolate;min-height:215px;display:grid;align-content:center}.hero:after{content:"";position:absolute;right:4%;top:50%;width:230px;height:350px;transform:translateY(-50%) rotate(33deg);background:repeating-linear-gradient(90deg,transparent 0 13px,#9789d45e 13px 16px);z-index:-1}.hero p{color:#e5e1ef;max-width:60%}.hero small{color:#d2c8f0}.hero .actions{margin:14px 0 0}.hero button{background:#e4dcff;color:#25243b}.hero button:hover{background:#fff}h1,h2,h3,p{margin:0}h1{font-size:clamp(36px,5vw,62px);font-weight:560;letter-spacing:-.06em;line-height:1.08;margin:5px 0 8px}h2{font-size:25px;letter-spacing:-.04em}h3{font-size:20px;letter-spacing:-.035em}small,.muted{color:var(--sub)}.over{font:600 12px/1.6 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.13em}.between,.actions{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.actions{justify-content:flex-start;margin:14px 0 0}.section{margin:27px 0 15px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}.card,.box,.empty,.metric{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;overflow-wrap:anywhere}.card h3{margin:10px 0 0}.card .price{font-size:24px;letter-spacing:-.045em;margin:12px 0}.pill{display:inline-block;border-radius:20px;background:#f0eef9;color:#494079;padding:4px 10px;font-size:13px}.metric strong{font-size:30px;display:block;letter-spacing:-.045em}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.box{max-width:760px}.box p+p{margin-top:9px}.list{display:grid;gap:13px}.line{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}.primary{background:var(--blue);color:white;border-color:var(--blue)}button,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:600 15px/1.4 inherit;font-family:inherit;font-weight:600;padding:9px 15px;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink);cursor:pointer}.primary{background:var(--blue);color:white}button:hover,.btn:hover{border-color:#8076ad}button:disabled{opacity:.55;cursor:wait}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #7b61ba;outline-offset:3px}input,textarea{font:inherit;padding:10px 12px;border:1px solid #bbbdc6;border-radius:8px;width:100%;min-height:44px}textarea{min-height:74px}label{display:grid;font-size:14px;font-weight:600;gap:5px;margin:13px 0}.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.err{color:#9b2828;margin-top:12px}dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(550px,94vw);max-height:90vh;color:var(--ink)}dialog::backdrop{background:#15162f99}#toast:not(:empty){position:fixed;bottom:18px;left:50%;transform:translateX(-50%);color:white;background:#272641;border-radius:8px;padding:10px 18px}button,input,a{transition:background .15s,border-color .15s}.filter{max-width:380px}.footnote{margin:12px 0;color:var(--sub);font-size:14px}@media(max-width:720px){.top{gap:13px;flex-wrap:wrap;padding:12px 0 0}.top nav{order:3;width:100%;gap:18px}.top #identity{max-width:54%;overflow-wrap:anywhere}.hero:after{right:-120px}.hero p{max-width:87%}.stats{grid-template-columns:1fr;gap:5px}.metric{display:flex;align-items:center;justify-content:space-between;padding:10px 15px}.metric strong{font-size:23px}.cols{grid-template-columns:1fr;gap:0}.hero{min-height:175px}main{padding-top:20px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><header><div class="top"><a class="brand" href="/trato" aria-label="Trato, início"><i aria-hidden="true"></i>trato</a><nav id="nav" aria-label="Menu principal"></nav><span id="identity"></span></div></header><main id="app"><p>Carregando o Trato…</p></main><dialog id="modal"><div class="between"><h2 id="mt"></h2><button type="button" id="close">Fechar</button></div><div id="mb"></div></dialog><p id="toast" role="status"></p><script>const makeId=()=>crypto.randomUUID();
+const day=86400000;
+const first=()=>({people:{},ads:[],deals:[]});
+function textField(value,label,max=160){if(typeof value!=='string'||!value.trim()||value.trim().length>max)throw Error('Confira '+label+'.');return value.trim()}
+function integer(n,min,max,label){if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('Confira '+label+'.');return n}
+function requireRule(ok,reason){if(!ok)throw Error(reason)}
+function publicAdUrl(raw){
+  let u;try{u=new URL(raw)}catch{throw Error('Informe o link original do anúncio.')}
+  requireRule(['https:','http:'].includes(u.protocol)&&!u.username&&!u.password,'Use o endereço público do anúncio.');return u.href;
+}
+function profileKey(uid){return 'user:'+uid}
+const active=(p,t)=>['pending','counter','approved'].includes(p.stage)&&p.expires>t;
+function sellerView(s,uid,t){
+  const person=s.people[profileKey(uid)]||null;
+  return {person,ads:person?s.ads.map(ad=>({...ad,busy:s.deals.some(p=>p.ad===ad.id&&active(p,t)&&['pending','counter'].includes(p.stage))})):[],deals:person?s.deals.filter(p=>p.seller===uid).map(p=>({...p,stage:!active(p,t)&&['pending','counter','approved'].includes(p.stage)?'expired':p.stage})):[]};
+}
+function invitation(s,token,t){
+  const d=s.deals.find(p=>p.token===token);if(!d)return null;
+  const ad=s.ads.find(a=>a.id===d.ad),seller=s.people[profileKey(d.seller)];
+  return {title:ad.title,url:ad.url,region:ad.region,seller:seller.name,contact:seller.contact,rate:d.rate,days:d.days,terms:d.terms,expires:d.expires,stage:!active(d,t)&&['pending','counter','approved'].includes(d.stage)?'expired':d.stage};
+}
+function apply(s,uid,input,now=Date.now(),token=''){
+  const op=input.action;
+  if(token){
+    const p=s.deals.find(p=>p.token===token);
+    requireRule(p&&p.stage==='pending'&&active(p,now),'Este convite já foi decidido ou expirou.');
+    requireRule(['approve','decline','counter'].includes(op),'Resposta inválida.');
+    if(op==='counter'){const rate=integer(input.rate,1,10000,'a comissão');requireRule(rate!==p.rate,'Informe uma comissão diferente.');p.rate=rate;p.stage='counter'}
+    if(op==='approve'){p.stage='approved';p.expires=now+p.days*day}
+    if(op==='decline')p.stage='declined';
+    p.decided=now;p.responder=textField(input.responder,'seu nome');return;
+  }
+  requireRule(Boolean(uid),'Entre para continuar.');
+  const pk=profileKey(uid);
+  if(op==='profile'){s.people[pk]={name:textField(input.name,'o nome'),contact:textField(input.contact,'o contato',240)};return}
+  requireRule(s.people[pk],'Complete seu perfil de vendedor.');
+  if(op==='ad'){
+    const url=publicAdUrl(textField(input.url,'o link',1000));
+    requireRule(!s.ads.some(a=>a.url===url),'O anúncio já está no catálogo.');
+    s.ads.push({id:makeId(),title:textField(input.title,'o título'),category:textField(input.category,'a categoria'),region:textField(input.region,'a cidade'),url,price:integer(input.price,0,999999999999,'o preço'),created:now});return;
+  }
+  if(op==='propose'){
+    const ad=s.ads.find(a=>a.id===input.ad);requireRule(ad,'Anúncio indisponível.');
+    requireRule(!s.deals.some(p=>p.ad===ad.id&&active(p,now)&&(p.seller===uid||['pending','counter'].includes(p.stage))),'Já existe uma parceria sua ou um convite em análise para este anúncio.');
+    s.deals.push({id:makeId(),ad:ad.id,seller:uid,stage:'pending',rate:integer(input.rate,1,10000,'a comissão'),days:integer(input.days,1,365,'a validade'),terms:textField(input.terms,'os canais e condições',1200),token:makeId()+makeId(),created:now,expires:now+7*day,buyers:[]});return;
+  }
+  const p=s.deals.find(d=>d.id===input.id&&d.seller===uid);requireRule(p,'Parceria indisponível.');
+  if(op==='acceptCounter'||op==='rejectCounter'){
+    requireRule(p.stage==='counter'&&active(p,now),'Contraproposta indisponível.');
+    p.stage=op==='acceptCounter'?'approved':'declined';if(p.stage==='approved')p.expires=now+p.days*day;return;
+  }
+  if(op==='buyer'){
+    requireRule(p.stage==='approved'&&active(p,now),'A parceria precisa estar autorizada e vigente.');
+    const name=textField(input.name,'o comprador'),contact=textField(input.contact,'o contato',240);
+    requireRule(!s.deals.some(d=>d.ad===p.ad&&d.buyers.some(b=>b.contact.toLowerCase()===contact.toLowerCase())),'Este contato já foi apresentado para este anúncio.');
+    p.buyers.push({id:makeId(),name,contact,introduced:now,sale:0,commission:0,paid:false});return;
+  }
+  const b=p.buyers.find(b=>b.id===input.buyer);requireRule(b,'Comprador indisponível.');
+  if(op==='sale'){requireRule(p.stage==='approved'&&!b.sale,'Venda indisponível ou já registrada.');b.sale=integer(input.sale,1,999999999999,'o valor de venda');b.commission=Number((BigInt(b.sale)*BigInt(p.rate)+5000n)/10000n);b.sold=now;return;}
+  if(op==='paid'){requireRule(b.sale>0&&!b.paid,'Verifique a venda e o recebimento anterior.');b.receipt=textField(input.reference,'a referência do recebimento');b.paid=true;b.received=now;return}
+  throw Error('Ação indisponível.');
+}
+
+
+const $=id=>document.getElementById(id),h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>(v/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),pct=v=>(v/100).toLocaleString('pt-BR')+'%',date=v=>new Date(v).toLocaleDateString('pt-BR');
+const statuses={pending:'Aguardando anunciante',counter:'Contraproposta',approved:'Autorizada',declined:'Recusada',expired:'Expirada'};
+const urlToken=location.pathname.match(/^\/trato\/convite\/([a-f0-9-]{72})$/)?.[1];
+let view=null,demo=null,owner=null,query='',demoToken='',busy=false;
+const route=()=>location.hash.slice(1)||'oportunidades';
+const button=(action,label,cl='')=>'<button type="button" data-action="'+h(action)+'" class="'+cl+'">'+label+'</button>';
+const field=(label,k,v='',type='text',attrs='required maxlength="160"')=>'<label>'+label+'<input name="'+k+'" type="'+type+'" value="'+h(v)+'" '+attrs+'></label>';
+const area=(label,k)=>'<label>'+label+'<textarea name="'+k+'" maxlength="1200" required></textarea></label>';
+const num=(l,k,v,attrs)=>field(l,k,v,'number','required '+attrs);
+const source=url=>'<a class="btn" href="'+h(url)+'" target="_blank" rel="noopener noreferrer">Ver anúncio original</a>';
+const hero=(tag,title,sub)=>'<section class="hero"><small class="over">'+h(tag)+'</small><h1>'+h(title)+'</h1><p>'+h(sub)+'</p></section>';
+const badge=s=>'<span class="pill">'+h(s)+'</span>';
+const empty=s=>'<p class="empty">'+h(s)+'</p>';
+function notify(s){$('toast').textContent=s;clearTimeout(notify.t);notify.t=setTimeout(()=>$('toast').textContent='',3500)}
+async function api(input,token){const endpoint=token?'/trato/api/convite/'+token:'/trato/api/painel';const r=await fetch(endpoint,input?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}:{cache:'no-store'});const data=await r.json();if(!r.ok){const e=Error(data.error);e.status=r.status;throw e}return data;}
+async function update(input,token=''){
+  if(demo){const copy=structuredClone(demo);apply(copy,'demo',input,Date.now(),token);demo=copy;view=sellerView(copy,'demo',Date.now());if(token)owner=invitation(copy,token,Date.now())}
+  else if(token)owner=await api(input,token);else view=await api(input);
+}
+function edit(title,fields,submit,accept='Salvar'){
+  $('mt').textContent=title;$('mb').innerHTML='<form>'+fields+'<div class="actions"><button class="primary" type="submit">'+accept+'</button></div><p role="alert" class="err"></p></form>';
+  const f=$('mb').querySelector('form');f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{await submit(Object.fromEntries(new FormData(f)));$('modal').close();render()}catch(err){f.querySelector('.err').textContent=err.message}finally{b.disabled=false}};
+  $('modal').showModal();
+}
+function profile(){edit('Perfil de vendedor',field('Nome comercial','name',view?.person?.name)+field('Contato profissional para o anunciante','contact',view?.person?.contact,'text','required maxlength="240"'),v=>update({action:'profile',...v}),'Salvar perfil')}
+function demoStart(){demo=first();apply(demo,'demo',{action:'profile',name:'Vendedor de demonstração',contact:'vendedor@example.test'});
+ for(const [title,category,price] of [['Estúdio no centro','Imóvel',24000000],['Conjunto de mobiliário comercial','Mobiliário',850000],['Sala para escritório','Imóvel',31000000]]){
+  const id=demo.ads.length+1;apply(demo,'demo',{action:'ad',title,category,price,region:'Vacaria (RS)',url:'https://example.com/trato-demo-'+id});}
+ demoToken='';view=sellerView(demo,'demo',Date.now());location.hash='oportunidades';render()}
+function adCards(){
+ const ads=view.ads.filter(a=>[a.title,a.region,a.category].join(' ').toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+ return ads.length?ads.map(a=>{const mine=view.deals.find(d=>d.ad===a.id&&['pending','counter','approved'].includes(d.stage));return '<article class="card">'+badge(a.category)+'<h3>'+h(a.title)+'</h3><small>'+h(a.region)+'</small><p class="price">'+(a.price?fmt(a.price):'Sob consulta')+'</p><small>Comissão a combinar</small><div class="actions">'+(mine?'<a class="btn" href="#parcerias">'+statuses[mine.stage]+'</a>':a.busy?badge('Convite em análise'):button('propose:'+a.id,'Propor parceria','primary'))+(!demo?source(a.url):'')+'</div></article>'}).join(''):empty(query?'Nenhum anúncio corresponde à busca.':'O catálogo está vazio. Adicione o primeiro anúncio a partir do link original.');
+}
+function partners(){return view.deals.length?[...view.deals].reverse().map(d=>{
+ const a=view.ads.find(a=>a.id===d.ad);
+ return '<article class="card"><div class="between"><h3>'+h(a.title)+'</h3>'+badge(statuses[d.stage])+'</div><p>'+pct(d.rate)+' de comissão · '+d.days+' dias de autorização</p><p class="muted">'+h(d.terms)+'</p>'+
+ (d.decided?'<small>Resposta registrada por '+h(d.responder)+' em '+date(d.decided)+'</small>':'')+
+ '<div class="actions">'+(d.stage==='pending'?button('invite:'+d.id,demo?'Simular resposta do anunciante':'Ver convite','primary'):'')+
+ (d.stage==='counter'?button('acceptCounter:'+d.id,'Aceitar condição','primary')+button('rejectCounter:'+d.id,'Recusar condição'):'')+
+ (d.stage==='approved'?button('buyer:'+d.id,'Registrar comprador','primary'):'')+'</div>'+
+ d.buyers.map(b=>'<div class="line"><b>'+h(b.name)+'</b><small> · '+h(b.contact)+' · '+date(b.introduced)+'</small>'+(b.sale?'<p>Venda '+fmt(b.sale)+' · comissão '+fmt(b.commission)+' · '+(b.paid?'recebida':'a receber')+'</p>':'')+'<div class="actions">'+(!b.sale?button('sale:'+d.id+':'+b.id,'Registrar venda'):!b.paid?button('paid:'+d.id+':'+b.id,'Confirmar recebimento'):'')+'</div></div>').join('')+'</article>'}).join(''):empty('As propostas que você enviar aparecerão aqui.');}
+function ownerPage(token){
+ $('nav').innerHTML='';$('identity').textContent=demo?'Simulação do anunciante':'Convite de parceria';
+ $('app').innerHTML=hero('Proposta de representação',owner.title,owner.region)+'<section class="box section"><div class="between"><h2>'+h(owner.seller)+'</h2>'+badge(statuses[owner.stage])+'</div><p>Contato: '+h(owner.contact)+'</p><p><b>'+pct(owner.rate)+'</b> por venda · autorização por '+owner.days+' dias a partir do aceite.</p><p>'+h(owner.terms)+'</p><small>Válido até '+date(owner.expires)+'.</small><div class="actions">'+(!demo?source(owner.url):'')+'</div>'+(owner.stage==='pending'?'<div class="actions">'+button('approve','Autorizar venda','primary')+button('counter','Ajustar comissão')+button('decline','Recusar')+'</div>':'')+(demo?'<div class="actions">'+button('back','Voltar ao vendedor')+'</div>':'')+'</section>';
+}
+function render(){
+ if(urlToken||demoToken){ownerPage(urlToken||demoToken);return}
+ $('identity').innerHTML=demo?button('exitDemo','Encerrar demonstração'):view?.person?button('demo','Demonstração')+' '+button('profile',h(view.person.name))+' '+button('logout','Sair'):'';
+ if(!view?.person){$('nav').innerHTML='';$('app').innerHTML=hero('Plataforma de parcerias','Toda venda começa com um trato.','Encontre um anúncio, combine a comissão com o responsável e acompanhe suas vendas.')+'<div class="box section"><h2>Área do vendedor</h2><div class="actions">'+(view?button('profile','Cadastrar perfil','primary'):'<a class="btn primary" href="'+'/trato/entrar'+'">Entrar como vendedor</a>')+button('demo','Explorar demonstração')+'</div></div>';return}
+ const page=route();$('nav').innerHTML=[['oportunidades','Oportunidades'],['parcerias','Parcerias'],['comissoes','Comissões']].map(([id,n])=>'<a href="#'+id+'" '+(page===id?'aria-current="page"':'')+'>'+n+'</a>').join('');
+ if(page==='parcerias'){$('app').innerHTML=hero('Área do vendedor','Minhas parcerias','Acompanhe o aceite, os compradores apresentados e o resultado da venda.')+'<div class="list section">'+partners()+'</div>';return}
+ if(page==='comissoes'){const sales=view.deals.flatMap(d=>d.buyers.filter(b=>b.sale).map(b=>({...b,title:view.ads.find(a=>a.id===d.ad).title})));$('app').innerHTML=hero('Financeiro','Comissões','Valores calculados a partir da venda registrada e da comissão aceita.')+'<div class="stats">'+[['Vendas registradas',sales.length],['A receber',fmt(sales.reduce((s,b)=>s+(b.paid?0:b.commission),0))],['Recebido',fmt(sales.reduce((s,b)=>s+(b.paid?b.commission:0),0))]].map(([l,v])=>'<div class="metric"><small>'+l+'</small><strong>'+v+'</strong></div>').join('')+'</div><div class="list">'+(sales.length?sales.map(b=>'<div class="card between"><div><h3>'+h(b.title)+'</h3><small>'+h(b.name)+'</small></div><b>'+fmt(b.commission)+'</b>'+badge(b.paid?'Recebida':'A receber')+'</div>').join(''):empty('Suas comissões aparecerão após o registro de uma venda.'))+'</div>';return}
+ $('app').innerHTML=hero(demo?'Demonstração · anúncios fictícios':'Área do vendedor','Oportunidades','Escolha um anúncio e proponha ao responsável as condições para representá-lo.')+'<div class="between section"><h2>Catálogo de anúncios</h2>'+button('ad','Adicionar anúncio')+'</div><label class="filter">Buscar no catálogo<input id="search" placeholder="Produto, categoria ou cidade" value="'+h(query)+'"></label><div class="cards" id="cards">'+adCards()+'</div>';
+}
+document.addEventListener('input',e=>{if(e.target.id==='search'){query=e.target.value;$('cards').innerHTML=adCards()}});
+document.addEventListener('click',async e=>{const raw=e.target.closest('[data-action]')?.dataset.action;if(!raw||busy)return;const [op,id,bid]=raw.split(':');const d=view?.deals?.find(x=>x.id===id);try{
+ if(op==='logout'){
+   const r=await fetch('/trato/sair',{method:'POST'});if(!r.ok)throw Error('Falha ao encerrar sessão.');location.replace('/trato');return}
+ if(op==='demo'){demoStart();return}if(op==='exitDemo'){demo=null;await start();return}
+ if(op==='back'){demoToken='';owner=null;location.hash='parcerias';render();return}
+ if(op==='profile'){profile();return}
+ if(op==='ad'){edit('Adicionar anúncio',field('Título do anúncio','title')+'<div class="cols">'+field('Categoria','category')+field('Cidade e UF','region')+'</div>'+field('Link original','url','','url','required maxlength="1000"')+field('Preço anunciado em reais (opcional)','price','','number','min="0" step=".01"'),v=>update({...v,action:'ad',price:Math.round(Number(v.price)*100)}));return}
+ if(op==='propose'){edit('Propor parceria',num('Comissão sobre o valor da venda (%)','rate','', 'min=".01" max="100" step=".01"')+num('Duração da autorização (dias)','days','30','min="1" max="365"')+area('Canais de divulgação e prazo para pagar a comissão','terms')+'<p class="footnote">O convite fica aberto por 7 dias. O aceite autoriza a divulgação deste anúncio.</p>',async v=>{await update({...v,action:op,ad:id,rate:Math.round(Number(v.rate)*100),days:Number(v.days)});location.hash='parcerias'},'Criar convite');return}
+ if(op==='invite'){
+   if(demo){demoToken=d.token;owner=invitation(demo,d.token,Date.now());render();return}
+   const value=location.origin+'/trato/convite/'+d.token;
+   $('mt').textContent='Convite para o responsável';$('mb').innerHTML='<p>Encaminhe este link ao responsável pelo canal do anúncio. Quem possui o link pode responder à proposta.</p>'+field('Link de decisão','invite',value,'text','readonly')+source(view.ads.find(a=>a.id===d.ad).url)+'<p class="footnote">'+'O responsável pode abrir este link sem cadastro.'+'</p>';$('modal').showModal();return}
+ if(['approve','counter','decline'].includes(op)){edit('Decisão do responsável',field('Nome de quem responde','responder')+(op==='counter'?num('Comissão proposta (%)','rate',owner.rate/100,'min=".01" max="100" step=".01"'):'')+'<p class="footnote">Esta decisão ficará registrada na proposta.</p>',v=>update({...v,action:op,rate:Math.round(Number(v.rate)*100)},urlToken||demoToken),'Confirmar decisão');return}
+ if(['acceptCounter','rejectCounter'].includes(op)){busy=true;await update({action:op,id});render();return}
+ if(op==='buyer'){edit('Registrar apresentação',field('Nome do comprador','name')+field('Contato do comprador','contact','','text','required maxlength="240"'),v=>update({...v,action:op,id}));return}
+ if(op==='sale'){edit('Registrar venda',num('Valor efetivo da venda (R$)','sale','','min=".01" step=".01"')+'<p>Comissão acordada: '+pct(d.rate)+'.</p>',v=>update({action:op,id,buyer:bid,sale:Math.round(Number(v.sale)*100)}));return}
+ if(op==='paid'){edit('Confirmar recebimento',field('Referência do pagamento já recebido','reference')+'<p>Este registro atualiza o saldo da comissão.</p>',v=>update({...v,action:op,id,buyer:bid}));return}
+ }catch(err){notify(err.message)}finally{busy=false}});
+$('close').onclick=()=>$('modal').close();window.addEventListener('hashchange',render);
+async function start(){try{if(urlToken)owner=await api(null,urlToken);else view=await api();render()}catch(err){if(err.status===401&&!urlToken){view=null;render()}else $('app').innerHTML=empty(err.message)}}
+start();
+</script></body></html>
