@@ -38,7 +38,7 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'spatial-pomar', name: 'Spatial Pomar', state: 'live', url: 'https://eme-spatial-pomar.vercel.app', readiness: 75,
+    id: 'spatial-pomar', name: 'Pomar (software agro)', state: 'live', url: 'https://eme-spatial-pomar.vercel.app', readiness: 75,
     missing: 'O piloto offline está no ar e o código agora está em git, só nesta máquina, sem repositório remoto. Contas e alertas seguem desligados e /api/alertas responde 404.',
     next: 'Decidir se o piloto liga contas e alertas e se o código vai para o GitHub.',
     waitsOnOwner: true,
@@ -86,9 +86,15 @@ export const FRONTS: Front[] = [
     waitsOnOwner: false,
   },
   {
-    id: 'spatial-sales-force', name: 'Spatial Sales Force', state: 'missing', readiness: null,
-    missing: 'Nenhuma pasta, rota ou branch usa esse nome. O EME Spatial está no ar, com links de visita e leads pelo WhatsApp, mas o portal é uma demonstração sem login. A visita da Mantiqueira responde 404: a junção dos três commits ao main foi ensaiada sem conflito e aguarda autorização para publicar.',
-    next: 'Definir o que é o Sales Force: os links de visita que já existem ou um portal com dados reais.',
+    id: 'spatial-experience', name: 'Spatial Experience', state: 'live', url: 'https://www.emespatial.com', readiness: 40,
+    missing: 'São cinco ideias de produto. A Visita 3D para comparar imóveis já existe em parte na Bernardi & Feliciano. O Radar de Compradores Ativos pode ser testado à mão com as visitas, os corretores da EME Select e o WhatsApp. Veja o Futuro Daqui (realidade aumentada no terreno), Lote + Casa e o stand de vendas digital ainda não foram construídos. A visita da Mantiqueira foi ensaiada sem conflito e aguarda autorização para publicar.',
+    next: "Escolher a primeira ideia a vender. A mais rápida é o Radar, com o botão 'Quero uma assim' na visita da Bernardi & Feliciano.",
+    waitsOnOwner: true,
+  },
+  {
+    id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 75,
+    missing: 'A produção roda o main de 18/11. O branch feat/portal-premium tem 13 commits novos (portal premium, catálogo público com o corretor em destaque e o Dot respondendo com o motor do Atenda), já inclui a landing premium, não conflita com o main e tem prévia na Vercel. O código está em outro GitHub, mateus-forest/EME, e no disco D:.',
+    next: 'Aprovar a prévia do portal premium e autorizar a publicação.',
     waitsOnOwner: true,
   },
   {
