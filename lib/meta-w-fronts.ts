@@ -26,10 +26,10 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'eme-select', name: 'Site novo Select', state: 'live', url: 'https://www.emeselect.com', readiness: 80,
-    missing: 'O site em produção é o anterior. A landing nova está no branch refino/landing-select, com quatro arquivos alterados e um novo (residences.css) fora do commit. Sem ele o build quebra.',
-    next: 'Fechar o commit, rodar o build e subir uma prévia para aprovação.',
-    waitsOnOwner: false,
+    id: 'eme-select', name: 'Site novo Select', state: 'live', url: 'https://www.emeselect.com', readiness: 90,
+    missing: 'O site em produção ainda é o anterior. A landing nova está fechada num commit no branch refino/landing-select, o build passa e a prévia está pronta na Vercel. Falta a aprovação visual e a junção ao main, que publica em emeselect.com.',
+    next: 'Abrir a prévia, aprovar o visual e autorizar a junção ao main.',
+    waitsOnOwner: true,
   },
   {
     id: 'helpu-local', name: 'Helpu Local', state: 'live', url: 'https://helpulocal.com', readiness: 80,
@@ -39,15 +39,15 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'spatial-pomar', name: 'Spatial Pomar', state: 'live', url: 'https://eme-spatial-pomar.vercel.app', readiness: 75,
-    missing: 'O piloto offline está no ar. Não está em git: só existe um zip de 29/11. Contas e alertas estão desligados e /api/alertas responde 404.',
-    next: 'Colocar o código em git. Depois, decidir se o piloto liga contas e alertas.',
-    waitsOnOwner: false,
+    missing: 'O piloto offline está no ar e o código agora está em git, só nesta máquina, sem repositório remoto. Contas e alertas seguem desligados e /api/alertas responde 404.',
+    next: 'Decidir se o piloto liga contas e alertas e se o código vai para o GitHub.',
+    waitsOnOwner: true,
   },
   {
-    id: 'atenda', name: 'Atenda', state: 'live', url: 'https://atendadot.com', readiness: 70,
-    missing: 'A versão candidata ainda não foi enviada ao GitHub. Termos e privacidade estão em rascunho. O pareamento com um WhatsApp real e o e-mail de transferência não foram testados de ponta a ponta. O Atenda ainda não publica no Instagram.',
-    next: 'Subir a candidata numa prévia e validar cadastro, checkout e webhook.',
-    waitsOnOwner: false,
+    id: 'atenda', name: 'Atenda', state: 'live', url: 'https://atendadot.com', readiness: 80,
+    missing: 'A franquia em respostas e os demais itens da versão candidata estão no pull request 36, com 190 testes passando e prévia pronta. Juntar publica em produção e passa a limitar quem usa mais de 3.000 respostas por mês. Termos e privacidade aguardam os dados da empresa. O pareamento com um WhatsApp real não foi testado de ponta a ponta. O Atenda ainda não publica no Instagram.',
+    next: 'Testar a prévia com um Dot real e decidir a junção do pull request 36.',
+    waitsOnOwner: true,
   },
   {
     id: 'travelpro', name: 'TravelPro', state: 'live', url: 'https://www.usetravelpro.com', readiness: 80,
@@ -62,10 +62,10 @@ export const FRONTS: Front[] = [
     waitsOnOwner: false,
   },
   {
-    id: 'escudo-mf', name: 'Escudo MF (anti hacker)', state: 'local', readiness: 55,
-    missing: 'A versão 1.0.2 funciona nesta máquina. Para distribuir falta retirar os registros com dados reais deste computador, generalizar o modo de demonstração, empacotar e ter uma página de download.',
-    next: 'Montar o pacote limpo. Depois, decidir onde fica o download.',
-    waitsOnOwner: false,
+    id: 'escudo-mf', name: 'Escudo MF (anti hacker)', state: 'local', readiness: 70,
+    missing: 'A versão 1.0.2 funciona nesta máquina e o pacote limpo está pronto em zip, sem registros deste computador e com o modo de demonstração genérico. Faltam a página de download e decidir se as referências à Central de Trading saem do produto.',
+    next: 'Decidir onde fica o download e se a Central de Trading sai do pacote.',
+    waitsOnOwner: true,
   },
   {
     id: 'ventra-mini', name: 'Ventra (gerador eólico)', state: 'study', readiness: 15,
@@ -87,7 +87,7 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'spatial-sales-force', name: 'Spatial Sales Force', state: 'missing', readiness: null,
-    missing: 'Nenhuma pasta, rota ou branch usa esse nome. O EME Spatial está no ar, com links de visita e leads pelo WhatsApp, mas o portal é uma demonstração sem login. A visita da Mantiqueira responde 404: três commits ficaram fora do main.',
+    missing: 'Nenhuma pasta, rota ou branch usa esse nome. O EME Spatial está no ar, com links de visita e leads pelo WhatsApp, mas o portal é uma demonstração sem login. A visita da Mantiqueira responde 404: a junção dos três commits ao main foi ensaiada sem conflito e aguarda autorização para publicar.',
     next: 'Definir o que é o Sales Force: os links de visita que já existem ou um portal com dados reais.',
     waitsOnOwner: true,
   },
