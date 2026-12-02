@@ -1,54 +1,23 @@
-import { ArrowUpRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 
 const opportunities = [
-  {
-    title: 'Investidores',
-    description: 'Visão de longo prazo para construir novas empresas.',
-    href: '/investidores',
-  },
-  {
-    title: 'Talentos',
-    description: 'Gente curiosa, que gosta de pensar e fazer acontecer.',
-    href: '/carreiras',
-  },
-  {
-    title: 'Parceiros',
-    description: 'Competências que se somam. Possibilidades que se ampliam.',
-    href: '/parceiros',
-  },
+  { title: 'Investidores', description: 'Converse sobre os negócios do grupo.', href: '/investidores' },
+  { title: 'Carreiras', description: 'Apresente seu trabalho à equipe.', href: '/carreiras' },
+  { title: 'Parceiros', description: 'Proponha uma colaboração.', href: '/parceiros' },
 ]
 
 export function JoinSection() {
   return (
-    <section
-      id="investidores"
-      className="mf-section mf-join"
-      aria-labelledby="join-title"
-    >
-      <div className="mf-container">
-        <div className="mf-section-heading">
-          <div>
-            <p className="mf-eyebrow">04 / Vamos construir juntos</p>
-            <h2 id="join-title">
-              O próximo passo
-              <br />
-              <span>pode ser com você.</span>
-            </h2>
-          </div>
-          <p className="mf-section-intro">
-            Conectamos pessoas que compartilham a vontade de transformar boas
-            ideias em algo relevante.
-          </p>
+    <section id="investidores" className="mf-invitation" aria-labelledby="join-title">
+      <div className="mf-container mf-invitation-layout">
+        <div id="submeta-projeto">
+          <p className="mf-kicker"><i aria-hidden="true" /> Contato</p>
+          <h2 id="join-title">O que podemos<br />criar juntos?</h2>
+          <p>Traga sua ideia para o MF Labs. Conte o que quer resolver e para quem.</p>
+          <a className="mf-action-primary" href="/mf-labs">Apresentar meu projeto</a>
         </div>
-        <div className="mf-opportunities">
-          {opportunities.map((item, i) => (
-            <a href={item.href} key={item.title}>
-              <span className="mf-card-index">0{i + 1}</span>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-              <ArrowUpRight size={24} strokeWidth={1.25} />
-            </a>
-          ))}
+        <div className="mf-contact-list">
+          {opportunities.map(item => <a key={item.href} href={item.href}><div><h3>{item.title}</h3><p>{item.description}</p></div><ChevronRight size={23} aria-hidden="true" /></a>)}
         </div>
       </div>
     </section>

@@ -1,6 +1,5 @@
 import { Suspense } from 'react'
 import { CommercialDashboardCard } from '@/components/central/dashboard-card'
-import { EcosystemSection } from '@/components/landing/ecosystem-section'
 import { FounderSection } from '@/components/landing/founder-section'
 import { Header } from '@/components/header'
 import { HeroSection } from '@/components/landing/hero-section'
@@ -12,7 +11,7 @@ import { PartnerProjectSection } from '@/components/landing/partner-project-sect
 import { Sidebar } from '@/components/sidebar'
 import { SiteFooter } from '@/components/landing/site-footer'
 import { SiteHeader } from '@/components/landing/site-header'
-import { SubmitProjectSection } from '@/components/landing/submit-project-section'
+import './home.css'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getDashboardOverview } from '@/lib/mf-control/overview'
@@ -41,16 +40,14 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="mf-public min-h-screen font-sans">
+    <div className="mf-public mf-home min-h-screen font-sans">
       <SiteHeader />
       <main id="conteudo">
         <HeroSection />
         <ProductsSection />
-        <PartnerProjectSection />
         <LabsSection />
-        <EcosystemSection />
+        <PartnerProjectSection />
         <FounderSection />
-        <SubmitProjectSection />
         <JoinSection />
       </main>
       <SiteFooter />

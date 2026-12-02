@@ -1,4 +1,8 @@
 /* Shared public pages: contact destinations, product profiles and partner work. */
+.mf-product-art-full[data-product='atenda'] { background: #e8d4ed; }
+.mf-product-art-full[data-product='pingou'] { background: #e6ebfa; }
+.mf-product-art-full[data-product='helpu-local'] { background: #ffede4; }
+.mf-product-art-full:is([data-product='atenda'],[data-product='helpu-local'],[data-product='pingou']) > img { width: 64%; height: 64%; object-fit: contain; }
 .mf-development-strip {
   margin-top: 32px;
   padding: 28px 0 0;
