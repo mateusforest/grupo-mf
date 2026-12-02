@@ -28,8 +28,8 @@
 .mf-home .mf-mobile-nav,.mf-home .mf-mobile-nav a { border-color: #373e4a; }
 .mf-home .mf-mobile-nav { max-height: calc(100dvh - 65px); overflow-y: auto; }
 .mf-home .mf-skip-link:not(:focus) { clip-path: inset(50%); }
-.mf-home .mf-opening { overflow: clip; background: var(--night); color: #f8f9ff; }
-.mf-opening-stage { position: relative; isolation: isolate; background: var(--night); display: grid; grid-template-columns: 51% 49%; align-items: center; min-height: clamp(480px,38vw,650px); padding: clamp(58px,5.8vw,100px) 0; }
+.mf-home .mf-opening { isolation: isolate; overflow: clip; background: var(--night); color: #f8f9ff; }
+.mf-opening-stage { position: relative; display: grid; grid-template-columns: 51% 49%; align-items: center; min-height: clamp(480px,38vw,650px); padding: clamp(58px,5.8vw,100px) 0; }
 .mf-opening-copy { position: relative; z-index: 2; pointer-events: none; }
 .mf-opening-copy a { pointer-events: auto; }
 .mf-opening .mf-kicker { color: #c0ccf4; }
