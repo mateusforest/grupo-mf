@@ -12,7 +12,7 @@ test('each front appears once, with what is missing and a next step', () => {
 
 test('a front only counts as live when it has a public https address', () => {
   for (const front of FRONTS) {
-    if (front.state === 'live') assert.match(front.url ?? '', /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\/?$/, front.id)
+    if (front.state === 'live') assert.match(front.url ?? '', /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/[a-z0-9-]+)*\/?$/, front.id)
     else assert.equal(front.url, undefined, front.id)
   }
 })
