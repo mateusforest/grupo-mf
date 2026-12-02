@@ -2,6 +2,7 @@ import 'server-only'
 
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
+import { FrontsBoard } from '@/components/meta-w/fronts-board'
 import { GoalPanel } from '@/components/meta-w/panel'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { financialView, readPersonalGoal } from '@/lib/meta-w-server'
@@ -20,5 +21,5 @@ export default async function PersonalGoalPage() {
   const state = await readPersonalGoal(owner.id)
   if (!state) notFound()
 
-  return <GoalPanel initial={financialView(state)} />
+  return <GoalPanel initial={financialView(state)} fronts={<FrontsBoard />} />
 }

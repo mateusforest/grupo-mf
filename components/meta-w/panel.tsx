@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, Check, Clock3, Flag, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import type { GoalState } from '@/lib/meta-w'
 import { GOAL_START as start, GOAL_DEADLINE as deadline, summarize, todayInSaoPaulo } from '@/lib/meta-w'
@@ -55,7 +55,8 @@ function rankOpportunity(a: Opportunity, b: Opportunity) {
   return b.cents / b.hours - a.cents / a.hours || a.date.localeCompare(b.date) || a.label.localeCompare(b.label, 'pt-BR')
 }
 
-export function GoalPanel({ initial }: { initial: GoalState }) {
+// `fronts` chega pronto do servidor: o estado interno das frentes não entra no JavaScript público.
+export function GoalPanel({ initial, fronts }: { initial: GoalState; fronts?: ReactNode }) {
   const [state, setState] = useState(initial)
   const [today, setToday] = useState(todayInSaoPaulo)
   const [form, setForm] = useState<FormKind | null>(null)
@@ -276,6 +277,8 @@ export function GoalPanel({ initial }: { initial: GoalState }) {
           <CommercialPlan today={today} gap={totals.gap} opportunities={state.opportunities} />
         </section>
       </div>
+
+      {fronts}
 
       <section className={s.card} aria-labelledby="w-opportunities">
         <div className={s.sectionHead}><div><h2 id="w-opportunities">Oportunidades</h2>
