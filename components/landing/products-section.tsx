@@ -34,10 +34,7 @@ export function ProductsSection() {
           {developmentProducts.map((product) => (
             <a href={productHref(product.id)} key={product.id}>
               <span>{product.name}</span>
-              <p>
-                Sistema operacional conversacional. Um novo projeto em
-                construção.
-              </p>
+              <p>{product.description}</p>
               <ArrowUpRight size={20} strokeWidth={1.4} />
             </a>
           ))}

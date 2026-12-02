@@ -46,7 +46,9 @@ export async function middleware(request: NextRequest) {
   if (pathname === '/trato' || pathname.startsWith('/trato/')) return NextResponse.next()
   const config = getSupabasePublicConfig()
   const accessToken = request.cookies.get(MF_AUTH_ACCESS_COOKIE)?.value
-  const isPublicRoute = PUBLIC_ROUTES.has(pathname) || /^\/ecossistema\/[^/]+$/.test(pathname)
+  // Downloads públicos dos produtos (por exemplo o Escudo MF): só arquivos .zip desta pasta.
+  const isPublicRoute = PUBLIC_ROUTES.has(pathname) || /^\/ecossistema\/[^/]+$/.test(pathname) ||
+    /^\/downloads\/[a-z0-9][a-z0-9.-]*\.zip$/.test(pathname)
 
   if (!config) {
     return pathname === '/login' || isPublicRoute

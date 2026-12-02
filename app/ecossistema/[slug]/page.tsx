@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import { ArrowLeft, ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Download } from 'lucide-react'
 import { SiteHeader } from '@/components/landing/site-header'
 import { SiteFooter } from '@/components/landing/site-footer'
 import {
@@ -60,8 +60,13 @@ export default async function ProductPage({ params }: Props) {
                 </h1>
                 <p className="mf-detail-headline">{product.headline}</p>
                 <p className="mf-detail-description">{product.introduction}</p>
+                {product.notice && <p className="mf-detail-notice">{product.notice}</p>}
                 <div className="mf-detail-actions">
-                  {product.externalUrl ? (
+                  {product.download ? (
+                    <a href={product.download.href} download className="mf-button">
+                      {product.download.label} <Download size={18} aria-hidden="true" />
+                    </a>
+                  ) : product.externalUrl ? (
                     <a
                       href={product.externalUrl}
                       target="_blank"
@@ -89,6 +94,7 @@ export default async function ProductPage({ params }: Props) {
                     Conheça a proposta <ArrowUpRight size={17} />
                   </a>
                 </div>
+                {product.download && <p className="mf-detail-download-note">{product.download.note}</p>}
               </div>
               <div
                 className="mf-product-art mf-product-art-full"

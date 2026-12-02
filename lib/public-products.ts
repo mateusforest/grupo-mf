@@ -14,6 +14,10 @@ export interface PublicProduct {
   capabilities: ProductCapability[]
   externalUrl?: string
   inDevelopment?: boolean
+  /** Arquivo para baixar direto da página, no lugar da conversa pelo WhatsApp. */
+  download?: { href: string; label: string; note: string }
+  /** Aviso mostrado logo abaixo da apresentação, para não prometer além do que o produto entrega. */
+  notice?: string
 }
 
 export const publicProducts: PublicProduct[] = [
@@ -196,6 +200,77 @@ export const publicProducts: PublicProduct[] = [
           'Compartilhe a experiência pelo navegador e aproxime seus clientes do projeto.',
       },
     ],
+  },
+  {
+    id: 'escudo-mf',
+    inDevelopment: true,
+    name: 'Escudo MF',
+    category: 'Segurança do computador',
+    logo: '/logos/escudo-mf.webp',
+    description:
+      'Checagem de segurança para Windows 11 que só lê, explica cada achado e não altera nada.',
+    headline: 'Saiba como está o seu computador. Sem mexer em nada.',
+    introduction:
+      'O Escudo MF roda dez verificações de leitura no Windows 11 e mostra um painel com pontuação de 0 a 100: Defender, firewall, portas abertas, programas que iniciam sozinhos, administradores, logons falhos e mais. Cada achado vem explicado em português, com um comando sugerido que você revisa e decide se executa.',
+    audience:
+      'Pessoas e pequenas empresas que querem entender a segurança do próprio computador com Windows 11, sem instalar um antivírus a mais.',
+    capabilities: [
+      {
+        title: 'Só lê',
+        description:
+          'Não encerra processos, não apaga arquivos, não desativa serviços e não executa os comandos que sugere.',
+      },
+      {
+        title: 'Fica no seu computador',
+        description:
+          'Funciona só em 127.0.0.1, sem telemetria e sem enviar nada para a nuvem. Linhas de comando com senhas ou chaves são ocultadas.',
+      },
+      {
+        title: 'Compara com o tempo',
+        description:
+          'Salve uma referência e veja o que mudou depois: portas, inicialização, administradores e arquivo hosts.',
+      },
+    ],
+    download: {
+      href: '/downloads/escudo-mf-1.0.2.zip',
+      label: 'Baixar o Escudo MF 1.0.2',
+      note: 'Arquivo .zip de 60 KB para Windows 11. Precisa do Python instalado. Os arquivos não são assinados, então o Windows pode pedir confirmação ao abrir.',
+    },
+    notice:
+      'Versão inicial e gratuita, sem garantia. O Escudo aponta riscos, mas não substitui um antivírus nem corrige nada sozinho.',
+  },
+  {
+    id: 'ventra',
+    inDevelopment: true,
+    name: 'Ventra',
+    category: 'Energia e design',
+    logo: '/logos/ventra.webp',
+    description:
+      'Coluna eólica residencial em estudo: um objeto de design que também gera energia com vento livre.',
+    headline: 'A quieter, kinder wind.',
+    introduction:
+      'A Ventra Mini é uma coluna branca de 1,80 m de altura por 0,60 m de diâmetro, sobre uma base de concreto. Por dentro, um rotor helicoidal de três pás; por fora, oito fendas verticais que pegam vento de qualquer direção. Está em fase de estudo, com dossiê técnico, simulação de fluxo e dados de vento de Vacaria.',
+    audience:
+      'Construtoras, condomínios, empresas e casas que querem uma peça de identidade sustentável, e parceiros interessados em desenvolver, fabricar ou licenciar o projeto.',
+    capabilities: [
+      {
+        title: 'Design primeiro',
+        description:
+          'Uma coluna esguia e silenciosa, pensada como peça de terraço, jardim, entrada de empresa ou área comum.',
+      },
+      {
+        title: 'Vento de qualquer lado',
+        description:
+          'Fendas em volta de todo o cilindro levam o vento ao rotor sem depender da direção.',
+      },
+      {
+        title: 'Números honestos',
+        description:
+          'Cerca de 185 W com vento forte de 11 m/s, por estimativa de modelo. Em área urbana a geração é pequena; o melhor desempenho é ao ar livre, com vento constante.',
+      },
+    ],
+    notice:
+      'Conceito em estudo, ainda sem protótipo construído. Os números são estimativas de modelo, não medições, e a Ventra não foi pensada para reduzir a conta de luz.',
   },
 ]
 
