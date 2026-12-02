@@ -62,15 +62,15 @@ export const FRONTS: Front[] = [
     waitsOnOwner: false,
   },
   {
-    id: 'escudo-mf', name: 'Escudo MF (anti hacker)', state: 'local', readiness: 70,
-    missing: 'A versão 1.0.2 funciona nesta máquina e o pacote limpo está pronto em zip, sem registros deste computador e com o modo de demonstração genérico. Faltam a página de download e decidir se as referências à Central de Trading saem do produto.',
-    next: 'Decidir onde fica o download e se a Central de Trading sai do pacote.',
+    id: 'escudo-mf', name: 'Escudo MF (anti hacker)', state: 'live', url: 'https://www.groupmf.com.br/ecossistema/escudo-mf', readiness: 85,
+    missing: 'No ar desde 02/12 no site do Grupo MF, com página e download do pacote 1.0.2, sem os dados deste computador, como versão inicial gratuita e sem garantia. Quem baixa precisa ter o Python instalado, e o Windows pode desconfiar dos arquivos não assinados. O pacote ainda chama a porta 8765 de Central de Trading.',
+    next: 'Divulgar o download e, se houver procura, fazer um instalador assinado.',
     waitsOnOwner: true,
   },
   {
-    id: 'ventra-mini', name: 'Ventra (gerador eólico)', state: 'study', readiness: 15,
-    missing: 'Existem dossiê, viabilidade, simulação de fluxo e dados de vento de Vacaria em PDF. Não há página. O estudo de mercado conclui que, como gerador, o produto não se paga em cidade.',
-    next: 'Decidir o que publicar: uma página do conceito ou o dossiê.',
+    id: 'ventra-mini', name: 'Ventra (gerador eólico)', state: 'live', url: 'https://www.groupmf.com.br/ecossistema/ventra', readiness: 25,
+    missing: 'Página de conceito no ar desde 02/12 no site do Grupo MF, como projeto em estudo, chamando parceiros e investidores pelo WhatsApp. Os números aparecem como estimativa de modelo e a página não promete economia na conta de luz, como conclui o próprio estudo de mercado. Não há protótipo construído.',
+    next: 'Divulgar a página para construtoras e possíveis parceiros de fabricação ou licenciamento.',
     waitsOnOwner: true,
   },
   {
