@@ -298,6 +298,16 @@
     padding: 28px;
   }
 }
+.products { margin-top: 20px; }
+.productsTitle { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #496577; }
+.products ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+.products a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border: 1px solid #dce0d6; border-radius: 6px; color: #0b2a3d; font-size: 12px; text-decoration: none; }
+.products a:hover { border-color: #9fb7c4; }
+.products a:focus-visible { outline: 2px solid #104e6f; outline-offset: 2px; }
+.products img { flex: none; width: 22px; height: 22px; border-radius: 5px; object-fit: contain; }
+.products a span:first-of-type { min-width: 0; flex: 1; overflow-wrap: normal; word-break: normal; }
+.products svg { flex: none; color: #496577; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 520px) {
   .system { flex-direction: column; align-items: flex-start; gap: 6px; }
 }

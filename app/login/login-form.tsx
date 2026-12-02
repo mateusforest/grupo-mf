@@ -10,7 +10,7 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import styles from './login.module.css'
-import { SystemPicker } from './system-picker'
+import { ProductShortcuts, SystemPicker } from './system-picker'
 import { selectedSystem } from './systems'
 
 function loginDestination(value: string | undefined) {
@@ -155,6 +155,7 @@ export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?
           <p className={styles.accessNote}>
             Acesso exclusivo a pessoas autorizadas pelo Grupo MF.
           </p>
+          <ProductShortcuts />
     </AccessFrame>
   )
 }

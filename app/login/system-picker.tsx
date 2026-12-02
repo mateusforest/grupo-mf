@@ -1,4 +1,5 @@
-import { LOGIN_SYSTEMS, type LoginSystem } from './systems'
+import { ArrowUpRight } from 'lucide-react'
+import { LOGIN_SYSTEMS, PRODUCT_SHORTCUTS, type LoginSystem } from './systems'
 import styles from './login.module.css'
 
 function Mark({ system }: { system: LoginSystem }) {
@@ -25,6 +26,26 @@ export function SystemPicker({ selected }: { selected: LoginSystem['id'] }) {
           </span>
         </a>
       ))}
+    </nav>
+  )
+}
+
+export function ProductShortcuts() {
+  return (
+    <nav className={styles.products} aria-labelledby="outros-produtos">
+      <p id="outros-produtos" className={styles.productsTitle}>Outros produtos</p>
+      <ul>
+        {PRODUCT_SHORTCUTS.map(product => (
+          <li key={product.id}>
+            <a href={product.href} target="_blank" rel="noopener noreferrer">
+              <img src={product.logo} alt="" width={22} height={22} />
+              <span>{product.name}</span>
+              <ArrowUpRight size={13} aria-hidden="true" />
+              <span className={styles.srOnly}> (abre o login em nova aba)</span>
+            </a>
+          </li>
+        ))}
+      </ul>
     </nav>
   )
 }

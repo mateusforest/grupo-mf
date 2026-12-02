@@ -29,3 +29,15 @@ export const LOGIN_SYSTEMS: LoginSystem[] = [
 export function selectedSystem(redirectTo: string | undefined): LoginSystem {
   return LOGIN_SYSTEMS.find(system => system.id === 'faro' && redirectTo === '/faro') ?? LOGIN_SYSTEMS[0]
 }
+
+// Produtos com domínio e login próprios: o atalho abre a entrada de cada um no site dele.
+export type ProductShortcut = { id: string; name: string; href: string; logo: string }
+
+export const PRODUCT_SHORTCUTS: ProductShortcut[] = [
+  { id: 'atenda', name: 'Atenda', href: 'https://atendadot.com/login', logo: '/logos/atenda.png' },
+  { id: 'eme', name: 'EME', href: 'https://www.meueme.com/login', logo: '/logos/eme.webp' },
+  { id: 'eme-select', name: 'EME Select', href: 'https://www.emeselect.com/acesso-select', logo: '/logos/eme-select.webp' },
+  { id: 'travelpro', name: 'TravelPro', href: 'https://www.usetravelpro.com/login.html', logo: '/logos/travelpro.webp' },
+  { id: 'helpu-local', name: 'Helpu Local', href: 'https://helpulocal.com/cliente.html', logo: '/logos/helpu-local.png' },
+  { id: 'pingou', name: 'Pingou', href: 'https://pingou-six.vercel.app/app/', logo: '/logos/pingou.png' },
+]
