@@ -75,19 +75,19 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'faro', name: 'Faro (vendedor automático)', state: 'live', url: 'https://www.groupmf.com.br/faro', readiness: 30,
-    missing: 'A mesa comercial está no ar no portal do Grupo MF, com login: uma mesa por empresa, com a oferta, os interessados com consentimento, os negócios por etapa (sinal, qualificado, conversa, proposta, aceito) e as próximas ações. Hoje o registro é manual. Faltam a busca de compradores em fontes autorizadas, a conversa pelo Atenda e o fechamento com proposta ou pagamento.',
+    missing: 'A mesa comercial está no ar no portal do Grupo MF, com login: uma mesa por empresa, com a oferta, os interessados com consentimento, os negócios por etapa (sinal, qualificado, conversa, proposta, aceito) e as próximas ações. Hoje o registro é manual. Faltam a busca de compradores em fontes autorizadas, a conversa pelo Atenda e o fechamento com proposta ou pagamento. Desde 02/12 o login do Control Center tem um seletor que leva direto ao Faro, com a mesma conta do Grupo MF.',
     next: 'Cadastrar o primeiro pacote do Spatial como oferta e decidir a fonte de compradores.',
     waitsOnOwner: true,
   },
   {
     id: 'trato', name: 'Trato (intermediador de vendas)', state: 'live', url: 'https://www.groupmf.com.br/trato', readiness: 40,
-    missing: 'Está no ar no portal do Grupo MF: catálogo de anúncios, área do vendedor e link de convite para o dono aceitar sem criar conta. Falta abastecer o catálogo com os primeiros anúncios e registrar a venda e a comissão. O produto está cadastrado como em desenvolvimento.',
+    missing: 'Está no ar no portal do Grupo MF: catálogo de anúncios, área do vendedor e link de convite para o dono aceitar sem criar conta. Falta abastecer o catálogo com os primeiros anúncios e registrar a venda e a comissão. O produto está cadastrado como em desenvolvimento. Desde 02/12 o login do Control Center tem um atalho para a área do vendedor do Trato.',
     next: 'Decidir de onde vêm os primeiros anúncios e convidar os primeiros vendedores.',
     waitsOnOwner: true,
   },
   {
     id: 'spatial-experience', name: 'Spatial Experience', state: 'live', url: 'https://www.emespatial.com', readiness: 40,
-    missing: 'São cinco ideias de produto, em pausa por decisão do dono. A Visita 3D para comparar já existe em parte na Bernardi & Feliciano, que está em uso e não deve ser alterada. Radar de Compradores Ativos, Veja o Futuro Daqui, Lote + Casa e o stand de vendas digital ainda não foram construídos. A visita da Mantiqueira aguarda autorização para publicar.',
+    missing: 'São cinco ideias de produto, em pausa por decisão do dono. A Visita 3D para comparar já existe em parte na Bernardi & Feliciano, que está em uso e não deve ser alterada. Radar de Compradores Ativos, Veja o Futuro Daqui, Lote + Casa e o stand de vendas digital ainda não foram construídos. A visita da Mantiqueira está pronta numa branch e fica parada por decisão do dono.',
     next: 'Retomar quando o dono decidir qual ideia vem primeiro.',
     waitsOnOwner: true,
   },
