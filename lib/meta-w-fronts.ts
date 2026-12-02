@@ -26,9 +26,9 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'eme-select', name: 'Site novo Select', state: 'live', url: 'https://www.emeselect.com', readiness: 90,
-    missing: 'O site em produção ainda é o anterior. A landing nova está fechada num commit no branch refino/landing-select, o build passa e a prévia está pronta na Vercel. Falta a aprovação visual e a junção ao main, que publica em emeselect.com. Ligado ao painel do Grupo MF desde 02/12, com visitas, anúncios e lançamentos. A receita reconhecida aparece zerada: nenhum dos 50 lançamentos está classificado como receita reconhecida.',
-    next: 'Abrir a prévia, aprovar o visual e autorizar a junção ao main.',
+    id: 'eme-select', name: 'Site novo Select', state: 'live', url: 'https://www.emeselect.com', readiness: 95,
+    missing: 'A experiência editorial com catálogo ao vivo foi publicada direto no main em 02/12 (commit cf67eec), feita fora desta frente. O branch refino/landing-select, com a versão anterior da landing, ficou para trás e não entrou. O site tem cabeçalhos de segurança desde 02/12 e está ligado ao painel do Grupo MF, com visitas, anúncios e lançamentos. A receita reconhecida aparece zerada porque a imobiliária ainda não recebeu honorários.',
+    next: 'Confirmar se o branch refino/landing-select ainda tem algo a aproveitar ou pode ser arquivado.',
     waitsOnOwner: true,
   },
   {
@@ -93,13 +93,13 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'eme', name: 'EME (sistema dos corretores)', state: 'live', url: 'https://www.meueme.com', readiness: 75,
-    missing: 'O banco ficou fora do ar em 02/12, das 06h18 até a restauração do projeto no Supabase, e voltou a responder. A produção roda o main de 18/11. O portal premium (13 commits, build ok, sem migração de banco, sem dependência nova) está pronto e com prévia na Vercel. Não há cópia de segurança do banco fora do Supabase. Ligado ao painel do Grupo MF desde 02/12, com corretores, leads, imóveis e assinaturas. A receita das mensalidades fica só no Stripe e não aparece.',
+    missing: 'O banco ficou fora do ar em 02/12, das 06h18 até a restauração do projeto no Supabase, e voltou a responder. A produção roda o main de 18/11. O portal premium (13 commits, build ok, sem migração de banco, sem dependência nova) está pronto e com prévia na Vercel. Não há cópia de segurança do banco fora do Supabase. Ligado ao painel do Grupo MF desde 02/12, com corretores, leads, imóveis e assinaturas. A receita das mensalidades fica só no Stripe e não aparece. Os cabeçalhos de segurança estão no ar desde 02/12.',
     next: 'Testar a prévia com a sua conta de corretor e autorizar a publicação. Depois, ativar backups do banco.',
     waitsOnOwner: true,
   },
   {
     id: 'zupresa', name: 'Zupresa (surpresa interativa)', state: 'live', url: 'https://zupresa.higgsfield.app', readiness: 70,
-    missing: 'No ar no Higgsfield: o criador grátis monta até três desafios, gera o link e o envio pelo WhatsApp, e o jogo funciona de ponta a ponta (testado em 02/12). A surpresa vai inteira no link, sem servidor, então quem tiver o link pode decodificar as respostas. A versão Premium de R$ 29,90 está com o checkout desligado, esperando os dados do vendedor e as condições comerciais. Não há código-fonte fora do Higgsfield, só o site publicado.',
+    missing: 'No ar no Higgsfield: o criador grátis monta até três desafios, gera o link e o envio pelo WhatsApp, e o jogo funciona de ponta a ponta (testado em 02/12). A surpresa vai inteira no link, sem servidor, então quem tiver o link pode decodificar as respostas. A versão Premium de R$ 29,90 está com o checkout desligado, esperando os dados do vendedor e as condições comerciais. Não há código-fonte fora do Higgsfield, só o site publicado. Uma cópia do site publicado, testada fora do Higgsfield, está guardada desde 02/12 no repositório privado mateusforest/zupresa; as rotas de servidor do Premium não vêm nela.',
     next: 'Definir os dados do vendedor e o meio de pagamento para ligar o Premium, e guardar uma cópia do site publicado.',
     waitsOnOwner: true,
   },
