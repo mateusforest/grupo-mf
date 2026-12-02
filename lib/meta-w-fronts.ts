@@ -86,9 +86,9 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'spatial-experience', name: 'Spatial Experience', state: 'live', url: 'https://www.emespatial.com', readiness: 50,
-    missing: 'São cinco ideias de produto. O Radar de Compradores Ativos está pronto na visita da Bernardi & Feliciano, no branch local radar/quero-uma-assim: o botão Quero uma assim abre um pedido do que o visitante mudaria e o envia pelo WhatsApp da imobiliária. Falta publicar e combinar com a imobiliária como ela registra esses pedidos. A Visita 3D para comparar já existe em parte. Veja o Futuro Daqui, Lote + Casa e o stand de vendas digital ainda não foram construídos. A visita da Mantiqueira aguarda autorização para publicar.',
-    next: 'Autorizar a publicação do Quero uma assim e avisar a Bernardi & Feliciano.',
+    id: 'spatial-experience', name: 'Spatial Experience', state: 'live', url: 'https://www.emespatial.com', readiness: 40,
+    missing: 'São cinco ideias de produto, em pausa por decisão do dono. A Visita 3D para comparar já existe em parte na Bernardi & Feliciano, que está em uso e não deve ser alterada. Radar de Compradores Ativos, Veja o Futuro Daqui, Lote + Casa e o stand de vendas digital ainda não foram construídos. A visita da Mantiqueira aguarda autorização para publicar.',
+    next: 'Retomar quando o dono decidir qual ideia vem primeiro.',
     waitsOnOwner: true,
   },
   {
