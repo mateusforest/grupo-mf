@@ -98,6 +98,12 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
+    id: 'zupresa', name: 'Zupresa (surpresa interativa)', state: 'live', url: 'https://zupresa.higgsfield.app', readiness: 70,
+    missing: 'No ar no Higgsfield: o criador grátis monta até três desafios, gera o link e o envio pelo WhatsApp, e o jogo funciona de ponta a ponta (testado em 02/12). A surpresa vai inteira no link, sem servidor, então quem tiver o link pode decodificar as respostas. A versão Premium de R$ 29,90 está com o checkout desligado, esperando os dados do vendedor e as condições comerciais. Não há código-fonte fora do Higgsfield, só o site publicado.',
+    next: 'Definir os dados do vendedor e o meio de pagamento para ligar o Premium, e guardar uma cópia do site publicado.',
+    waitsOnOwner: true,
+  },
+  {
     id: 'ulysses', name: 'Projeto Ulysses', state: 'missing', readiness: null,
     missing: 'Nenhuma pasta, arquivo ou repositório com esse nome nesta máquina, nem no portfólio de 27/11.',
     next: 'Indicar onde o projeto está ou descrever o que ele é.',
