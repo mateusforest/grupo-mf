@@ -2,15 +2,9 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
-import { getDashboardNavigation } from '@/components/dashboard-navigation'
-import { cn } from '@/lib/utils'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { DashboardNavList } from '@/components/dashboard-nav-list'
 
 export function Sidebar({ showPersonalGoal }: { showPersonalGoal: boolean }) {
-  const pathname = usePathname()
-  const navigation = getDashboardNavigation(showPersonalGoal)
-
   return (
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-16 flex-col border-r border-sidebar-border bg-sidebar lg:w-60">
       {/* Logo */}
@@ -28,39 +22,8 @@ export function Sidebar({ showPersonalGoal }: { showPersonalGoal: boolean }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-2.5 py-2 lg:px-3">
-        <div className="flex flex-col gap-0.5">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))
-            return (
-              <Tooltip key={item.name}>
-                <TooltipTrigger asChild>
-                  <Link
-                    href={item.href}
-                    aria-label={item.name}
-                    className={cn(
-                      'group flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors',
-                      isActive
-                        ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                        : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-foreground'
-                    )}
-                  >
-                    <item.icon
-                      className={cn(
-                        'size-[18px] shrink-0 transition-colors',
-                        isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'
-                      )}
-                    />
-                    <span className="hidden lg:block">{item.name}</span>
-                  </Link>
-                </TooltipTrigger>
-                <TooltipContent side="right" className="lg:hidden">
-                  {item.name}
-                </TooltipContent>
-              </Tooltip>
-            )
-          })}
-        </div>
+      <nav aria-label="Control Center" className="flex min-h-0 flex-1 flex-col px-2.5 py-2 lg:px-3">
+        <DashboardNavList showPersonalGoal={showPersonalGoal} rail />
       </nav>
 
       {/* Bottom section */}

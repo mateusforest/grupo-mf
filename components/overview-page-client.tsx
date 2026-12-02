@@ -11,6 +11,8 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 interface OverviewPageClientProps {
   children?: React.ReactNode
   overview: DashboardOverviewData
+  title?: string
+  subtitle?: string
 }
 
 function formatCurrency(value: number) {
@@ -34,14 +36,19 @@ function formatAiTokens(tokens: number) {
   return `${tokens} tokens`
 }
 
-export function OverviewPageClient({ overview, children }: OverviewPageClientProps) {
+export function OverviewPageClient({
+  overview,
+  children,
+  title = 'Visão Geral',
+  subtitle = 'Controle executivo do ecossistema Grupo MF.',
+}: OverviewPageClientProps) {
   const [chartMetric, setChartMetric] = useState<'revenue' | 'clients' | 'subscriptions'>('revenue')
 
   return (
     <div className="mf-workspace">
       <div>
-        <h1 className="mf-workspace-title">Visão Geral</h1>
-        <p className="mt-1 text-muted-foreground">Controle executivo do ecossistema Grupo MF.</p>
+        <h1 className="mf-workspace-title">{title}</h1>
+        <p className="mt-1 text-muted-foreground">{subtitle}</p>
         {overview.warnings.length > 0 && (
           <p className="mt-2 text-xs text-muted-foreground">
             Produto cadastrado. Aguardando integração.

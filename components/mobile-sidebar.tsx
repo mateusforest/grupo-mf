@@ -2,9 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { usePathname } from 'next/navigation'
-import { getDashboardNavigation } from '@/components/dashboard-navigation'
-import { cn } from '@/lib/utils'
+import { DashboardNavList } from '@/components/dashboard-nav-list'
 import { SheetTitle } from '@/components/ui/sheet'
 
 interface MobileSidebarProps {
@@ -13,9 +11,6 @@ interface MobileSidebarProps {
 }
 
 export function MobileSidebar({ showPersonalGoal, onNavigate }: MobileSidebarProps) {
-  const pathname = usePathname()
-  const navigation = getDashboardNavigation(showPersonalGoal)
-
   return (
     <div className="flex h-full flex-col bg-sidebar">
       {/* Logo */}
@@ -33,33 +28,8 @@ export function MobileSidebar({ showPersonalGoal, onNavigate }: MobileSidebarPro
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-2">
-        <div className="flex flex-col gap-0.5">
-          {navigation.map((item) => {
-            const isActive = pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href))
-            return (
-              <Link
-                key={item.name}
-                href={item.href}
-                onClick={onNavigate}
-                className={cn(
-                  'group flex items-center gap-3 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors',
-                  isActive
-                    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                    : 'text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-foreground'
-                )}
-              >
-                <item.icon
-                  className={cn(
-                    'size-[18px] shrink-0',
-                    isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'
-                  )}
-                />
-                <span>{item.name}</span>
-              </Link>
-            )
-          })}
-        </div>
+      <nav aria-label="Control Center" className="flex min-h-0 flex-1 flex-col px-3 py-2">
+        <DashboardNavList showPersonalGoal={showPersonalGoal} onNavigate={onNavigate} />
       </nav>
 
       {/* Bottom section */}
