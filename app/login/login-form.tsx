@@ -10,6 +10,8 @@ import {
   LoaderCircle,
 } from 'lucide-react'
 import styles from './login.module.css'
+import { SystemPicker } from './system-picker'
+import { selectedSystem } from './systems'
 
 function loginDestination(value: string | undefined) {
   try {
@@ -30,6 +32,7 @@ export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const system = selectedSystem(redirectTo)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -67,7 +70,8 @@ export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?
   return (
     <AccessFrame titleId="login-title">
           <p className="mf-eyebrow">Seu espaço de trabalho</p>
-          <h2 id="login-title">Entre na sua conta.</h2>
+          <SystemPicker selected={system.id} />
+          <h2 id="login-title">{system.title}</h2>
           {passwordUpdated ? <p role="status" className={styles.success}>Senha atualizada. Entre com a nova senha para abrir a Central.</p> : <p className={styles.hint}>Use seu e-mail e senha para continuar.</p>}
           <form
             method="post"
@@ -136,7 +140,7 @@ export function LoginForm({ redirectTo, passwordUpdated = false }: { redirectTo?
               className={'mf-button ' + styles.submit}
               disabled={loading}
             >
-              <span>{loading ? 'Entrando…' : 'Entrar no Control Center'}</span>
+              <span>{loading ? 'Entrando…' : system.submitLabel}</span>
               {loading ? (
                 <LoaderCircle
                   className={styles.spinner}

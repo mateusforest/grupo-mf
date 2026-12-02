@@ -69,6 +69,45 @@
   background: #fff;
   min-width: 0;
 }
+.systems {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+}
+.system {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 9px 10px;
+  border: 1px solid #dce0d6;
+  border-radius: 6px;
+  color: #0b2a3d;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.system:hover { border-color: #9fb7c4; }
+.system:focus-visible { outline: 2px solid #104e6f; outline-offset: 2px; }
+.system[aria-current='page'] { border-color: #104e6f; background: #f2f8fb; }
+.systemMark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.markGroup { background: #fff; border: 1px solid #dce0d6; }
+.markGroup img { width: 22px; height: 22px; object-fit: contain; }
+.markFaro { background: #20563e; color: #c9f29e; }
+.markTrato { background: #48459d; color: #fff; }
+.systemText { display: grid; min-width: 0; line-height: 1.25; }
+.systemText strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.systemText small { font-size: 11px; color: #496577; overflow-wrap: anywhere; }
 .panel h2 {
   margin-top: 24px;
   font-size: 33px;
@@ -258,6 +297,9 @@
   .panel {
     padding: 28px;
   }
+}
+@media (max-width: 520px) {
+  .system { flex-direction: column; align-items: flex-start; gap: 6px; }
 }
 @media (max-width: 380px) {
   .back {
