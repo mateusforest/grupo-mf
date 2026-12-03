@@ -1,59 +1,32 @@
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
-import { portfolioProducts } from '@/lib/public-products'
-import { EcosystemField } from './ecosystem-field'
-import styles from './hero-products.module.css'
+import Image from 'next/image'
+import { portfolioProducts, productHref } from '@/lib/public-products'
+import { HeroArtwork } from './hero-artwork'
+
+const highlights = ['travelpro', 'atenda', 'eme-spatial', 'helpu-local', 'pingou']
 
 export function HeroSection() {
   return (
-    <section className={styles.hero} aria-labelledby="hero-title">
+    <section className="mf-opening" aria-labelledby="hero-title">
       <div className="mf-container">
-        <div className={styles.topline}>
-          <p className="mf-eyebrow">
-            <span className="mf-status-dot" /> Grupo MF / Tecnologia e inovação
-          </p>
-          <span className={styles.edition}>
-            Ideias com propósito. Produtos com impacto.
-          </span>
-        </div>
-        <div className={styles.heroGrid}>
-          <div className={styles.heroCopy}>
-            <h1 id="hero-title">
-              Criamos tecnologia.
-              <br />
-              Abrimos <span>novos caminhos.</span>
-            </h1>
-            <p>
-              Transformamos problemas reais em produtos, sistemas inteligentes e
-              novas empresas. Conectamos inteligência artificial, criação e
-              visão de negócio.
-            </p>
-            <div className={styles.actions}>
-              <a href="#produtos" className="mf-button">
-                Explore nossos produtos <ArrowUpRight size={18} />
-              </a>
-              <a href="/mf-labs" className="mf-text-link">
-                Conheça o MF Labs <ArrowUpRight size={17} />
-              </a>
+        <div className="mf-opening-stage">
+          <div className="mf-opening-copy">
+            <p className="mf-kicker"><i aria-hidden="true" /> Tecnologia e inovação</p>
+            <h1 id="hero-title">Tecnologia que<br />abre caminhos.</h1>
+            <p className="mf-opening-intro">Criamos software, experiências em 3D e agentes de IA para quem trabalha com turismo, imóveis e comércio.</p>
+            <div className="mf-opening-actions">
+              <a className="mf-action-primary" href="#produtos">Explorar projetos</a>
+              <a className="mf-action-quiet" href="/mf-labs">Conhecer o MF Labs</a>
             </div>
           </div>
-          <EcosystemField />
+          <HeroArtwork />
         </div>
-        <div className={styles.strip}>
-          <div className={styles.stripLabel}>
-            <span>{String(portfolioProducts.length).padStart(2, '0')}</span>
-            <p>
-              Produtos.
-              <br />
-              Uma visão em comum.
-            </p>
-          </div>
-          <p className={styles.stripMessage}>
-            A próxima possibilidade começa com uma conexão.
-          </p>
-          <a href="#produtos" className={styles.explore}>
-            Explore o ecossistema <ArrowDown size={17} strokeWidth={1.4} />
-          </a>
-        </div>
+        <nav className="mf-brand-strip" aria-label="Projetos em destaque">
+          <span>Do nosso <br />ecossistema</span>
+          <div>{highlights.map(id => {
+            const item = portfolioProducts.find(product => product.id === id)
+            return item && <a key={id} href={productHref(id)}><Image alt="" src={item.logo} width={30} height={30} />{item.name}</a>
+          })}</div>
+        </nav>
       </div>
     </section>
   )

@@ -1,60 +1,36 @@
-import { ArrowUpRight } from 'lucide-react'
+import Image from 'next/image'
+import { ChevronRight } from 'lucide-react'
+import { developmentProducts, productHref } from '@/lib/public-products'
 
-const steps = [
-  {
-    title: 'Investigar',
-    description: 'Entender o problema antes de pensar na solução.',
-  },
-  {
-    title: 'Validar',
-    description: 'Testar hipóteses com dados e pessoas reais.',
-  },
-  {
-    title: 'Construir',
-    description: 'Transformar aprendizados em produtos simples.',
-  },
-  {
-    title: 'Evoluir',
-    description: 'Aprender, aprimorar e crescer com consistência.',
-  },
-]
+const studies: Record<string, { phase: string; summary: string }> = {
+  cos: { phase: 'Em desenvolvimento', summary: 'Um sistema conversacional para organizar o trabalho das equipes.' },
+  'escudo-mf': { phase: 'Versão inicial disponível', summary: 'Um diagnóstico de segurança do Windows 11, explicado em português.' },
+  ventra: { phase: 'Conceito em estudo', summary: 'Uma coluna eólica residencial que explora a relação entre vento e design.' },
+}
 
 export function LabsSection() {
   return (
-    <section
-      id="mf-labs"
-      className="mf-section mf-labs"
-      aria-labelledby="labs-title"
-    >
-      <div className="mf-container">
-        <div className="mf-labs-heading">
-          <div>
-            <p className="mf-eyebrow">02 / MF Labs</p>
-            <h2 id="labs-title">
-              O futuro começa
-              <br />
-              com uma <span>boa pergunta.</span>
-            </h2>
-          </div>
-          <div>
-            <p>
-              Nosso laboratório conecta pesquisa, tecnologia e visão de negócio
-              para transformar ideias em produtos que fazem sentido.
-            </p>
-            <a href="/mf-labs" className="mf-text-link">
-              Explore o MF Labs <ArrowUpRight size={18} />
-            </a>
-          </div>
+    <section id="mf-labs" className="mf-lab-feature" aria-labelledby="labs-title">
+      <div className="mf-container mf-lab-layout">
+        <div className="mf-lab-story">
+          <p className="mf-kicker"><i aria-hidden="true" /> Pesquisa e desenvolvimento</p>
+          <h2 id="labs-title">Dentro do<br />MF Labs.</h2>
+          <p>É aqui que investigamos uma pergunta, testamos uma hipótese e decidimos o que vale construir. Conheça os projetos em diferentes etapas do laboratório.</p>
+          <a className="mf-action-primary" href="/mf-labs">Conhecer o laboratório</a>
         </div>
-        <ol className="mf-process">
-          {steps.map((step, index) => (
-            <li key={step.title}>
-              <span className="mf-process-number">0{index + 1}</span>
-              <h3>{step.title}</h3>
-              <p>{step.description}</p>
-            </li>
+        <div className="mf-lab-list">
+          {developmentProducts.map(product => (
+            <a href={productHref(product.id)} key={product.id}>
+              <Image src={product.logo} alt="" width={50} height={50} />
+              <div>
+                <small>{studies[product.id]?.phase ?? 'Em desenvolvimento'}</small>
+                <h3>{product.name}</h3>
+                <p>{studies[product.id]?.summary ?? product.description}</p>
+              </div>
+              <ChevronRight size={21} aria-hidden="true" />
+            </a>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   )

@@ -22,6 +22,54 @@ export interface PublicProduct {
 
 export const publicProducts: PublicProduct[] = [
   {
+    id: 'atenda',
+    name: 'Atenda',
+    category: 'Atendimento com IA',
+    logo: '/editorial/atenda-dot.webp',
+    description: 'O Dot ajuda empresas a atender clientes pelo WhatsApp.',
+    headline: 'Dê um parceiro à sua equipe de atendimento.',
+    introduction: 'O Atenda reúne conversas, agentes de IA e informações da empresa. A equipe pode testar o Dot com as orientações da marca e acompanhar o atendimento pelo painel.',
+    audience: 'Empresas e equipes que atendem clientes pelo WhatsApp.',
+    externalUrl: 'https://atendadot.com/',
+    capabilities: [
+      { title: 'Preparar o agente', description: 'Configure as orientações que o Dot usa para responder aos clientes.' },
+      { title: 'Testar conversas', description: 'Experimente o atendimento e revise as respostas com a equipe.' },
+      { title: 'Conectar o WhatsApp', description: 'Vincule o canal de atendimento ao painel da empresa.' },
+    ],
+  },
+  {
+    id: 'helpu-local',
+    name: 'Helpu Local',
+    category: 'Comércio local',
+    logo: '/logos/helpu-local.webp',
+    description: 'Um guia para encontrar lojas, serviços e eventos em Vacaria.',
+    headline: 'Descubra o que tem perto de você.',
+    introduction: 'O Helpu Local reúne o comércio de Vacaria, no Rio Grande do Sul. Moradores encontram empresas, consultam seus catálogos e falam diretamente com quem vende.',
+    audience: 'Moradores, comerciantes e prestadores de serviços de Vacaria.',
+    externalUrl: 'https://helpulocal.com/',
+    capabilities: [
+      { title: 'Encontrar', description: 'Explore negócios e serviços por categoria.' },
+      { title: 'Consultar', description: 'Conheça produtos, ofertas e eventos da cidade.' },
+      { title: 'Falar com a loja', description: 'Combine pedidos e reservas diretamente com a empresa.' },
+    ],
+  },
+  {
+    id: 'pingou',
+    name: 'Pingou',
+    category: 'Rotina de cobrança',
+    logo: '/logos/pingou.webp',
+    description: 'Um caderno digital para organizar cobranças e retomar orçamentos pelo WhatsApp.',
+    headline: 'Veja com quem falar hoje.',
+    introduction: 'O Pingou organiza os próximos contatos do comerciante. A lista diária reúne cobranças e orçamentos que merecem acompanhamento, com mensagens que a pessoa revisa antes de enviar.',
+    audience: 'Comerciantes e profissionais que acompanham clientes pelo celular.',
+    externalUrl: 'https://pingou-six.vercel.app/',
+    capabilities: [
+      { title: 'Anotar', description: 'Registre o que precisa receber ou acompanhar.' },
+      { title: 'Priorizar', description: 'Consulte a lista de contatos do dia.' },
+      { title: 'Retomar a conversa', description: 'Prepare a mensagem de acompanhamento para o WhatsApp.' },
+    ],
+  },
+  {
     id: 'cos',
     inDevelopment: true,
     name: 'COS',
@@ -54,6 +102,7 @@ export const publicProducts: PublicProduct[] = [
   },
   {
     id: 'travelpro',
+    externalUrl: 'https://www.usetravelpro.com/',
     name: 'TravelPro',
     category: 'Gestão de turismo',
     logo: '/logos/travelpro.webp',
@@ -143,6 +192,7 @@ export const publicProducts: PublicProduct[] = [
   },
   {
     id: 'eme',
+    externalUrl: 'https://www.meueme.com/',
     name: 'EME',
     category: 'Tecnologia imobiliária',
     logo: '/logos/eme.webp',

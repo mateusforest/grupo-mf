@@ -1,7 +1,6 @@
 import { BrandLogo } from '@/components/brand-logo'
 import { ArrowUpRight } from 'lucide-react'
-import { products } from './products-data'
-import { productHref } from '@/lib/public-products'
+import { portfolioProducts, productHref } from '@/lib/public-products'
 
 const columns = [
   {
@@ -24,7 +23,7 @@ const columns = [
   },
   {
     title: 'Ecossistema',
-    links: products.map((p) => ({ label: p.name, href: productHref(p.id) })),
+    links: portfolioProducts.map((p) => ({ label: p.name, href: productHref(p.id) })),
   },
 ]
 
