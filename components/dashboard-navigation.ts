@@ -4,19 +4,15 @@ import {
   Beaker,
   Bell,
   BriefcaseBusiness,
-  Building2,
-  CandlestickChart,
   Clapperboard,
   DollarSign,
   Handshake,
   Package,
   Radar,
   Settings,
-  Sparkles,
   Sun,
   Target,
   Users,
-  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -37,6 +33,8 @@ export interface DashboardNavSection {
   items: DashboardNavItem[]
 }
 
+// O menu mostra só o que ajuda a vender. Diretor IA, Equipe, Consumo de IA,
+// Empresa digital e Central Trading continuam no ar e ficam em Configurações.
 const sections: DashboardNavSection[] = [
   {
     id: 'hoje',
@@ -44,7 +42,6 @@ const sections: DashboardNavSection[] = [
     items: [
       { name: 'Hoje', href: '/', icon: Sun },
       { name: 'Meta W', href: '/meta-w', icon: Target, ownerOnly: true },
-      { name: 'Diretor IA', href: '/diretor', icon: Sparkles, ownerOnly: true },
       { name: 'Alertas', href: '/alertas', icon: Bell },
     ],
   },
@@ -63,7 +60,7 @@ const sections: DashboardNavSection[] = [
     name: 'Produtos',
     items: [
       { name: 'Produtos', href: '/produtos', icon: Package },
-      { name: 'Métricas conectadas', href: '/metricas', icon: BarChart3 },
+      { name: 'Métricas', href: '/metricas', icon: BarChart3 },
       { name: 'Monitoramento', href: '/monitoramento', icon: Activity },
     ],
   },
@@ -75,14 +72,9 @@ const sections: DashboardNavSection[] = [
   {
     id: 'fabrica',
     name: 'Fábrica',
-    collapsible: true,
     items: [
       { name: 'Editor MF', href: '/editor-mf', icon: Clapperboard, ownerOnly: true },
-      { name: 'Equipe IA', href: '/equipe', icon: UsersRound },
-      { name: 'IA', href: '/ia', icon: Sparkles },
       { name: 'MF Labs', href: '/labs', icon: Beaker },
-      { name: 'Central Trading', href: '/central-trading', icon: CandlestickChart, ownerOnly: true },
-      { name: 'Empresa digital', href: '/empresa', icon: Building2 },
     ],
   },
 ]

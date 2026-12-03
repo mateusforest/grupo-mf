@@ -23,30 +23,26 @@ export default async function HomePage() {
 
   if (user) {
     const showPersonalGoal = canUseCommercialCenter(user.id)
-    const overview = await getDashboardOverview()
-
     return (
       <div className="min-h-screen bg-background">
         <Sidebar showPersonalGoal={showPersonalGoal} />
         <div className="pl-16 lg:pl-60">
           <Header userEmail={user.email ?? null} showPersonalGoal={showPersonalGoal} />
           <main className="p-4 lg:p-6">
-
-            <OverviewPageClient
-              overview={overview}
-              {...(showPersonalGoal ? {
-                title: 'Hoje',
-                subtitle: 'Quanto falta para a meta, com quem falar hoje e o que está quebrado.',
-              } : {})}
-            >
-              {showPersonalGoal && <>
+            {showPersonalGoal ? (
+              <div className="mf-workspace">
+                <div>
+                  <h1 className="mf-workspace-title">Hoje</h1>
+                  <p className="mt-1 text-muted-foreground">Quanto falta para a meta, com quem falar e o que está quebrado.</p>
+                </div>
                 <Suspense fallback={null}><CommercialDashboardCard ownerId={user.id} /></Suspense>
-                <Suspense fallback={<div className="mb-6 h-48 animate-pulse rounded-xl border border-border bg-card" aria-hidden="true" />}>
+                <Suspense fallback={<div className="h-64 animate-pulse rounded-xl border border-border bg-card" aria-hidden="true" />}>
                   <TodayBoard ownerId={user.id} />
                 </Suspense>
-                <h2 className="text-lg font-semibold">Números do grupo</h2>
-              </>}
-            </OverviewPageClient>
+              </div>
+            ) : (
+              <OverviewPageClient overview={await getDashboardOverview()} />
+            )}
           </main>
         </div>
       </div>

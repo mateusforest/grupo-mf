@@ -2,6 +2,9 @@ import type { ProjectIntegration } from './integrations'
 
 const nextSteps: Record<string, string> = {
   agenda: 'Identificar onde Minha Agenda registra pagamentos e assinaturas.',
+  atenda: 'Conferir as assinaturas pagas no relatório do Atenda.',
+  pingou: 'Informar a chave Pix e os dados da empresa para cobrar o Pro.',
+  'spatial-pomar': 'Definir preço e forma de cobrança do piloto.',
   'central-de-trading': 'Identificar cobranças pelo software ou repasses efetivamente recebidos.',
   editormf: 'Vincular os pagamentos dos serviços de edição a uma fonte financeira.',
   eme: 'Identificar a cobrança do EME na ficha própria do produto.',

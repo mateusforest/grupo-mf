@@ -4,12 +4,14 @@ import { getCompanyOwner } from '@/lib/company/server'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { METRIC_LABELS } from '@/lib/mf-control/integrations-config'
 import { MetricsRefresh } from '@/components/metrics-refresh'
+import { featuredIds } from '@/lib/central/portfolio'
 export const dynamic = 'force-dynamic'
 const date = (v: string) =>
   new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
 export default async function MetricsPage() {
   if (!(await getCompanyOwner())) redirect('/login?redirectTo=/metricas')
-  const projects = await getProjectIntegrations()
+  // Só os produtos à venda: as demonstrações deixavam a página lenta e não vendem.
+  const projects = await getProjectIntegrations(featuredIds)
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -18,7 +20,7 @@ export default async function MetricsPage() {
             Grupo MF · Fontes verificadas
           </p>
           <h1 className="mt-2 text-3xl font-semibold">
-            Métricas dos {projects.length} projetos
+            Métricas dos {projects.length} produtos à venda
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Sites verificados a cada hora. Dados dos bancos a cada 15 minutos.

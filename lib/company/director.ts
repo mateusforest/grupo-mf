@@ -20,6 +20,8 @@ const projects: Record<string, [string,string]> = {
   editormf:['Editor MF','Editar uma amostra para um cliente e cotar um pacote com quantidade de peças e data de entrega.'],
   'central-de-trading':['Central Trading','Demonstrar o replay a um interessado no software e validar se pagaria pelo painel.'],
   'spatial-ai':['Spatial AI','Identificar a demonstração da ferramenta de visão e validar uma tarefa com um comprador.'],
+  pingou:['Pingou','Informar os dados da empresa, fazer um Pix de teste e divulgar o Pro ao pequeno comércio.'],
+  'spatial-pomar':['Pomar','Decidir se o piloto liga contas e alertas e mostrar a um produtor.'],
   'ventra-mini':['Ventra Mini','Apresentar a simulação a um escritório de arquitetura e qualificar interesse em um estudo de viabilidade.'],
 }
 

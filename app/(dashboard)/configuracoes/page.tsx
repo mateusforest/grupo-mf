@@ -31,7 +31,21 @@ export default async function ConfiguracoesPage() {
         </p>
       </div>
 
-      {canUseTeamApi(user?.id) && <a className="inline-flex rounded-md border px-4 py-2 font-medium" href="/empresa/equipe">Abrir equipe Claude + Codex</a>}
+      <nav aria-labelledby="ferramentas-internas" className="rounded-xl border bg-card p-5">
+        <h2 id="ferramentas-internas" className="font-semibold">Ferramentas internas</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Saíram do menu para ele mostrar só o que vende. Continuam funcionando aqui.</p>
+        <ul className="mt-3 flex flex-wrap gap-2 text-sm font-medium">
+          {([
+            ['/diretor', 'Diretor IA'],
+            ['/equipe', 'Equipe'],
+            ['/ia', 'Consumo de IA'],
+            ['/empresa', 'Empresa digital'],
+            ['/central-trading', 'Central Trading'],
+            ...(canUseTeamApi(user?.id) ? [['/empresa/equipe', 'Equipe de agentes']] : []),
+          ] as [string, string][]).map(([href, label]) =>
+            <li key={href}><a className="inline-flex rounded-md border px-3 py-1.5 hover:bg-muted" href={href}>{label}</a></li>)}
+        </ul>
+      </nav>
       <Tabs defaultValue="grupo" className="space-y-6">
         <TabsList className="flex-wrap">
           <TabsTrigger value="grupo" className="gap-2">
