@@ -1,12 +1,11 @@
 'use client'
 
 import Image from 'next/image'
-import { Box, Compass, Gift, Handshake, Sprout, ChevronRight } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { areas, directory, type Area, type DirectoryProject } from './project-directory'
 
 const featureIds = ['atenda', 'eme-spatial']
-const projectIcons = { faro: Compass, trato: Handshake, pomar: Sprout, zupresa: Gift }
 
 function ProjectCover({ project }: { project: DirectoryProject }) {
   const spatial = project.id === 'eme-spatial'
@@ -24,11 +23,10 @@ function ProjectCover({ project }: { project: DirectoryProject }) {
 }
 
 function ProjectRow({ project }: { project: DirectoryProject }) {
-  const Icon = projectIcons[project.id as keyof typeof projectIcons] ?? Box
   return (
     <a className="mf-directory-row" href={project.href}>
       <span className="mf-project-mark" data-project={project.id}>
-        {project.logo ? <Image src={project.logo} width={44} height={44} alt="" /> : <Icon size={23} aria-hidden="true" />}
+        <Image src={project.logo} width={44} height={44} alt="" />
       </span>
       <div><h3>{project.name}</h3><p>{project.summary}</p>
         {project.status && <small>{project.status}</small>}

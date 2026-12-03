@@ -4,7 +4,7 @@ import Image from 'next/image'
 import { Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
-export function HeroArtwork() {
+export function HeroArtwork({ src = '/editorial/prisma-mf.webp' }: { src?: string }) {
   const [paused, setPaused] = useState(false)
   const plane = useRef<HTMLDivElement>(null)
   const artwork = useRef<HTMLDivElement>(null)
@@ -37,7 +37,7 @@ export function HeroArtwork() {
         plane.current?.style.setProperty('--drift-y', ((event.clientY - box.top) / box.height - 0.5) * 12 + 'px')
       }}>
       <div ref={plane} className="mf-artwork-plane">
-        <Image src="/editorial/prisma-mf.webp" width={1320} height={880} priority alt="" className="mf-artwork-image" sizes="(max-width: 760px) 96vw, 55vw" />
+        <Image src={src} width={1320} height={880} priority alt="" className="mf-artwork-image" sizes="(max-width: 760px) 96vw, 55vw" />
       </div>
       <button type="button" className="mf-artwork-control" aria-label={paused ? 'Retomar animação da escultura' : 'Pausar animação da escultura'} onClick={() => { resetPosition(); setPaused(!paused) }}>
         {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}

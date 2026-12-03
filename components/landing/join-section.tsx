@@ -14,7 +14,7 @@ export function JoinSection() {
           <p className="mf-kicker"><i aria-hidden="true" /> Contato</p>
           <h2 id="join-title">O que podemos<br />criar juntos?</h2>
           <p>Traga sua ideia para o MF Labs. Conte o que quer resolver e para quem.</p>
-          <a className="mf-action-primary" href="/mf-labs">Apresentar meu projeto</a>
+          <a className="mf-action-primary" href="/mf-labs#apresentar">Apresentar meu projeto</a>
         </div>
         <div className="mf-contact-list">
           {opportunities.map(item => <a key={item.href} href={item.href}><div><h3>{item.title}</h3><p>{item.description}</p></div><ChevronRight size={23} aria-hidden="true" /></a>)}
