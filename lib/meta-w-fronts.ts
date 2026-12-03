@@ -32,6 +32,12 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
+    id: 'eme-spatial', name: 'EME Spatial (visita 3D)', state: 'live', url: 'https://www.emespatial.com', readiness: 60,
+    missing: 'O produto existe e tem um caso entregue, a visita 3D das duas casas da Bernardi & Feliciano, que está em uso e não deve ser alterada. Falta vender: nenhuma proposta foi enviada e o preço do piloto, de R$ 18 mil a R$ 45 mil por empreendimento com R$ 990 por mês depois, é só uma sugestão ainda não testada com cliente. Desde 03/12 as 45 incorporadoras de Vacaria estão na mesa do Faro com a mensagem de abertura pronta. As 41 empresas da pesquisa regional (Caxias, Farroupilha, Passo Fundo, Gramado e Lages) ainda não entraram na mesa.',
+    next: 'Chamar as incorporadoras de Vacaria pelo Faro e confirmar o preço do piloto na primeira conversa.',
+    waitsOnOwner: true,
+  },
+  {
     id: 'helpu-local', name: 'Helpu Local', state: 'live', url: 'https://helpulocal.com', readiness: 80,
     missing: 'Assinatura (R$ 89,90 por mês, com 60 dias grátis) e envio de e-mail estão prontos no código e testados com simulação. Faltam as contas no Stripe e no Resend, os registros de DNS e as chaves na Vercel. Os termos de uso aguardam os dados da empresa. Ligado ao painel do Grupo MF desde 02/12, com contas, anunciantes, visitas e cliques no WhatsApp.',
     next: 'Criar as contas do Stripe e do Resend e seguir o passo a passo do README.',
