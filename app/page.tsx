@@ -9,10 +9,8 @@ import { OverviewPageClient } from '@/components/overview-page-client'
 import { ProductsSection } from '@/components/landing/products-section'
 import { PartnerProjectSection } from '@/components/landing/partner-project-section'
 import { Sidebar } from '@/components/sidebar'
-import { SiteFooter } from '@/components/landing/site-footer'
-import { SiteHeader } from '@/components/landing/site-header'
+import { EditorialPage } from '@/components/landing/editorial-page'
 import { TodayBoard } from '@/components/today/today-board'
-import './home.css'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getDashboardOverview } from '@/lib/mf-control/overview'
@@ -49,17 +47,13 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="mf-public mf-home min-h-screen font-sans">
-      <SiteHeader />
-      <main id="conteudo">
-        <HeroSection />
-        <ProductsSection />
-        <LabsSection />
-        <PartnerProjectSection />
-        <FounderSection />
-        <JoinSection />
-      </main>
-      <SiteFooter />
-    </div>
+    <EditorialPage>
+      <HeroSection />
+      <ProductsSection />
+      <LabsSection />
+      <PartnerProjectSection />
+      <FounderSection />
+      <JoinSection />
+    </EditorialPage>
   )
 }

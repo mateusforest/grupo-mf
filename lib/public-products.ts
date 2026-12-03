@@ -14,6 +14,8 @@ export interface PublicProduct {
   capabilities: ProductCapability[]
   externalUrl?: string
   inDevelopment?: boolean
+  status?: string
+  labSummary?: string
   /** Arquivo para baixar direto da página, no lugar da conversa pelo WhatsApp. */
   download?: { href: string; label: string; note: string }
   /** Aviso mostrado logo abaixo da apresentação, para não prometer além do que o produto entrega. */
@@ -71,6 +73,8 @@ export const publicProducts: PublicProduct[] = [
   },
   {
     id: 'cos',
+    labSummary: 'Um sistema conversacional para organizar o trabalho das equipes.',
+    status: 'Em desenvolvimento',
     inDevelopment: true,
     name: 'COS',
     category: 'Inteligência operacional',
@@ -253,6 +257,8 @@ export const publicProducts: PublicProduct[] = [
   },
   {
     id: 'escudo-mf',
+    labSummary: 'Um diagnóstico de segurança do Windows 11, explicado em português.',
+    status: 'Versão inicial disponível',
     inDevelopment: true,
     name: 'Escudo MF',
     category: 'Segurança do computador',
@@ -291,6 +297,8 @@ export const publicProducts: PublicProduct[] = [
   },
   {
     id: 'ventra',
+    labSummary: 'Uma coluna eólica residencial que explora a relação entre vento e design.',
+    status: 'Conceito em estudo',
     inDevelopment: true,
     name: 'Ventra',
     category: 'Energia e design',
@@ -321,6 +329,73 @@ export const publicProducts: PublicProduct[] = [
     ],
     notice:
       'Conceito em estudo, ainda sem protótipo construído. Os números são estimativas de modelo, não medições, e a Ventra não foi pensada para reduzir a conta de luz.',
+  },
+  {
+    id: 'faro',
+    name: 'Faro',
+    category: 'Operação comercial',
+    status: 'Acesso com conta',
+    logo: '/logos/faro.webp',
+    externalUrl: '/faro',
+    description: 'Mesa comercial para acompanhar oportunidades e próximos contatos.',
+    headline: 'Cada negociação com um próximo passo.',
+    introduction: 'O Faro reúne a oferta da empresa, os interessados que aceitaram contato e o histórico de cada negociação em uma mesa comercial.',
+    audience: 'Equipes que acompanham oportunidades de venda.',
+    capabilities: [
+      { title: 'Definir a oferta', description: 'Registre o que a empresa oferece e quem procura esse produto ou serviço.' },
+      { title: 'Acompanhar negócios', description: 'Organize os interessados pelo estágio da conversa, do primeiro sinal à proposta.' },
+      { title: 'Planejar o retorno', description: 'Anote a próxima ação de cada negociação e a data do contato.' },
+    ],
+  },
+  {
+    id: 'trato',
+    name: 'Trato',
+    category: 'Intermediação de vendas',
+    status: 'Em desenvolvimento',
+    logo: '/logos/trato.webp',
+    externalUrl: '/trato',
+    description: 'Catálogo de anúncios e convites para intermediar vendas.',
+    headline: 'Um anúncio começa com um acordo.',
+    introduction: 'O Trato aproxima quem tem algo para vender de quem vai intermediar a venda. O vendedor prepara o anúncio e convida o proprietário a revisar a oferta.',
+    audience: 'Proprietários e profissionais que trabalham com intermediação de vendas.',
+    capabilities: [
+      { title: 'Preparar', description: 'Monte o anúncio na área do vendedor.' },
+      { title: 'Convidar', description: 'Compartilhe o convite para o proprietário revisar os termos.' },
+      { title: 'Explorar', description: 'Consulte as ofertas publicadas no catálogo.' },
+    ],
+  },
+  {
+    id: 'pomar',
+    name: 'Pomar',
+    category: 'Tecnologia no campo',
+    status: 'Piloto',
+    logo: '/logos/pomar.webp',
+    externalUrl: 'https://eme-spatial-pomar.vercel.app/',
+    description: 'Talhões, imagens de satélite e vistorias de campo.',
+    headline: 'Do mapa à vistoria de campo.',
+    introduction: 'O piloto do Pomar reúne a delimitação de talhões, a comparação de imagens Sentinel-2 e as observações feitas durante a vistoria.',
+    audience: 'Produtores e técnicos que acompanham áreas de cultivo.',
+    capabilities: [
+      { title: 'Marcar o talhão', description: 'Delimite a área de interesse com GPS.' },
+      { title: 'Comparar imagens', description: 'Observe a área em imagens de satélite de diferentes datas.' },
+      { title: 'Levar ao campo', description: 'Use o mapa para orientar a vistoria do talhão.' },
+    ],
+  },
+  {
+    id: 'zupresa',
+    name: 'Zupresa',
+    category: 'Experiência interativa',
+    logo: '/logos/zupresa.webp',
+    externalUrl: 'https://zupresa.higgsfield.app',
+    description: 'Uma mensagem vira um jogo de desafios para compartilhar.',
+    headline: 'Uma surpresa que se revela jogando.',
+    introduction: 'Com o Zupresa, você prepara uma mensagem e cria até três desafios. Quem recebe o link joga e descobre a surpresa no final.',
+    audience: 'Pessoas que querem contar uma novidade ou preparar uma surpresa pessoal.',
+    capabilities: [
+      { title: 'Escrever', description: 'Escolha a mensagem que será revelada no final.' },
+      { title: 'Criar desafios', description: 'Prepare as perguntas que levam à surpresa.' },
+      { title: 'Compartilhar', description: 'Envie o link do jogo pelo WhatsApp.' },
+    ],
   },
 ]
 
