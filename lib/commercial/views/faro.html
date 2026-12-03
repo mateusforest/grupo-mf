@@ -142,7 +142,7 @@ function render(){
     case 'condicoes': content=editor('Condições de venda','Registre as condições reais quando estiverem decididas. Campos vazios ficam pendentes.', '<div class="cols">'+formField('Preço de referência (R$)','price','number')+formField('Desconto máximo (%)','discount','number','Use zero para preço fixo.')+'</div>'+formField('Condições de pagamento','payment')+formField('Prazo de entrega','delivery'));break;
     case 'canal': {
       const channels=['A definir','WhatsApp via Atenda','E-mail','Telefone'];
-      content=editor('Canal e responsável','Planeje por onde a conversa acontecerá e quem decide as exceções.', '<label>Canal previsto<select name="channel">'+channels.map(c=>'<option '+(plan.channel===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+formField('Responsável por condições fora da regra','handoff'));break;
+      content=editor('Canal e responsável','Planeje por onde a conversa acontecerá e quem decide as exceções.', '<label>Canal previsto<select name="channel">'+channels.map(c=>'<option '+(plan.channel===c?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+formField('Responsável por condições fora da regra','handoff')+formField('Mensagem de abertura no WhatsApp','opening','textarea','Use {nome} onde entra o nome da empresa. Em branco, o Faro usa a mensagem padrão da oferta.'));break;
     }
     case 'fluxo': {
       const legacy=Array.isArray(previous.leads)?previous.leads.filter(l=>l && (l.origin!=='Exemplo fictício' || l.stage!=='radar')):[];
@@ -173,13 +173,33 @@ function render(){
 
 render();
 
-};</script><script>const intakeLabels={pending:'Em triagem',converted:'Na carteira',archived:'Arquivadas'};
+};</script><script>/*wa:start*/
+// Primeiro contato pelo WhatsApp de quem opera a mesa: o Faro só abre a conversa com a mensagem pronta.
+const waOpenings={
+ 'eme spatial':'Olá! Falo com a {nome}? Sou o Mateus, do Grupo MF, aqui de Vacaria. Fizemos uma visita 3D de duas casas que o comprador abre no celular e vê até onde bate o sol às 17h. Posso mostrar em 10 minutos como ficaria um empreendimento de vocês?',
+ 'eme select':'Olá! Falo com a {nome}? Aqui é o Mateus, da EME Select. Estamos captando imóveis e lançamentos acima de R$ 800 mil para clientes que já procuram na região. Cada imóvel ganha página com visita 3D e atendimento no WhatsApp a qualquer hora. Tem alguma unidade que vocês queiram acelerar a venda?',
+ 'atenda':'Olá! Falo com a {nome}? Sou o Mateus, de Vacaria. Fizemos um atendente no WhatsApp que responde os clientes na hora e mostra para a equipe quem está esperando. Posso mostrar ele respondendo ao vivo em 15 minutos?'
+};
+function waPhone(contact){
+  const m=String(contact||'').match(/(?:\+?55[\s.-]*)?\(?\d{2}\)?[\s.-]*9?[\s.-]*\d{4}[\s.-]*\d{4}/);if(!m)return '';
+  const d=m[0].replace(/\D/g,'');return d.length<12?'55'+d:d;
+}
+function waOpening(c,name){
+  const text=String(c.plan?.opening||'').trim()||waOpenings[String(c.name||'').trim().toLowerCase()]||'Olá! Falo com a {nome}? Aqui é do Grupo MF. Posso mostrar em 10 minutos como funciona '+(c.plan?.name||c.name)+'?';
+  return text.split('{nome}').join(String(name||'').trim());
+}
+function waUrl(c,name,contact){const p=waPhone(contact);return p?'https://wa.me/'+p+'?text='+encodeURIComponent(waOpening(c,name)):''}
+const waLink=(c,name,contact,action,cl='button')=>{const u=waUrl(c,name,contact);return u?'<a class="'+cl+'" href="'+esc(u)+'" target="_blank" rel="noopener" data-action="'+action+'">Chamar no WhatsApp</a>':''};
+const waEvent=()=>({date:today(),note:'WhatsApp aberto com a mensagem de abertura.'});
+const waDue=()=>new Date(Date.now()+2*864e5).toLocaleDateString('sv-SE');
+/*wa:end*/
+const intakeLabels={pending:'Em triagem',converted:'Na carteira',archived:'Arquivadas'};
 let intakeFilter='pending';
 function inboxView(c){
   const items=c.inbox||[],visible=items.filter(i=>i.status===intakeFilter).slice().reverse();
   return head('Caixa de entrada',esc(c.name),btn('lead:new','Registrar entrada','primary'))+
     '<div class="tabs" aria-label="Filtrar entradas">'+Object.entries(intakeLabels).map(([k,v])=>'<button data-action="lead:filter:'+k+'" aria-pressed="'+(intakeFilter===k)+'" '+(intakeFilter===k?'aria-current="true"':'')+'>'+v+' · '+items.filter(i=>i.status===k).length+'</button>').join('')+'</div>'+
-    '<div class="split"><section class="entries">'+(visible.length?visible.map(i=>'<div class="intakeRow"><div class="sectionHead"><div><small>'+esc(i.origin)+' · '+esc(date(i.created))+'</small><h3>'+esc(i.name)+'</h3></div></div><p>'+esc(i.signal)+'</p><small>'+esc(i.contact)+'</small>'+(i.consent?'<p><small>'+esc(i.consent)+'</small></p>':'')+'<div class="actions">'+(i.status==='pending'?btn('lead:convert:'+i.id,'Criar negociação','primary')+btn('lead:archive:'+i.id,'Arquivar'):i.status==='converted'?link('ficha/'+i.dealId,'Abrir negociação'):btn('lead:restore:'+i.id,'Voltar à triagem'))+'</div></div>').join(''):'<div class="empty"><strong>'+({pending:'Triagem em dia',converted:'Nenhuma entrada convertida',archived:'Nenhuma entrada arquivada'})[intakeFilter]+'</strong>Os registros desta etapa aparecem aqui.</div>')+'</section>'+
+    '<div class="split"><section class="entries">'+(visible.length?visible.map(i=>'<div class="intakeRow"><div class="sectionHead"><div><small>'+esc(i.origin)+' · '+esc(date(i.created))+'</small><h3>'+esc(i.name)+'</h3></div></div><p>'+esc(i.signal)+'</p><small>'+esc(i.contact)+'</small>'+(i.consent?'<p><small>'+esc(i.consent)+'</small></p>':'')+'<div class="actions">'+(i.status==='pending'?btn('lead:convert:'+i.id,'Criar negociação','primary')+waLink(c,i.name,i.contact,'lead:whats:'+i.id)+btn('lead:archive:'+i.id,'Arquivar'):i.status==='converted'?link('ficha/'+i.dealId,'Abrir negociação'):btn('lead:restore:'+i.id,'Voltar à triagem'))+'</div></div>').join(''):'<div class="empty"><strong>'+({pending:'Triagem em dia',converted:'Nenhuma entrada convertida',archived:'Nenhuma entrada arquivada'})[intakeFilter]+'</strong>Os registros desta etapa aparecem aqui.</div>')+'</section>'+
     '<aside class="panel"><h2>Receber interessados</h2><p class="muted">'+(mode==='node'&&!demo?'Abra o formulário da campanha para receber solicitações direto nesta caixa.':'Registre indicações e pedidos já recebidos.')+'</p><div class="actions">'+(mode==='node'&&!demo?btn('lead:form','Configurar formulário'):'')+btn('lead:refresh','Atualizar caixa')+'</div></aside></div>';
 }
 async function configureIntake(c){
@@ -213,12 +233,18 @@ async function intakeAction(action,c){
         intakeFilter='pending';
       });return;
   }
-  if(!['convert','archive','restore'].includes(type))return;
+  if(!['convert','whats','archive','restore'].includes(type))return;
   let target;
   await change(s=>{
     const b=s.companies.find(x=>x.id===c.id),i=b.inbox?.find(x=>x.id===id);
     if(!i)throw Error('Entrada indisponível.');
-    if(type==='convert'){
+    if(type==='whats'){
+      if(i.status!=='pending')return;
+      if(b.deals.length>=1200)throw Error('Limite de negociações da empresa atingido.');
+      const d=newDeal({name:i.name,contact:i.contact,origin:i.origin,stage:'conversation',next:'Retornar se não houver resposta',due:waDue(),
+        events:[{date:today(),note:'Entrada recebida em '+date(i.created)+'. '+i.signal+(i.consent?' · '+i.consent:'')},waEvent()]});
+      b.deals.push(d);i.status='converted';i.dealId=d.id;
+    }else if(type==='convert'){
       if(i.status!=='pending')throw Error('Esta entrada já foi processada.');
       if(b.deals.length>=1200)throw Error('Limite de negociações da empresa atingido.');
       const d=newDeal({name:i.name,contact:i.contact,origin:i.origin,stage:'signal',next:'Qualificar a solicitação',
@@ -324,7 +350,7 @@ function pipeline(c){
 }
 function dossier(c,d){
   if(!d)return head('Ficha indisponível','Confira a empresa selecionada.',link('carteira','Voltar à carteira'));
-  return head(esc(d.name),stageNames[d.stage]+' · '+esc(c.name),btn('editDeal','Atualizar ficha','primary'))+'<div class="statgrid">'+[['Valor do negócio',d.amount],['Recebido',d.paid],['Saldo do aceite',d.stage==='accepted'?d.amount-d.paid:0]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+fmt(v)+'</strong></div>').join('')+'</div><div class="split"><section class="panel"><h2>Histórico</h2>'+[...d.events].reverse().map(ev=>'<div class="entryTime"><time>'+date(ev.date)+'</time>'+esc(ev.note)+'</div>').join('')+'<div class="actions">'+btn('note','Adicionar nota')+(['proposal','accepted'].includes(d.stage)?btn('proposal','Ver proposta'):'')+(d.stage==='accepted'&&d.paid<d.amount?btn('payment','Registrar recebimento'):'')+'</div></section><aside class="panel"><h2>Próxima ação</h2><p>'+esc(d.next||'A definir')+'</p><small>'+date(d.due)+'</small><div class="labelPair"><small>Contato</small>'+esc(d.contact||'A definir')+'</div><div class="labelPair"><small>Origem</small>'+esc(d.origin||'A definir')+'</div></aside></div>';
+  return head(esc(d.name),stageNames[d.stage]+' · '+esc(c.name),btn('editDeal','Atualizar ficha','primary'))+'<div class="statgrid">'+[['Valor do negócio',d.amount],['Recebido',d.paid],['Saldo do aceite',d.stage==='accepted'?d.amount-d.paid:0]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+fmt(v)+'</strong></div>').join('')+'</div><div class="split"><section class="panel"><h2>Histórico</h2>'+[...d.events].reverse().map(ev=>'<div class="entryTime"><time>'+date(ev.date)+'</time>'+esc(ev.note)+'</div>').join('')+'<div class="actions">'+btn('note','Adicionar nota')+(['proposal','accepted'].includes(d.stage)?btn('proposal','Ver proposta'):'')+(d.stage==='accepted'&&d.paid<d.amount?btn('payment','Registrar recebimento'):'')+'</div></section><aside class="panel"><h2>Próxima ação</h2><p>'+esc(d.next||'A definir')+'</p><small>'+date(d.due)+'</small><div class="labelPair"><small>Contato</small>'+esc(d.contact||'A definir')+'</div>'+(d.stage==='lost'?'':'<div class="actions">'+waLink(c,d.name,d.contact,'whats')+'</div>')+'<div class="labelPair"><small>Origem</small>'+esc(d.origin||'A definir')+'</div></aside></div>';
 }
 function companies(){return head('Empresas','Cada empresa tem sua própria campanha e carteira.',btn('newCompany','Adicionar empresa','primary'))+'<div class="cardStack">'+state.companies.map(c=>'<div class="panel companyCard"><div><h2>'+esc(c.name)+'</h2><small>'+c.deals.length+' negociações · '+esc(c.plan.region||'Região a definir')+'</small></div>'+btn('switch:'+c.id,'Abrir mesa')+'</div>').join('')+'</div>'}
 const planningRoutes=['campanhas','campanha','oferta','criterios','condicoes','canal','fluxo','simulacao','teste-radar','negociacoes','radar','inicio'];
@@ -376,6 +402,7 @@ document.addEventListener('click',async e=>{
  const c=current(),d=c?.deals.find(x=>x.id===route().slice(6));
  try{
  if(a.startsWith('lead:')){await intakeAction(a,c);return}
+ if(a==='whats'){if(!d)return;await change(s=>{const t=s.companies.find(x=>x.id===c.id).deals.find(x=>x.id===d.id);if(t.events.length>=500)return;t.events=[...t.events,waEvent()];if(!t.next){t.next='Retornar se não houver resposta';t.due=waDue()}});render();note('Conversa aberta no WhatsApp.');return}
  if(a==='retry'){warn='';await start();return}
  if(a==='demo'){if(!demo){held={state,rev,active};state=sample();demo=true;active=state.companies[0].id;}goto('mesa');return}
  if(a==='endDemo'){({state,rev,active}=held);held=null;demo=false;goto('apresentacao');return}
