@@ -32,7 +32,7 @@ test('o diretor usa um único parecer por conta e dia e mantém os projetos prio
     '@/lib/mf-control/integrations':{getProjectIntegrations:async()=>[]},
     '@/lib/central/providers':{listProviders:async()=>[{configured:true,model:'test'}],resolveProviderCredential:async()=>'fixture',
       requestProviderText:async(_,__,instructions,prompt)=>{calls++;assert.deepEqual(JSON.parse(prompt).rows.map(row=>row.slug),
-        ['agenda','central-de-trading','editormf','eme','eme-select','eme-spatial','helpu-local','spatial-ai','travelpro']);return 'Parecer de teste'}},
+        portfolio.featuredIds);return 'Parecer de teste'}},
     '@/lib/meta-w':{todayInSaoPaulo:()=>'2026-12-01'},'@/lib/trading/bridge':{},
   })
   await assert.rejects(director.runDirector('outra-conta'))

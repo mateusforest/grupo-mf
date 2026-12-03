@@ -64,7 +64,7 @@ export function DashboardNavList({ showPersonalGoal, rail = false, onNavigate }:
         {sections.map((section) => {
           const hasActive = section.items.some((item) => isNavItemActive(pathname, item.href))
           const open = !section.collapsible || hasActive || openSections[section.id]
-          const listId = 'nav-' + section.id
+          const listId = (rail ? 'rail-' : 'drawer-') + section.id
 
           return (
             <div key={section.id} className="flex flex-col gap-0.5">

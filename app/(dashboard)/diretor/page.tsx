@@ -34,9 +34,10 @@ export default async function DirectorPage({ searchParams }: { searchParams: Pro
   return <div className="mf-workspace">
     <header><h1 className="mf-workspace-title">Dot · Diretor IA</h1><p className="text-muted-foreground">Operação dos projetos prioritários do Grupo MF</p></header>
     {loginIssue && <p role="alert" className="rounded-md border p-3">{loginIssue}</p>}
-    <section className="rounded-xl bg-sidebar p-5 text-white"><h2 className="text-lg font-semibold">Entrada da BMW M3 CS · 25/12/2026</h2>
-      <p className="mt-2">{money(board.goal.balanceCents)} de {money(board.goal.targetCents)} · Faltam {money(board.goal.gapCents)}</p>
-      <progress aria-label="Entrada reservada" className="my-3 block h-2 w-full accent-[#a9e4f7]" value={board.goal.progress} max={100}/>
+    <section className="portal-goal"><h2 className="text-lg font-semibold">Entrada da BMW M3 CS · 25/12/2026</h2>
+      <p className="portal-goal-amount"><strong>{money(board.goal.balanceCents)}</strong> de {money(board.goal.targetCents)}</p>
+      <p>Faltam {money(board.goal.gapCents)}</p>
+      <progress aria-label="Entrada reservada" className="my-3 block h-2 w-full" value={board.goal.progress} max={100}/>
       <Link href="/meta-w" className="text-sm underline">Conferir saldo e oportunidades</Link></section>
     {selected && briefing && canOperate && <section id="operacao" className="space-y-3 rounded-xl border bg-card p-5">
       <nav aria-label="Projeto da operação" className="flex flex-wrap gap-2">{board.rows.filter(row => row.inPortfolio).map(row =>

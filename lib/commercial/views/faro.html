@@ -5,6 +5,17 @@
 .quotePrint{padding:16px 0}.quotePrint h2{margin:8px 0}.quotePrint .labelPair{padding:8px 0;border-bottom:1px solid var(--line)}summary{cursor:pointer;min-height:44px;padding:10px 0}@media print{body:has(.quotePrint)>:not(dialog){display:none}dialog:has(.quotePrint){position:static;width:100%;max-height:none;border:0;padding:12mm}dialog:has(.quotePrint) button,dialog:has(.quotePrint) .modalHead{display:none}dialog::backdrop{background:white}}
 
 .intakeRow{padding:20px}.intakeRow+.intakeRow{border-top:1px solid var(--line)}.intakeRow p{margin:6px 0}.intakeRow .sectionHead{margin-bottom:6px}.intakeRow .actions{margin-top:10px}
+
+:root { --ink:#11151c; --sub:#505a6a; --line:#d7dce4; --paper:#f7f8fb; --night:#090c12; --brand:#1847dc; }
+.side { background:#090c12; }
+.side nav a,.foot a,.navIcon { color:#d8dfec; }
+.side nav a[aria-current="page"],.side nav a:hover,.foot a:hover { background:#223d94; }
+.top { background:#fff; }
+.mast,.hero { background:linear-gradient(115deg,#090c12 45%,#1d2d63); }
+.mast .over,.hero .over,.pitch>.over { color:#bdccff; }
+.mast p,.hero p,.pitch>p,.features p { color:#d5dcea; }
+.tabs [aria-current] { background:#e9edfc; color:#213d92; }
+h1,.stat strong { font-weight:480; }
 </style></head><body>
 <a class="skip" href="#main">Ir ao conteúdo</a><div id="root"></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="modalHead"><h2 id="dialogTitle"></h2><button type="button" id="dismiss" aria-label="Fechar janela">Fechar</button></div><div id="dialogBody"></div></dialog>

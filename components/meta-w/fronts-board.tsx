@@ -37,7 +37,7 @@ export function FrontsBoard() {
               <h3>{front.url
                 ? <a className={s.frontLink} href={front.url} target="_blank" rel="noreferrer">{front.name} <ArrowUpRight size={13} aria-hidden /><span className={s.srOnly}> (abre em nova aba)</span></a>
                 : front.name}</h3>
-              <p>{front.missing}</p>
+              <details className={s.frontDetails}><summary>Ver situação</summary><p>{front.missing}</p></details>
               <p className={s.frontNext}><b>Próximo passo.</b> {front.next}</p>
             </div>
             <div className={s.recordSide}>

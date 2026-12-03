@@ -1,19 +1,19 @@
-.team { display: grid; gap: 16px; scroll-margin-top: 20px; }
+.team { --text: #11151c; --muted: #505a6a; --accent: #1847dc; --edge: #d7dce4; --surface: white; color: var(--text); display: grid; gap: 16px; scroll-margin-top: 20px; }
 .header, .historyHead, .runHead, .actionRow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
 .header { align-items: flex-start; }
 .header h2, .historyHead h3 { margin: 0; }
 .kicker { display: inline-flex; align-items: center; gap: 6px; color: var(--accent); font-size: .75rem; font-weight: 610; }
 .form { display: grid; gap: 10px; }
 .form label { display: grid; gap: 5px; font-size: .83rem; font-weight: 580; color: var(--text); }
-.form textarea { display: block; width: 100%; min-height: 75px; resize: vertical; border: 1px solid #c2d9e3; border-radius: 7px; color: var(--text); background: #fff; padding: 9px 11px; font: inherit; font-weight: 420; line-height: 1.5; }
-.form textarea::placeholder { color: #496577; }
+.form textarea { display: block; width: 100%; min-height: 75px; resize: vertical; border: 1px solid #d7dce4; border-radius: 7px; color: var(--text); background: #fff; padding: 9px 11px; font: inherit; font-weight: 420; line-height: 1.5; }
+.form textarea::placeholder { color: #505a6a; }
 .actionRow { justify-content: flex-start; align-items: flex-start; }
 .actionRow button { flex-shrink: 0; max-width: 100%; }
 .actionRow p { flex: 1 1 230px; }
 .availability { padding: 10px 13px; border: 1px solid #56503a; border-radius: 7px; background: #fff5df; color: #884f0c; font-size: .83rem; line-height: 1.5; }
 .availability a { color: #884f0c; text-decoration: underline; text-underline-offset: 3px; font-weight: 580; }
 .steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
-.step { display: grid; align-content: start; min-width: 0; gap: 4px; border-top: 2px solid #c2d9e3; background: var(--ice-mist); border-radius: 0 0 5px 5px; padding: 9px 11px; }
+.step { display: grid; align-content: start; min-width: 0; gap: 4px; border-top: 2px solid #d7dce4; background: var(--ice-mist); border-radius: 0 0 5px 5px; padding: 9px 11px; }
 .step strong { font-size: .82rem; font-weight: 595; }
 .step p { color: var(--muted); font-size: .75rem; line-height: 1.45; }
 .step small { display: block; margin-top: 3px; color: var(--ice-deep); font-size: .7rem; line-height: 1.45; }
@@ -40,5 +40,11 @@
 .vault { scroll-margin-top: 20px; }
 @media (max-width: 740px) {
   .steps { grid-template-columns: 1fr; gap: 5px; }
-  .step { grid-template-columns: minmax(88px, .55fr) minmax(0, 1fr); border-top: 0; border-left: 2px solid #c2d9e3; gap: 8px; border-radius: 0 5px 5px 0; }
+  .step { grid-template-columns: minmax(88px, .55fr) minmax(0, 1fr); border-top: 0; border-left: 2px solid #d7dce4; gap: 8px; border-radius: 0 5px 5px 0; }
 }
+
+.result .text { max-width: 90ch; line-height: 1.68; }
+.team .step { padding: 14px; }
+.header h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 525; }
+.header p { margin-top: 6px; }
+.team .history { padding-top: 20px; }

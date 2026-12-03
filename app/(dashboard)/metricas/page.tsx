@@ -16,7 +16,7 @@ export default async function MetricsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-emerald-400">
+          <p className="text-xs uppercase tracking-widest text-emerald-800">
             Grupo MF · Fontes verificadas
           </p>
           <h1 className="mt-2 text-3xl font-semibold">
@@ -69,7 +69,7 @@ export default async function MetricsPage() {
                   </p>
                 </div>
                 <span
-                  className={`h-fit rounded-full px-2 py-1 text-xs ${!stale && p.health?.status === 'online' ? 'bg-emerald-500/15 text-emerald-400' : 'bg-amber-500/15 text-amber-400'}`}
+                  className={`h-fit rounded-full px-2 py-1 text-xs ${!stale && p.health?.status === 'online' ? 'bg-emerald-500/15 text-emerald-800' : 'bg-amber-500/15 text-amber-800'}`}
                 >
                   {stale
                     ? 'Verificação antiga'
@@ -139,7 +139,7 @@ export default async function MetricsPage() {
               )}
               {p.id && (
                 <Link
-                  className="mt-4 inline-block text-sm text-emerald-400"
+                  className="mt-4 inline-block text-sm text-emerald-800"
                   href={`/produtos/${p.id}`}
                 >
                   Abrir produto →

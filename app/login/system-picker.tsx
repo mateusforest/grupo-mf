@@ -3,10 +3,8 @@ import { LOGIN_SYSTEMS, PRODUCT_SHORTCUTS, type LoginSystem } from './systems'
 import styles from './login.module.css'
 
 function Mark({ system }: { system: LoginSystem }) {
-  if (system.id === 'control-center') {
-    return <span className={styles.systemMark + ' ' + styles.markGroup} aria-hidden="true"><img src="/mf-logo.png" alt="" /></span>
-  }
-  return <span className={styles.systemMark + ' ' + (system.id === 'faro' ? styles.markFaro : styles.markTrato)} aria-hidden="true">{system.name[0]}</span>
+  const src = system.id === 'control-center' ? '/brand/grupo-mf-symbol.webp' : '/logos/' + system.id + '.webp'
+  return <span className={styles.systemMark} aria-hidden="true"><img src={src} alt="" width={28} height={28} /></span>
 }
 
 export function SystemPicker({ selected }: { selected: LoginSystem['id'] }) {

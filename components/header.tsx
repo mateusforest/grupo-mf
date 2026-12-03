@@ -1,7 +1,9 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { getDashboardSections, settingsNavItem } from './dashboard-navigation'
 import { Search, Bell, Menu, X, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -31,6 +33,24 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
 
+  const [query, setQuery] = useState('')
+  const search = useRef<HTMLInputElement>(null)
+  const sections = getDashboardSections(showPersonalGoal)
+  const normalized = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  const matches = [...sections.flatMap(section => section.items), settingsNavItem]
+    .filter(item => normalized(item.name).includes(normalized(query)))
+
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        search.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', shortcut)
+    return () => window.removeEventListener('keydown', shortcut)
+  }, [])
+
   async function handleLogout() {
     setLogoutLoading(true)
 
@@ -45,12 +65,12 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:px-6">
+      <header className="portal-toolbar sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:px-6">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden">
               {mobileMenuOpen ? <X className="size-5" /> : <Menu className="size-5" />}
-              <span className="sr-only">Toggle menu</span>
+              <span className="sr-only">Abrir navegação</span>
             </Button>
           </SheetTrigger>
           <SheetContent side="left" className="w-60 p-0">
@@ -59,15 +79,27 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
         </Sheet>
 
         <div className="flex flex-1 justify-center">
-          <div className="relative w-full max-w-xl">
+          <div className="relative w-full max-w-xl" onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setQuery('')
+          }} onKeyDown={event => {
+            if (event.key === 'Escape') { setQuery(''); search.current?.focus() }
+          }}>
             <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Buscar produtos, clientes, métricas..."
+              aria-label="Buscar no portal"
+              placeholder="Buscar tela do portal"
+              ref={search} value={query} onChange={event => setQuery(event.target.value)}
               className="h-9 rounded-lg border-border bg-muted/60 pl-9 text-sm shadow-none transition-colors focus-visible:bg-card focus-visible:ring-0"
             />
             <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 items-center gap-0.5 rounded border border-border bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground sm:flex">
               ⌘K
             </kbd>
+            {query.trim() && <div className="portal-search-results">
+              {matches.length ? matches.map(item => <Link key={item.href} href={item.href}
+                target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined}
+                onClick={() => setQuery('')}><item.icon size={16} aria-hidden />{item.name}</Link>)
+                : <p role="status">Nenhuma tela encontrada.</p>}
+            </div>}
           </div>
         </div>
 
@@ -83,6 +115,7 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
           <Button
             onClick={() => setCosModalOpen(true)}
             size="icon"
+            aria-label="Abrir no COS"
             className="size-9 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 sm:hidden"
           >
             <Sparkles className="size-4" />
