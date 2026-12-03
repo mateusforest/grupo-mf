@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { getDashboardProductById } from '@/lib/mf-control/products'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { readCentral } from '@/lib/central/server'
-import { canUseCommercialCenter, canUseTeamApi } from '@/lib/company/owner'
+import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { describeFinanceSource } from '@/lib/mf-control/finance-source'
 import { FinanceSourceStatus } from '@/components/finance/finance-source-status'
@@ -63,7 +63,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         </dl>
         <div className="mt-4 flex flex-wrap gap-4 text-sm font-medium underline">
           <Link href={'/clientes?projeto=' + project.id + '#prospeccao'}>Trabalhar contatos</Link>
-          {canUseTeamApi(user?.id) && <Link href={'/empresa/equipe?projeto=' + project.id}>Abrir projeto com Claude e Codex</Link>}
           <Link href={'/central?projeto=' + project.id}>Editar ficha comercial</Link>
         </div>
       </section>}

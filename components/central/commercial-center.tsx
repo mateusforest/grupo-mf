@@ -262,7 +262,7 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
           <div className={s.sidebar}>
             <label className={s.selectLabel}>Filtrar carteira<select className={s.filterSelect} aria-label="Filtrar carteira" value={filter} onChange={event => setFilter(event.target.value as typeof filter)}>
               <option value="all">Todos os projetos ({state.projects.length})</option>
-              <option value="trading">Mesas de trade ({state.projects.filter(item => item.kind === 'trading').length})</option>
+              {state.projects.some(item => item.kind === 'trading') && <option value="trading">Mesas de trade ({state.projects.filter(item => item.kind === 'trading').length})</option>}
               {(Object.keys(readinessLabel) as Readiness[]).map(key => <option key={key} value={key}>{readinessLabel[key]} ({state.projects.filter(item => item.readiness === key).length})</option>)}
             </select></label>
             <ul className={s.projectList} aria-label="Projetos">{active.map(project => <li key={project.id}>

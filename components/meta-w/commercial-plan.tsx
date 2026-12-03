@@ -63,7 +63,7 @@ export function CommercialPlan({ today, gap, opportunities }: {
               href={offer.id === 'atenda' ? '/produtos/atenda' : '/central?projeto=' + offer.id}>Abrir ficha</Link></dd>
           </div>)}
         </dl>
-        <p className={s.note}>Agenda, EME, Helpu Local, Spatial AI, TravelPro e Central Trading entram na agenda comercial se houver comprador identificado, entrega demonstrável e data viável de pagamento.</p>
+        <p className={s.note}>EME, Helpu Local, Pingou, Pomar e TravelPro entram na agenda comercial se houver comprador identificado, entrega demonstrável e data viável de pagamento.</p>
       </details>
       <details className={s.schedule}>
         <summary>Mensagem para abrir a primeira conversa</summary>
