@@ -41,7 +41,7 @@ async function workspace(request: Request) {
       const record = await store.get(key)
       const current = { version: record?.etag ?? '0', data: record?.json() ?? blank() }
       const merged = canUseCommercialCenter(user.id) ? await absorbQueue(store, key, current).catch(() => null) : null
-      return json({ mode: 'mf', ...(merged ?? current) })
+      return json({ mode: 'mf', owner: canUseCommercialCenter(user.id), ...(merged ?? current) })
     }
     if (!isSameOrigin(request)) return json({ error: 'Origem inválida.' },403)
     const raw = await request.text()
