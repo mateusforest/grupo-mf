@@ -1,10 +1,35 @@
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { isSameOrigin } from '@/lib/auth/internal'
+import { randomUUID } from 'node:crypto'
 import { blank, validState } from '@/lib/commercial/faro-data.mjs'
-import { productStore } from '@/lib/commercial/store'
+import { mergeQueue } from '@/lib/commercial/faro-intake.mjs'
+import { canUseCommercialCenter } from '@/lib/company/owner'
+import { productStore, type ProductStore } from '@/lib/commercial/store'
 import { json } from '@/lib/commercial/views'
 
 export const dynamic = 'force-dynamic'
+
+const QUEUE_KEY = 'intake/queue'
+
+// Contatos enviados pelo Editor MF esperam numa fila. Ao abrir o Faro, entram na
+// caixa de interessados. Se algo falhar, a mesa abre como estava e a fila fica.
+async function absorbQueue(store: ProductStore, key: string, current: { version: string, data: unknown }) {
+  const queue = await store.get(QUEUE_KEY)
+  const pending = queue?.json()
+  if (!queue || !pending?.items?.length) return null
+  const result = mergeQueue(current.data, pending, { now: new Date().toISOString(), uid: randomUUID })
+  if (!validState(result.data)) return null
+  let version = current.version
+  if (result.added) {
+    const saved = await store.put(key, JSON.stringify(result.data), { onlyIf: { etagMatches: current.version } })
+    if (!saved) return null
+    version = saved.etag
+  }
+  // Se chegou lote novo no meio do caminho, esta gravação falha e a fila fica inteira:
+  // na próxima abertura, o que já entrou é reconhecido como repetido.
+  await store.put(QUEUE_KEY, JSON.stringify(result.left), { onlyIf: { etagMatches: queue.etag } })
+  return { version, data: result.added ? result.data : current.data }
+}
 
 async function workspace(request: Request) {
   try {
@@ -14,7 +39,9 @@ async function workspace(request: Request) {
     const store = await productStore('faro')
     if (request.method === 'GET') {
       const record = await store.get(key)
-      return json({ mode: 'mf', version: record?.etag ?? '0', data: record?.json() ?? blank() })
+      const current = { version: record?.etag ?? '0', data: record?.json() ?? blank() }
+      const merged = canUseCommercialCenter(user.id) ? await absorbQueue(store, key, current).catch(() => null) : null
+      return json({ mode: 'mf', ...(merged ?? current) })
     }
     if (!isSameOrigin(request)) return json({ error: 'Origem inválida.' },403)
     const raw = await request.text()
