@@ -16,7 +16,7 @@ export type Front = {
 
 // Estado conferido nas pastas, nos repositórios e nos endereços públicos.
 // Ao revisar uma linha, atualize também esta data.
-export const FRONTS_CHECKED_AT = '2026-12-02'
+export const FRONTS_CHECKED_AT = '2026-12-03'
 
 export const FRONTS: Front[] = [
   {
@@ -27,7 +27,7 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'eme-select', name: 'Site novo Select', state: 'live', url: 'https://www.emeselect.com', readiness: 95,
-    missing: 'A experiência editorial com catálogo ao vivo foi publicada direto no main em 02/12 (commit cf67eec), feita fora desta frente. O branch refino/landing-select, com a versão anterior da landing, ficou para trás e não entrou. O site tem cabeçalhos de segurança desde 02/12 e está ligado ao painel do Grupo MF, com visitas, anúncios e lançamentos. A receita reconhecida aparece zerada porque a imobiliária ainda não recebeu honorários.',
+    missing: 'A experiência editorial com catálogo ao vivo foi publicada direto no main em 02/12 (commit cf67eec), feita fora desta frente. O branch refino/landing-select, com a versão anterior da landing, ficou para trás e não entrou. O site tem cabeçalhos de segurança desde 02/12 e está ligado ao painel do Grupo MF, com visitas, anúncios e lançamentos. A receita reconhecida aparece zerada porque a imobiliária ainda não recebeu honorários. Desde 03/12 há 66 imobiliárias de Vacaria na mesa da EME Select no Faro, aguardando o primeiro contato.',
     next: 'Confirmar se o branch refino/landing-select ainda tem algo a aproveitar ou pode ser arquivado.',
     waitsOnOwner: true,
   },
@@ -45,7 +45,7 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'atenda', name: 'Atenda', state: 'live', url: 'https://atendadot.com', readiness: 80,
-    missing: 'A franquia em respostas e os demais itens da versão candidata estão no pull request 36, com 190 testes passando e prévia pronta. Juntar publica em produção e passa a limitar quem usa mais de 3.000 respostas por mês. Termos e privacidade aguardam os dados da empresa. O pareamento com um WhatsApp real não foi testado de ponta a ponta. O Atenda ainda não publica no Instagram. Ligado ao painel do Grupo MF desde 02/12, com contas, empresas, leads, uso do Dot e receita paga de produção, hoje zerada.',
+    missing: 'A franquia em respostas e os demais itens da versão candidata estão no pull request 36, com 190 testes passando e prévia pronta. Juntar publica em produção e passa a limitar quem usa mais de 3.000 respostas por mês. Termos e privacidade aguardam os dados da empresa. O pareamento com um WhatsApp real não foi testado de ponta a ponta. O Atenda ainda não publica no Instagram. Ligado ao painel do Grupo MF desde 02/12, com contas, empresas, leads, uso do Dot e receita paga de produção, hoje zerada. Desde 03/12 há 269 empresas de alto volume de Vacaria na mesa do Atenda no Faro, aguardando o primeiro contato.',
     next: 'Testar a prévia com um Dot real e decidir a junção do pull request 36.',
     waitsOnOwner: true,
   },
@@ -57,9 +57,9 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'editormf', name: 'Editor MF', state: 'local', readiness: 70,
-    missing: 'Gera até 10 posts por vez, com imagem e legenda. Só a marca MSelect está cadastrada, o texto vem do modelo local e não há entrada por lista de títulos. A publicação nas redes depende do Postiz conectado.',
-    next: 'Cadastrar as marcas dos produtos e gerar o primeiro lote para aprovação.',
-    waitsOnOwner: false,
+    missing: 'Gera até 10 posts por vez, com imagem e legenda. Só a marca MSelect está cadastrada, o texto vem do modelo local e não há entrada por lista de títulos. O Postiz não está conectado, então nenhum post aprovado sai sozinho nas redes. A lista de Prospecção tem 7.803 contatos de Vacaria e, desde 03/12, o botão Enviar ao Faro; 380 já foram para as mesas.',
+    next: 'Conectar o Postiz, com endereço e chave, e cadastrar as marcas dos produtos.',
+    waitsOnOwner: true,
   },
   {
     id: 'escudo-mf', name: 'Escudo MF (anti hacker)', state: 'live', url: 'https://www.groupmf.com.br/ecossistema/escudo-mf', readiness: 85,
@@ -74,9 +74,9 @@ export const FRONTS: Front[] = [
     waitsOnOwner: true,
   },
   {
-    id: 'faro', name: 'Faro (vendedor automático)', state: 'live', url: 'https://www.groupmf.com.br/faro', readiness: 30,
-    missing: 'A mesa comercial está no ar no portal do Grupo MF, com login: uma mesa por empresa, com a oferta, os interessados com consentimento, os negócios por etapa (sinal, qualificado, conversa, proposta, aceito) e as próximas ações. Hoje o registro é manual. Faltam a busca de compradores em fontes autorizadas, a conversa pelo Atenda e o fechamento com proposta ou pagamento. Desde 02/12 o login do Control Center tem um seletor que leva direto ao Faro, com a mesma conta do Grupo MF.',
-    next: 'Cadastrar o primeiro pacote do Spatial como oferta e decidir a fonte de compradores.',
+    id: 'faro', name: 'Faro (vendedor automático)', state: 'live', url: 'https://www.groupmf.com.br/faro', readiness: 60,
+    missing: 'A mesa comercial está no ar no portal do Grupo MF: uma mesa por empresa, com a oferta, a caixa de interessados e os negócios por etapa. Desde 03/12 recebe contatos do Editor MF e tem o botão que abre o WhatsApp de quem opera a mesa com a mensagem de abertura pronta. Já estão na mesa 45 incorporadoras (EME Spatial), 66 imobiliárias (EME Select) e 269 empresas (Atenda), todas de Vacaria e ainda sem conversa. O Faro não envia mensagem sozinho. Faltam passar a conversa para o Dot do Atenda e fechar com proposta e cobrança.',
+    next: 'Chamar as 45 incorporadoras da EME Spatial pelo botão do WhatsApp e registrar quem respondeu.',
     waitsOnOwner: true,
   },
   {
