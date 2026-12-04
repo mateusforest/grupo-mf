@@ -43,7 +43,7 @@ test('refusals, failures and malformed reports are never stored as data', async 
   assert.equal((await pullOperationalReport(url, key, parseOperationalReport, reply(200, 'x'.repeat(12_001)))).status, 'invalid')
 })
 
-test('every metric the five product reports send is accepted', () => {
+test('every metric the product reports send is accepted', () => {
   const keys = {
     travelpro: ['companies', 'activeCompanies30d', 'activeAccounts30d', 'financeEntries'],
     atenda: ['accounts', 'newAccounts30d', 'companies', 'activeCompanies30d', 'records', 'leads', 'leads30d', 'aiOutputTokensMonth',
@@ -55,6 +55,7 @@ test('every metric the five product reports send is accepted', () => {
     eme: ['accounts', 'activeAccounts30d', 'newAccounts30d', 'leads', 'leads30d', 'leadsWon', 'properties', 'publishedProperties', 'aiRuns',
       'aiRuns30d', 'activeSubscriptions', 'extraPackagesRevenueCents', 'extraPackagesRevenueMonthCents'],
     pingou: ['alertDevices', 'mercadoPagoLinks'],
+    zupresa: ['paidInvoices', 'recognizedRevenueCents', 'recognizedRevenueMonthCents'],
   }
   for (const [product, list] of Object.entries(keys)) {
     const metrics = Object.fromEntries(list.map((key, i) => [key, i]))

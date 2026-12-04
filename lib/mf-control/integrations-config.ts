@@ -28,6 +28,14 @@ export const INTEGRATED_PROJECTS = [
     note: 'Os dados dos comerciantes ficam no celular. O servidor só conta avisos e conexões.',
     report: 'https://pingou-six.vercel.app/api/grupo-mf/relatorio',
   },
+  {
+    slug: 'zupresa',
+    name: 'Zupresa',
+    url: 'https://zupresa.higgsfield.app/',
+    mode: 'live',
+    note: 'Vendas e receita do Premium pelo Mercado Pago. As surpresas ficam no próprio link, sem servidor.',
+    report: 'https://zupresa.vercel.app/api/grupo-mf/relatorio',
+  },
   { slug: 'central-de-trading', name: 'Central Trading', url: null, mode: 'local', note: 'Sessões, pesquisa e ferramentas da estação de trading.' },
   { slug: 'editormf', name: 'Editor MF', url: null, mode: 'local', note: 'Edição, calendário editorial e captação na estação de marketing.' },
   {
