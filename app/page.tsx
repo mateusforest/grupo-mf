@@ -1,5 +1,4 @@
 import { Suspense } from 'react'
-import { CommercialDashboardCard } from '@/components/central/dashboard-card'
 import { FounderSection } from '@/components/landing/founder-section'
 import { HeroSection } from '@/components/landing/hero-section'
 import { JoinSection } from '@/components/landing/join-section'
@@ -23,11 +22,10 @@ export default async function HomePage() {
       <PortalShell personal={showPersonalGoal} email={user?.email}>
         {showPersonalGoal ? (
           <div className="mf-workspace">
-            <div>
-              <h1 className="mf-workspace-title">Hoje</h1>
-              <p className="mt-1 text-muted-foreground">Quanto falta para a meta, com quem falar e o que está quebrado.</p>
-            </div>
-            <Suspense fallback={null}><CommercialDashboardCard ownerId={user.id} /></Suspense>
+            <header className="desk-heading">
+              <div><p>Control Center</p><h1>Visão do dia</h1></div>
+              <time>{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date())}</time>
+            </header>
             <Suspense fallback={<div className="h-64 animate-pulse rounded-xl border border-border bg-card" aria-hidden="true" />}>
               <TodayBoard ownerId={user.id} />
             </Suspense>

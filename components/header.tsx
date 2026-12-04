@@ -1,9 +1,9 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { getDashboardSections, settingsNavItem } from './dashboard-navigation'
+import { getDashboardSections, isNavItemActive, settingsNavItem } from './dashboard-navigation'
 import { Search, Bell, Menu, X, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,6 +29,7 @@ const notifications = [
 
 export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | null; showPersonalGoal: boolean }) {
   const router = useRouter()
+  const pathname = usePathname()
   const [cosModalOpen, setCosModalOpen] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [logoutLoading, setLogoutLoading] = useState(false)
@@ -66,6 +67,27 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
   return (
     <>
       <header className="portal-toolbar sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:px-6">
+        <Link className="desk-brand" href="/" aria-label="Grupo MF — Control Center">
+          <img src="/brand/grupo-mf-signature.webp" alt="Grupo MF" width={130} height={26} />
+        </Link>
+        <nav className="desk-nav" aria-label="Áreas do portal">
+          {sections.map(section => (
+            <DropdownMenu key={section.id}>
+              <DropdownMenuTrigger className="desk-section" data-current={section.items.some(item => isNavItemActive(pathname, item.href))}>
+                {section.name}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="min-w-48" sideOffset={10}>
+                {section.items.map(item => (
+                  <DropdownMenuItem key={item.href} render={<Link href={item.href}
+                    target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener noreferrer' : undefined}
+                    aria-current={isNavItemActive(pathname, item.href) ? 'page' : undefined} />}>
+                    <item.icon size={16} />{item.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ))}
+        </nav>
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button variant="ghost" size="icon" className="lg:hidden">
@@ -170,7 +192,7 @@ export function Header({ userEmail, showPersonalGoal }: { userEmail?: string | n
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem>Perfil</DropdownMenuItem>
-                <DropdownMenuItem>Configurações</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => router.push(settingsNavItem.href)}>Configurações</DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push('/recuperar-senha')}>Recuperar senha</DropdownMenuItem>
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

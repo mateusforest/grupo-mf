@@ -1,29 +1,54 @@
 import Link from 'next/link'
-import { summarize } from '@/lib/meta-w'
+import { ArrowUpRight, Crosshair } from 'lucide-react'
+import { GOAL_DEADLINE, summarize, todayInSaoPaulo } from '@/lib/meta-w'
+import { daysUntil } from '@/lib/today'
 import { readPersonalGoal } from '@/lib/meta-w-server'
 
-const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 })
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 2 })
+const percent = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
+const money = (cents: number) => currency.format(cents / 100)
 
 export async function CommercialDashboardCard({ ownerId }: { ownerId: string }) {
   const goal = await readPersonalGoal(ownerId).catch(() => null)
   const totals = goal && summarize(goal)
+  const days = daysUntil(todayInSaoPaulo(), GOAL_DEADLINE)
+  const series = totals ? [
+    { label: 'Em conta', value: totals.balance, color: '#85edc1' },
+    { label: 'Com os combinados', value: totals.agreed, color: '#a1b6ff' },
+    { label: 'Com as propostas', value: totals.possible, color: '#f8c781' },
+  ] : []
+
   return (
-    <section aria-label="Central comercial e meta pessoal" className="grid overflow-hidden rounded-xl border border-sidebar-border bg-sidebar text-white sm:grid-cols-[1.5fr_1fr]">
-      <div className="p-5 lg:p-7">
-        <h2 className="text-2xl font-semibold tracking-tight">Entrada da BMW M3 CS</h2>
-        <p className="mt-1 text-sm text-sidebar-foreground">Meta pessoal até 25 de dezembro de 2026</p>
-        {goal && totals && <div className="mt-4 max-w-md">
-          <p className="text-sm"><strong className="text-sidebar-primary">{brl.format(totals.balance / 100)}</strong> de {brl.format(goal.targetCents / 100)} · Faltam {brl.format(totals.gap / 100)}</p>
-          <progress aria-label="Progresso da entrada da BMW" className="mt-2 block h-2 w-full accent-sidebar-primary" max={100} value={totals.progress} />
-        </div>}
-        <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
-          <Link className="rounded-full bg-white px-4 py-2 font-medium text-slate-950 hover:bg-slate-200" href="/central">Abrir central comercial</Link>
-          <Link className="underline underline-offset-4" href="/meta-w">Ver Meta W</Link>
+    <section className="desk-goal" aria-labelledby="desk-goal-title">
+      <header><span><Crosshair size={15} aria-hidden /> Meta W</span><span>{days > 0 ? days + ' dias · ' : ''}25 dez 2026</span></header>
+      <div className="desk-goal-body">
+        <div>
+          <h2 id="desk-goal-title">Entrada da<br />BMW M3 CS</h2>
+          {totals && goal ? <>
+            <p className="desk-target">Meta de {money(goal.targetCents)}</p>
+            <p className="desk-balance">{money(totals.balance)}</p>
+            <p className="desk-gap">Faltam {money(totals.gap)}</p>
+          </> : <p className="desk-target">Saldo indisponível no momento.</p>}
         </div>
+        {totals && goal && <div className="desk-dial" role="img" aria-label={percent.format(totals.progress) + '% da meta em conta'}>
+          <svg viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="103" fill="none" stroke="#8faba9" strokeWidth="4" strokeDasharray="1 6" />
+            {series.map((item, i) => {
+              const progress = Math.max(0, Math.min(100, item.value / goal.targetCents * 100))
+              const radius = 87 - i * 11
+              return <g key={item.label} transform="rotate(-90 110 110)" fill="none" strokeWidth="5">
+                <circle cx="110" cy="110" r={radius} stroke={item.color} opacity=".2" />
+                <circle cx="110" cy="110" r={radius} stroke={item.color} pathLength="100" strokeDasharray={progress + ' ' + (100-progress)} />
+              </g>
+            })}
+          </svg>
+          <div><b>{percent.format(totals.progress)}%</b><small>da meta em conta</small></div>
+        </div>}
       </div>
-      <div className="min-h-24 bg-white sm:min-h-full">
-        <img src="/api/meta-w/foto" alt="BMW M3 CS Signal Green da meta pessoal" className="h-28 w-full object-contain sm:h-full sm:max-h-52" />
-      </div>
+      {totals && <dl className="desk-scenarios">{series.map(item => <div key={item.label}>
+        <dt><i style={{background:item.color}} />{item.label}</dt><dd>{money(item.value)}</dd>
+      </div>)}</dl>}
+      <footer><Link href="/meta-w">Ver Meta W <ArrowUpRight size={15} /></Link><Link href="/central">Central comercial <ArrowUpRight size={15} /></Link></footer>
     </section>
   )
 }

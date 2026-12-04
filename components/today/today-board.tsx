@@ -4,11 +4,11 @@ import Link from 'next/link'
 import { AlertTriangle, ArrowUpRight, CheckCircle2, Hourglass, MessageCircle } from 'lucide-react'
 import { priorityProjects, featuredIds } from '@/lib/central/portfolio'
 import { directorBoard } from '@/lib/company/director'
-import { GOAL_DEADLINE, todayInSaoPaulo } from '@/lib/meta-w'
+import { CommercialDashboardCard } from '@/components/central/dashboard-card'
 import { FRONTS } from '@/lib/meta-w-fronts'
 import { getDashboardAlerts } from '@/lib/mf-control/alerts'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
-import { daysUntil, todayActions, todayIssues, todayNumbers, waitingOnOwner } from '@/lib/today'
+import { todayActions, todayIssues, todayNumbers, waitingOnOwner } from '@/lib/today'
 import { cn } from '@/lib/utils'
 
 const brl = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 })
@@ -32,7 +32,7 @@ function Column({ title, icon, tone, total, empty, children, footer }: {
     wait: 'bg-warning text-warning-foreground',
   }[tone]
   return (
-    <section aria-labelledby={headingId} className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card">
+    <section aria-labelledby={headingId} data-column={tone} className="desk-column flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card">
       <header className="flex items-center gap-3 border-b border-border px-5 py-4">
         <span aria-hidden="true" className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg [&>svg]:size-4', chip)}>{icon}</span>
         <h2 id={headingId} className="flex-1 text-[15px] font-semibold leading-tight">{title}</h2>
@@ -76,20 +76,14 @@ export async function TodayBoard({ ownerId }: { ownerId: string }) {
     const report = integrations.find(item => item.slug === project.slug)?.report
     return { slug: project.slug, name: project.name, metrics: report?.metrics ?? null, capturedAt: report?.capturedAt ?? null }
   }))
-  const daysLeft = daysUntil(todayInSaoPaulo(), GOAL_DEADLINE)
   const updated = numbers?.oldestReportAt
     ? 'Relatórios recebidos desde ' + new Date(numbers.oldestReportAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
     : 'Nenhum relatório recebido ainda'
 
   return (
     <>
-      <p className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="rounded-full bg-primary px-3 py-1 font-semibold text-primary-foreground tabular-nums">
-          {daysLeft === 0 ? 'O prazo da meta chegou' : daysLeft === 1 ? 'Falta 1 dia para o prazo da meta' : 'Faltam ' + daysLeft + ' dias para o prazo da meta'}
-        </span>
-      </p>
-
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="desk-board">
+        <CommercialDashboardCard ownerId={ownerId} />
         <Column
           title="Com quem falar hoje"
           icon={<MessageCircle />}
@@ -105,17 +99,17 @@ export async function TodayBoard({ ownerId }: { ownerId: string }) {
                 {action.due > 0 && <span className="shrink-0 rounded-full bg-destructive px-2 py-0.5 text-xs font-semibold text-white tabular-nums">{action.due} para hoje</span>}
               </div>
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{action.action}</p>
-              <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">{action.contacts} contato(s) em aberto</p>
+              <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">{action.contacts} {action.contacts === 1 ? 'contato em aberto' : 'contatos em aberto'}</p>
             </li>
           ))}
         </Column>
 
         <Column
-          title="O que está quebrado"
+          title="Alertas operacionais"
           icon={issues?.length ? <AlertTriangle /> : <CheckCircle2 />}
           tone={issues?.length ? 'alert' : 'ok'}
           total={issues?.length ?? null}
-          empty="Nada quebrado. Os produtos ligados ao painel responderam na última verificação."
+          empty="Nenhum alerta grave ou falha de conexão nos dados consultados."
           footer={<Link className={more} href="/monitoramento">Abrir monitoramento <ArrowUpRight aria-hidden="true" className="size-3.5" /></Link>}
         >
           {issues?.map(issue => (
