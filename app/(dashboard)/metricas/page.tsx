@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { redirect } from 'next/navigation'
-import { getCompanyOwner } from '@/lib/company/server'
+import { notFound, redirect } from 'next/navigation'
+import { getAuthenticatedUser } from '@/lib/auth/session'
+import { canUseCommercialCenter } from '@/lib/company/owner'
 import { getProjectIntegrations } from '@/lib/mf-control/integrations'
 import { METRIC_LABELS } from '@/lib/mf-control/integrations-config'
 import { MetricsRefresh } from '@/components/metrics-refresh'
@@ -9,7 +10,10 @@ export const dynamic = 'force-dynamic'
 const date = (v: string) =>
   new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })
 export default async function MetricsPage() {
-  if (!(await getCompanyOwner())) redirect('/login?redirectTo=/metricas')
+  const user = await getAuthenticatedUser()
+  if (!user) redirect('/login?redirectTo=/metricas')
+  // A conta da central também abre: antes só a conta de dono passava e a outra voltava ao login.
+  if (!canUseCommercialCenter(user.id)) notFound()
   // Só os produtos à venda: as demonstrações deixavam a página lenta e não vendem.
   const projects = await getProjectIntegrations(featuredIds)
   return (

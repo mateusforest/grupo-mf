@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { collectProjectHealth } from '@/lib/mf-control/integrations'
 import { getAuthenticatedUser } from '@/lib/auth/session'
 import { isSameOrigin, matchesSecret } from '@/lib/auth/internal'
+import { canUseCommercialCenter } from '@/lib/company/owner'
 export const maxDuration = 120
 
 async function collect() {
@@ -26,7 +27,7 @@ export async function GET(request: Request) {
 }
 export async function POST(request: Request) {
   const user = await getAuthenticatedUser()
-  if (!isSameOrigin(request) || !user || user.id !== process.env.MF_COMPANY_OWNER_ID)
+  if (!isSameOrigin(request) || !user || !canUseCommercialCenter(user.id))
     return new Response('Unauthorized', { status: 401 })
   return collect()
 }
