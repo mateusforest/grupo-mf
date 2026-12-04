@@ -12,6 +12,8 @@ import { featuredIds } from '@/lib/central/portfolio'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { readAtendaStripe } from '@/lib/mf-control/atenda-finance'
 import { AtendaStripeCard, formatFinanceCurrency as formatCurrency, formatFinanceDate as formatDate } from '@/components/finance/atenda-stripe-card'
+import { PaymentAccounts } from '@/components/finance/payment-accounts'
+import { getPaymentAccounts } from '@/lib/mf-control/payment-accounts-server'
 import { ProductSourceAmounts } from '@/components/finance/product-source-amounts'
 import { FinanceSourceStatus } from '@/components/finance/finance-source-status'
 import { describeFinanceSource } from '@/lib/mf-control/finance-source'
@@ -24,9 +26,11 @@ function formatPercent(value: number | null) {
 
 export default async function FinanceiroPage() {
   const userPromise = getAuthenticatedUser()
-  const [finance, user, integrations, atendaStripe] = await Promise.all([
+  const [finance, user, integrations, atendaStripe, paymentAccounts] = await Promise.all([
     getFinanceDashboardData(), userPromise, getProjectIntegrations(featuredIds).catch(() => null),
     userPromise.then(account => canUseCommercialCenter(account?.id) ? readAtendaStripe() : null),
+    // Só a conta do dono e a da central consultam as contas de recebimento.
+    userPromise.then(account => canUseCommercialCenter(account?.id) ? getPaymentAccounts().catch(() => null) : null),
   ])
   const reports = new Map<string, NonNullable<typeof integrations>[number]['report']>(
     integrations?.map(project => [project.slug, project.report]),
@@ -89,6 +93,7 @@ export default async function FinanceiroPage() {
           </dl>
         </section>}
       </div>}
+      {paymentAccounts && <PaymentAccounts accounts={paymentAccounts} />}
       <section aria-labelledby="finance-summary" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="finance-summary" className="font-semibold">Resumo dos snapshots financeiros</h2>
