@@ -25,21 +25,23 @@ function sellerView(s,uid,t){
   const person=s.people[profileKey(uid)]||null;
   return {person,ads:person?s.ads.map(ad=>({...ad,busy:s.deals.some(p=>p.ad===ad.id&&active(p,t)&&['pending','counter'].includes(p.stage))})):[],deals:person?s.deals.filter(p=>p.seller===uid).map(p=>({...p,stage:!active(p,t)&&['pending','counter','approved'].includes(p.stage)?'expired':p.stage})):[]};
 }
-function invitation(s,token,t){
+function invitation(s,token,t,viewer=''){
   const d=s.deals.find(p=>p.token===token);if(!d)return null;
   const ad=s.ads.find(a=>a.id===d.ad),seller=s.people[profileKey(d.seller)];
-  return {title:ad.title,url:ad.url,region:ad.region,seller:seller.name,contact:seller.contact,rate:d.rate,days:d.days,terms:d.terms,expires:d.expires,stage:!active(d,t)&&['pending','counter','approved'].includes(d.stage)?'expired':d.stage};
+  return {title:ad.title,url:ad.url,region:ad.region,seller:seller.name,contact:seller.contact,rate:d.rate,days:d.days,terms:d.terms,expires:d.expires,own:Boolean(viewer)&&viewer===d.seller,stage:!active(d,t)&&['pending','counter','approved'].includes(d.stage)?'expired':d.stage};
 }
-function apply(s,uid,input,now=Date.now(),token=''){
+function apply(s,uid,input,now=Date.now(),token='',viewer=''){
   const op=input.action;
   if(token){
     const p=s.deals.find(p=>p.token===token);
     requireRule(p&&p.stage==='pending'&&active(p,now),'Este convite já foi decidido ou expirou.');
     requireRule(['approve','decline','counter'].includes(op),'Resposta inválida.');
+    requireRule(!viewer||viewer!==p.seller,'Quem propôs não pode responder ao próprio convite. Envie o link ao responsável pelo anúncio.');
+    const responder=textField(input.responder,'seu nome'),responderContact=textField(input.responderContact,'seu telefone ou e-mail',240);
     if(op==='counter'){const rate=integer(input.rate,1,10000,'a comissão');requireRule(rate!==p.rate,'Informe uma comissão diferente.');p.rate=rate;p.stage='counter'}
     if(op==='approve'){p.stage='approved';p.expires=now+p.days*day}
     if(op==='decline')p.stage='declined';
-    p.decided=now;p.responder=textField(input.responder,'seu nome');return;
+    p.decided=now;p.responder=responder;p.responderContact=responderContact;return;
   }
   requireRule(Boolean(uid),'Entre para continuar.');
   const pk=profileKey(uid);
@@ -110,14 +112,14 @@ function adCards(){
 function partners(){return view.deals.length?[...view.deals].reverse().map(d=>{
  const a=view.ads.find(a=>a.id===d.ad);
  return '<article class="card"><div class="between"><h3>'+h(a.title)+'</h3>'+badge(statuses[d.stage])+'</div><p>'+pct(d.rate)+' de comissão · '+d.days+' dias de autorização</p><p class="muted">'+h(d.terms)+'</p>'+
- (d.decided?'<small>Resposta registrada por '+h(d.responder)+' em '+date(d.decided)+'</small>':'')+
+ (d.decided?'<small>Resposta registrada por '+h(d.responder)+(d.responderContact?' ('+h(d.responderContact)+')':'')+' em '+date(d.decided)+'</small>':'')+
  '<div class="actions">'+(d.stage==='pending'?button('invite:'+d.id,demo?'Simular resposta do anunciante':'Ver convite','primary'):'')+
  (d.stage==='counter'?button('acceptCounter:'+d.id,'Aceitar condição','primary')+button('rejectCounter:'+d.id,'Recusar condição'):'')+
  (d.stage==='approved'?button('buyer:'+d.id,'Registrar comprador','primary'):'')+'</div>'+
  d.buyers.map(b=>'<div class="line"><b>'+h(b.name)+'</b><small> · '+h(b.contact)+' · '+date(b.introduced)+'</small>'+(b.sale?'<p>Venda '+fmt(b.sale)+' · comissão '+fmt(b.commission)+' · '+(b.paid?'recebida':'a receber')+'</p>':'')+'<div class="actions">'+(!b.sale?button('sale:'+d.id+':'+b.id,'Registrar venda'):!b.paid?button('paid:'+d.id+':'+b.id,'Confirmar recebimento'):'')+'</div></div>').join('')+'</article>'}).join(''):empty('As propostas que você enviar aparecerão aqui.');}
 function ownerPage(token){
  $('nav').innerHTML='';$('identity').textContent=demo?'Simulação do anunciante':'Convite de parceria';
- $('app').innerHTML=hero('Proposta de representação',owner.title,owner.region)+'<section class="box section"><div class="between"><h2>'+h(owner.seller)+'</h2>'+badge(statuses[owner.stage])+'</div><p>Contato: '+h(owner.contact)+'</p><p><b>'+pct(owner.rate)+'</b> por venda · autorização por '+owner.days+' dias a partir do aceite.</p><p>'+h(owner.terms)+'</p><small>Válido até '+date(owner.expires)+'.</small><div class="actions">'+(!demo?source(owner.url):'')+'</div>'+(owner.stage==='pending'?'<div class="actions">'+button('approve','Autorizar venda','primary')+button('counter','Ajustar comissão')+button('decline','Recusar')+'</div>':'')+(demo?'<div class="actions">'+button('back','Voltar ao vendedor')+'</div>':'')+'</section>';
+ $('app').innerHTML=hero('Proposta de representação',owner.title,owner.region)+'<section class="box section"><div class="between"><h2>'+h(owner.seller)+'</h2>'+badge(statuses[owner.stage])+'</div><p>Contato: '+h(owner.contact)+'</p><p><b>'+pct(owner.rate)+'</b> por venda · autorização por '+owner.days+' dias a partir do aceite.</p><p>'+h(owner.terms)+'</p><small>Válido até '+date(owner.expires)+'.</small><div class="actions">'+(!demo?source(owner.url):'')+'</div>'+(owner.stage!=='pending'?'':owner.own?'<p class="footnote">Este convite é seu. Envie o link ao responsável pelo anúncio: só ele pode responder.</p>':'<div class="actions">'+button('approve','Autorizar venda','primary')+button('counter','Ajustar comissão')+button('decline','Recusar')+'</div>')+(demo?'<div class="actions">'+button('back','Voltar ao vendedor')+'</div>':'')+'</section>';
 }
 function render(){
  if(urlToken||demoToken){ownerPage(urlToken||demoToken);return}
@@ -140,8 +142,8 @@ document.addEventListener('click',async e=>{const raw=e.target.closest('[data-ac
  if(op==='invite'){
    if(demo){demoToken=d.token;owner=invitation(demo,d.token,Date.now());render();return}
    const value=location.origin+'/trato/convite/'+d.token;
-   $('mt').textContent='Convite para o responsável';$('mb').innerHTML='<p>Encaminhe este link ao responsável pelo canal do anúncio. Quem possui o link pode responder à proposta.</p>'+field('Link de decisão','invite',value,'text','readonly')+source(view.ads.find(a=>a.id===d.ad).url)+'<p class="footnote">'+'O responsável pode abrir este link sem cadastro.'+'</p>';$('modal').showModal();return}
- if(['approve','counter','decline'].includes(op)){edit('Decisão do responsável',field('Nome de quem responde','responder')+(op==='counter'?num('Comissão proposta (%)','rate',owner.rate/100,'min=".01" max="100" step=".01"'):'')+'<p class="footnote">Esta decisão ficará registrada na proposta.</p>',v=>update({...v,action:op,rate:Math.round(Number(v.rate)*100)},urlToken||demoToken),'Confirmar decisão');return}
+   $('mt').textContent='Convite para o responsável';$('mb').innerHTML='<p>Encaminhe este link ao responsável pelo canal do anúncio. Quem possui o link pode responder à proposta.</p>'+field('Link de decisão','invite',value,'text','readonly')+source(view.ads.find(a=>a.id===d.ad).url)+'<p class="footnote">O responsável pode abrir este link sem cadastro. Você não consegue responder ao seu próprio convite.</p>';$('modal').showModal();return}
+ if(['approve','counter','decline'].includes(op)){edit('Decisão do responsável',field('Nome de quem responde','responder')+field('Seu telefone ou e-mail','responderContact','','text','required maxlength="240"')+(op==='counter'?num('Comissão proposta (%)','rate',owner.rate/100,'min=".01" max="100" step=".01"'):'')+'<p class="footnote">Ao confirmar, você declara que é o responsável por este anúncio. A decisão fica registrada na proposta, com seu nome e contato.</p>',v=>update({...v,action:op,rate:Math.round(Number(v.rate)*100)},urlToken||demoToken),'Confirmar decisão');return}
  if(['acceptCounter','rejectCounter'].includes(op)){busy=true;await update({action:op,id});render();return}
  if(op==='buyer'){edit('Registrar apresentação',field('Nome do comprador','name')+field('Contato do comprador','contact','','text','required maxlength="240"'),v=>update({...v,action:op,id}));return}
  if(op==='sale'){edit('Registrar venda',num('Valor efetivo da venda (R$)','sale','','min=".01" step=".01"')+'<p>Comissão acordada: '+pct(d.rate)+'.</p>',v=>update({action:op,id,buyer:bid,sale:Math.round(Number(v.sale)*100)}));return}

@@ -2,10 +2,11 @@ import 'server-only'
 import { createHash, createHmac, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { NextRequest, NextResponse } from 'next/server'
-import { requireEnvValue } from '@/lib/env'
+import { getEnvValue, requireEnvValue } from '@/lib/env'
 import { isSameOrigin } from '@/lib/auth/internal'
 import { html, json, privateHeaders } from './views'
 import { productStore, type ProductStore } from './store'
+import { inviteAllowed } from './trato-invite.mjs'
 
 const derive = promisify(scrypt)
 const cookie = 'trato_session'
@@ -28,7 +29,7 @@ export function signOut(request: NextRequest) {
   return response
 }
 function loginForm(message = '', status = 200) {
-  return html(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Área do vendedor · Trato</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#282941;font:16px/1.5 system-ui}main{max-width:440px;margin:clamp(48px,12vh,120px) auto;padding:28px}a{color:#464275}.brand{font-size:24px;font-weight:750;text-decoration:none}h1{font-size:32px;letter-spacing:-.05em;margin:36px 0 20px}label{display:grid;gap:6px;margin:16px 0}input,button{font:inherit;padding:11px 14px;border-radius:8px;border:1px solid #84849a}button{background:#343251;color:white;cursor:pointer}button+button{background:white;color:#343251;margin-left:6px}small{display:block;margin-top:18px}p[role]{color:#822731}</style><main><a class="brand" href="/trato">trato</a><h1>Área do vendedor</h1>${message ? '<p role="alert">'+message+'</p>' : ''}<form method="post"><label>E-mail<input type="email" name="email" autocomplete="username" maxlength="240" required></label><label>Senha<input type="password" name="password" maxlength="256" required></label><button name="action" value="login">Entrar</button><button name="action" value="register">Criar conta</button></form><small>Para criar uma conta, use pelo menos 12 caracteres na senha.</small></main></html>`,status)
+  return html(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Área do vendedor · Trato</title><style>*{box-sizing:border-box}body{margin:0;background:#f5f4f0;color:#282941;font:16px/1.5 system-ui}main{max-width:440px;margin:clamp(48px,12vh,120px) auto;padding:28px}a{color:#464275}.brand{font-size:24px;font-weight:750;text-decoration:none}h1{font-size:32px;letter-spacing:-.05em;margin:36px 0 20px}label{display:grid;gap:6px;margin:16px 0}input,button{font:inherit;padding:11px 14px;border-radius:8px;border:1px solid #84849a}button{background:#343251;color:white;cursor:pointer}button+button{background:white;color:#343251;margin-left:6px}small{display:block;margin-top:18px}p[role]{color:#822731}</style><main><a class="brand" href="/trato">trato</a><h1>Área do vendedor</h1>${message ? '<p role="alert">'+message+'</p>' : ''}<form method="post"><label>E-mail<input type="email" name="email" autocomplete="username" maxlength="240" required></label><label>Senha<input type="password" name="password" maxlength="256" required></label><label>Código de convite (só para criar conta)<input type="text" name="invite" autocomplete="off" maxlength="120"></label><button name="action" value="login">Entrar</button><button name="action" value="register">Criar conta</button></form><small>Criar conta é só por convite: informe o código que você recebeu e use pelo menos 12 caracteres na senha.</small></main></html>`,status)
 }
 
 // Count attempts across function instances, with conditional writes on contention.
@@ -58,6 +59,8 @@ export async function sellerLogin(request: NextRequest) {
   const store = await productStore('trato')
   const peer = request.headers.get('x-vercel-forwarded-for')?.split(',')[0].trim() ?? 'local'
   if (!await allowAttempt(store,peer)) return loginForm('Muitas tentativas. Tente novamente em dez minutos.',429)
+  if (action==='register' && !inviteAllowed(form.get('invite') ?? '', getEnvValue('MF_TRATO_INVITE_DIGEST')))
+    return loginForm('Criar conta é só por convite. Confira o código que você recebeu.',403)
   const key = 'seller/' + digest(email)
   const existing = (await store.get(key))?.json()
   const salt = action==='register' ? randomBytes(16).toString('hex') : existing?.salt ?? 'trato-empty'

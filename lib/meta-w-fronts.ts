@@ -87,8 +87,8 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'trato', name: 'Trato (intermediador de vendas)', state: 'live', url: 'https://www.groupmf.com.br/trato', readiness: 40,
-    missing: 'Está no ar no portal do Grupo MF: catálogo de anúncios, área do vendedor e link de convite para o dono aceitar sem criar conta. Falta abastecer o catálogo com os primeiros anúncios e registrar a venda e a comissão. O produto está cadastrado como em desenvolvimento. Desde 02/12 o login do Control Center tem um atalho para a área do vendedor do Trato.',
-    next: 'Decidir de onde vêm os primeiros anúncios e convidar os primeiros vendedores.',
+    missing: 'Está no ar no portal do Grupo MF: catálogo de anúncios, área do vendedor e link de convite para o dono aceitar sem criar conta. Desde 03/12 quem propôs não consegue responder ao próprio convite, o responsável deixa nome e contato ao decidir, e criar conta é só por código de convite. Falta abastecer o catálogo, o dono do anúncio confirmar a venda e o valor, e poder editar ou retirar anúncio e proposta. Decidido em 03/12: o Trato segue como produto separado do Faro.',
+    next: 'Gerar o código de convite e chamar os primeiros vendedores.',
     waitsOnOwner: true,
   },
   {
