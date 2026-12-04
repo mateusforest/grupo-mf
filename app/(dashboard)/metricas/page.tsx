@@ -27,7 +27,7 @@ export default async function MetricsPage() {
             Métricas dos {projects.length} produtos à venda
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Sites verificados a cada hora. Dados dos bancos a cada 15 minutos.
+            Sites e números dos produtos são buscados uma vez por hora.
           </p>
         </div>
         <MetricsRefresh />

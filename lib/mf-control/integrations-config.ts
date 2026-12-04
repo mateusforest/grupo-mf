@@ -43,7 +43,14 @@ export const INTEGRATED_PROJECTS = [
     name: 'EME Spatial',
     url: 'https://www.emespatial.com/',
     mode: 'live',
-    note: 'Projetos 3D registrados no banco compartilhado com EME Select.',
+    note: 'Site público verificado. Desde 04/12 o Spatial tem banco próprio, que ainda não envia números ao portal.',
+  },
+  {
+    slug: 'spatial-pomar',
+    name: 'Pomar',
+    url: 'https://eme-spatial-pomar.vercel.app/',
+    mode: 'live',
+    note: 'Ferramenta do Spatial para vistoria de pomar. Desde 04/12 usa o banco do Spatial; os dados de campo ficam no aparelho.',
   },
   {
     slug: 'travelpro',

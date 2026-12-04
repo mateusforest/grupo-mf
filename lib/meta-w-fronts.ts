@@ -16,7 +16,7 @@ export type Front = {
 
 // Estado conferido nas pastas, nos repositórios e nos endereços públicos.
 // Ao revisar uma linha, atualize também esta data.
-export const FRONTS_CHECKED_AT = '2026-12-03'
+export const FRONTS_CHECKED_AT = '2026-12-04'
 
 export const FRONTS: Front[] = [
   {
@@ -45,8 +45,8 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'spatial-pomar', name: 'Pomar (software agro)', state: 'live', url: 'https://eme-spatial-pomar.vercel.app', readiness: 75,
-    missing: 'O piloto offline está no ar e o código agora está em git, só nesta máquina, sem repositório remoto. Contas e alertas seguem desligados e /api/alertas responde 404.',
-    next: 'Decidir se o piloto liga contas e alertas e se o código vai para o GitHub.',
+    missing: 'O piloto está no ar e o código está em git, só nesta máquina, sem repositório remoto. Desde 04/12 o Pomar usa o banco próprio do Spatial, e não mais o do EME Select: a conta entra por código enviado ao e-mail e a rota de avisos responde pedindo a chave. Falta um primeiro login de verdade, que ainda não foi feito, e ajustar o e-mail do banco novo para mandar o código.',
+    next: 'Entrar com uma conta de verdade, criar a empresa e decidir se o código vai para o GitHub.',
     waitsOnOwner: true,
   },
   {
