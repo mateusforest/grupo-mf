@@ -49,7 +49,7 @@
 .plainBtn:hover { text-decoration: underline; }
 .actions, .tags { flex-wrap: wrap; }
 .hero { display: grid; grid-template-columns: clamp(180px, 24%, 285px) minmax(0, 1fr); overflow: hidden; }
-.car { width: 100%; height: 100%; min-height: 130px; max-height: 210px; object-fit: contain; background: linear-gradient(#ddd, #fff 25%, #fff 75%, #ccc); display: block; }
+
 .heroBody { min-width: 0; padding: clamp(16px, 2vw, 24px); }
 .heroBody h2 { font-size: clamp(1.08rem, 1.8vw, 1.45rem); }
 .metaLink { color: var(--accent); display: inline-flex; align-items: center; gap: 4px; font-size: .77rem; font-weight: 600; }
@@ -114,7 +114,7 @@
 }
 @media (max-width: 620px) {
   .hero, .browser { grid-template-columns: 1fr; }
-  .car { height: 128px; min-height: 0; }
+
   .sidebar { padding: 12px 0; }
   .projectList { max-height: 160px; }
   .projectBody { border: 0; border-top: 1px solid var(--edge); padding: 14px 0 0; }
@@ -124,7 +124,17 @@
 .sampleImage { width: min(100%, 27rem); max-height: 16rem; object-fit: contain; background: #ececea; border-radius: .5rem; margin-block: .65rem; }
 
 .shell, .hero { box-shadow: 0 5px 20px rgb(11 42 61 / .05); }
-.hero { background: linear-gradient(110deg, white 20%, var(--ice-mist)); }
+.hero {
+  grid-template-columns: minmax(0,1.05fr) minmax(0,1fr); align-items: center;
+  background: #fff; color: #111723; --text: #111723; --muted: #475369; --ice-deep: var(--mf-brand-blue); --ice-blue: var(--mf-brand-blue); --accent: var(--mf-brand-blue);
+}
+.hero .car { display: flex; align-items: center; justify-content: center; grid-area: 1 / 2; height: clamp(170px,23vw,310px); padding: 8px 2%; min-width: 0; }
+.hero .heroBody { grid-area: 1 / 1; }
+.hero .progress, .hero .progress::-webkit-progress-bar { background: #dce3f4; }
+@media (max-width: 670px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero .car { grid-area: 2 / 1; height: clamp(160px,43vw,235px); }
+}
 .progress { height: 10px; }
 .progress::-webkit-progress-value { background: var(--ice-blue); }
 .progress::-moz-progress-bar { background: var(--ice-blue); }

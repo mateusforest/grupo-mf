@@ -48,3 +48,22 @@
 .header h2 { font-size: clamp(1.25rem, 2vw, 1.65rem); line-height: 1.2; letter-spacing: -.035em; font-weight: 525; }
 .header p { margin-top: 6px; }
 .team .history { padding-top: 20px; }
+
+.dotStage {
+  display: grid; grid-template-columns: 1fr minmax(170px,.66fr); align-items: center;
+  min-height: 190px; overflow: hidden; isolation: isolate; position: relative;
+  color: #f3f6ff; background: radial-gradient(ellipse at 79% 66%,#1a2a4e,transparent 47%), #10141c;
+  border: 1px solid #35415b; border-radius: 11px;
+}
+.dotCopy { padding: clamp(18px,3vw,38px); }
+.dotCopy h2 { font-size: clamp(1.25rem,2.2vw,2rem); line-height: 1.1; letter-spacing: -.045em; }
+.dotCopy p { color: #b3bed1; font-size: .88rem; max-width: 45ch; line-height: 1.5; margin-top: 10px; }
+.dotStatus { display: inline-flex; gap: 8px; align-items: center; color: #c3d2ff; font-size: .77rem; margin-top: 16px; }
+.dotStatus::before { content: ''; width: 6px; height: 6px; background: #84a5ff; border-radius: 100%; flex: none; }
+.orb { display: block; justify-self: center; width: min(100%,230px); height: auto; aspect-ratio: 1; }
+@media (max-width: 600px) {
+  .dotStage { grid-template-columns: 1fr; }
+  .orb { grid-row: 1; width: 145px; margin-bottom: -12px; }
+  .dotCopy { text-align: center; padding-top: 0; }
+  .dotCopy p { margin-inline: auto; }
+}

@@ -1,5 +1,7 @@
 'use client'
 
+import { VehiclePhoto } from '@/components/meta-w/vehicle-photo'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { ArrowUpRight, CalendarDays, Check, Clock3, Flag, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react'
@@ -200,7 +202,7 @@ export function GoalPanel({ initial, fronts }: { initial: GoalState; fronts?: Re
   return (
     <div className={s.panel}>
       <section className={s.hero} aria-labelledby="w-title">
-        <img className={s.car} src="/api/meta-w/foto" alt="BMW M3 CS na cor Signal Green, fotografada pela Paíto Motors" />
+        <VehiclePhoto className={s.car} />
         <div className={s.heroText}>
           <span className={s.eyebrow}><Flag size={14} /> Meta da entrada</span>
           <h1 id="w-title">Desafio <i>W</i></h1>

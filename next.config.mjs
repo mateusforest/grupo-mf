@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   outputFileTracingIncludes: {
+    '/api/meta-w/foto': ['./lib/central/assets/m3-cs-frontal.webp'],
     '/faro': ['./lib/commercial/views/faro.html'],
     '/trato/**': ['./lib/commercial/views/trato.html'],
     '/trato': ['./lib/commercial/views/trato.html'],
@@ -8,8 +9,8 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  // Cabeçalhos de segurança em todas as páginas. Só o próprio site pode embutir as páginas
-  // (o terminal da Central Trading é servido pelo próprio Grupo MF dentro de um iframe).
+  // CabeÃ§alhos de seguranÃ§a em todas as pÃ¡ginas. SÃ³ o prÃ³prio site pode embutir as pÃ¡ginas
+  // (o terminal da Central Trading Ã© servido pelo prÃ³prio Grupo MF dentro de um iframe).
   async headers() {
     return [
       {

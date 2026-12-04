@@ -1,5 +1,7 @@
 'use client'
 
+import { VehiclePhoto } from '@/components/meta-w/vehicle-photo'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, Plus, RefreshCw, X } from 'lucide-react'
@@ -234,7 +236,7 @@ export function CommercialCenter({ initial, view, signals, initialProject }: { i
       </header>
 
       <section className={s.hero} aria-labelledby="central-goal">
-        <img className={s.car} src="/api/meta-w/foto" alt="BMW M3 CS Signal Green, fotografada pela Paíto Motors" />
+        <VehiclePhoto className={s.car} />
         <div className={s.heroBody}>
           <div className={s.spread}><h2 id="central-goal">Entrada da BMW M3 CS</h2><a className={s.metaLink} href="/meta-w">Abrir Meta W <ArrowUpRight size={14} aria-hidden /></a></div>
           <div className={s.heroStats}><strong>{money(goal.balanceCents)}</strong><span>disponíveis de {money(goal.targetCents)}</span></div>

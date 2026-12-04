@@ -19,8 +19,8 @@
 .panel :is(button, a, input, select):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .panel button:disabled { opacity: .5; cursor: wait; }
 .hero { min-height: clamp(230px, 26vw, 338px); position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--edge); border-radius: 16px 16px 0 0; background: var(--card); }
-.car { position: absolute; z-index: -2; inset: 0 0 0 auto; width: 62%; height: 100%; object-fit: contain; object-position: center; background: linear-gradient(#ddd, #fff 22%, #fff 75%, #ccc); }
-.hero::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #fff 37.9%, rgb(230 248 255 / .75) 43%, rgb(230 248 255 / .15) 58%, transparent 70%); }
+
+
 .heroText { position: relative; width: fit-content; padding: clamp(24px, 4vw, 52px); }
 .eyebrow, .label { font-size: .72rem; font-weight: 650; letter-spacing: .12em; text-transform: uppercase; }
 .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--accent); }
@@ -159,20 +159,20 @@
   .downPayment { grid-column: 1 / -1; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .metrics > div:nth-child(3) { padding-left: 0; border-left: 0; }
-  .hero { min-height: 236px; }
+
   .heroText { padding: 32px 18px 18px; }
-  .car { width: 61%; object-position: center; }
+
   .deadline { top: 9px; right: 9px; font-size: .66rem; padding: 4px 7px; }
   .deadline svg { width: 12px; }
-  .hero::before { background: linear-gradient(90deg, #fff 38.9%, rgb(230 248 255 / .8) 45%, transparent 78%); }
+
 }
 @media (max-width: 530px) {
   .instrumentHead { gap: 4px 10px; }
-  .hero { min-height: 0; }
+
   .heroText { padding: 10px 15px 15px; }
   .hero h1 { font-size: 3.3rem; }
-  .car { position: relative; display: block; width: 100%; height: auto; object-fit: contain; }
-  .hero::before { display: none; }
+
+
   .toolbar { align-items: stretch; }
   .toolbar .primary, .toolbar .secondary { flex: 1 1 140px; }
   .refresh { margin-left: 0; }
@@ -183,14 +183,23 @@
   .fields { grid-template-columns: 1fr; }
 }
 
-.panel .hero { background: #090c12; color: #fff; }
-.hero::before { background: linear-gradient(90deg,#090c12 35%,#090c12e8 42%,transparent 67%); }
-.hero .eyebrow, .hero h1 i { color: var(--ice-sky); }
-.panel .hero h1 { font-weight: 460; letter-spacing: -.064em; }
-.hero h1 i { font-weight: 490; }
-.hero .source, .hero .carName span, .hero .muted { color: #dbe2f1; }
-.hero .source { text-underline-offset: 4px; }
-.hero .deadline { background: #192237; color: white; }
+.panel .hero {
+  display: grid; grid-template-columns: minmax(220px,.8fr) minmax(0,1.6fr); align-items: center;
+  min-height: clamp(300px,31vw,450px); background: #fff; color: #10151e;
+}
+.heroText { grid-area: 1 / 1; padding: clamp(24px,3.6vw,56px); }
+.car { display: flex; align-items: center; justify-content: center; grid-area: 1 / 2; height: clamp(260px,30vw,425px); margin: 22px 2% 0 0; min-width: 0; }
+.panel .hero h1 { font-size: clamp(2.8rem,5vw,4.7rem); font-weight: 490; letter-spacing: -.072em; white-space: nowrap; }
+.hero h1 i, .hero .eyebrow { color: var(--mf-brand-blue); }
+.hero .carName span, .hero .muted { color: #495365; }
+.hero .source { color: #203f99; text-underline-offset: 4px; }
+.hero .deadline { background: #f3f5fb; color: #354259; border-color: #e2e6ef; }
+@media (max-width: 670px) {
+  .panel .hero { grid-template-columns: 1fr; min-height: 0; }
+  .heroText { padding: 26px 20px 0; }
+  .car { grid-area: 2 / 1; height: clamp(200px,57vw,300px); margin: 0 8px 10px; }
+  .hero .source { margin-top: 9px; }
+}
 .panel .overview { align-items: start; }
 .panel .primary, .panel .secondary, .panel .smallBtn { border-radius: 24px; }
 .frontDetails { margin-top: 8px; }
@@ -199,7 +208,4 @@
 @media (min-width: 850px) {
   .fronts .records { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 32px; }
   .fronts .record { align-items: start; padding-block: 19px; }
-}
-@media (min-width: 531px) and (max-width:760px) {
-  .hero::before { background: linear-gradient(90deg,#090c12 35%,#090c12e6 48%,transparent 85%); }
 }

@@ -7,6 +7,7 @@ import type { CentralProject } from '@/lib/central/types'
 import type { TeamRun } from '@/lib/central/team-types'
 import s from './central.module.css'
 import t from './team.module.css'
+import { DotOrb } from './dot-orb'
 
 const endpoint = '/api/central/equipe'
 const agents = [
@@ -231,10 +232,24 @@ export function TeamPanel({ project, onOperationStarted, directorBrief }: {
   const sameActive = runs.some(run => inProgress(run) && run.goal === goal.trim())
   const history = [...runs].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   const activeRun = history.find(inProgress)
+  const latest = history[0]
+  let operationStatus = 'Nenhuma rodada iniciada'
+  if (readError) operationStatus = 'Estado da operação indisponível'
+  else if (!availability) operationStatus = 'Consultando a equipe…'
+  else if (activeRun) operationStatus = activeRun.status === 'pending' ? 'Rodada na fila' : 'Rodada em execução'
+  else if (latest) operationStatus = 'Última rodada · ' + statusLabel[latest.status]
+  else if (unavailable.length) operationStatus = 'Aguardando conexão da equipe'
   return <section id="equipe" className={onOperationStarted ? t.team : `${s.shell} ${t.team}`} aria-labelledby="team-title">
-    <div className={t.header}>
-      <div><h2 id="team-title">{directorBrief ? 'Operação do Dot · ' + project.name : 'Trabalho em equipe'}</h2><p className={s.sub}>Claude prepara a primeira entrega. O Codex recebe o texto, revisa a oferta e devolve o material para aprovação.</p></div>
-    </div>
+    {directorBrief ? <header className={t.dotStage}>
+      <div className={t.dotCopy}>
+        <h2 id="team-title">Operação do Dot · {project.name}</h2>
+        <p>{agents[0].name} prepara a entrega. {agents[1].name} revisa o material para sua aprovação.</p>
+        <span className={t.dotStatus} role="status">{operationStatus}</span>
+      </div>
+      <DotOrb active={Boolean(activeRun) && !readError} />
+    </header> : <div className={t.header}>
+      <div><h2 id="team-title">Trabalho em equipe</h2><p className={s.sub}>Claude prepara a primeira entrega. O Codex recebe o texto, revisa a oferta e devolve o material para aprovação.</p></div>
+    </div>}
     <ol className={t.steps} aria-label="Sequência de trabalho">{agents.map(agent => {
       const step = activeRun?.steps.find(item => item.provider === agent.provider)
       const availabilityNote = availability?.[agent.key]
