@@ -16,7 +16,7 @@
 .mast p,.hero p,.pitch>p,.features p { color:#d5dcea; }
 .tabs [aria-current] { background:#e9edfc; color:#213d92; }
 h1,.stat strong { font-weight:480; }
-</style></head><body>
+.qr{display:block;width:220px;height:220px;margin:12px 0;padding:8px;background:#fff;border-radius:8px}.numHead{margin-top:26px;padding-top:20px;border-top:1px solid rgba(128,128,128,.3)}</style></head><body>
 <a class="skip" href="#main">Ir ao conteúdo</a><div id="root"></div>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="modalHead"><h2 id="dialogTitle"></h2><button type="button" id="dismiss" aria-label="Fechar janela">Fechar</button></div><div id="dialogBody"></div></dialog>
 <div id="message" role="status" aria-live="polite"></div>
@@ -202,7 +202,7 @@ function intakeRows(c){
   const q=plain(intakeQuery).trim(),all=(c.inbox||[]).filter(i=>i.status===intakeFilter).slice().reverse();
   const found=q?all.filter(i=>plain([i.name,i.contact,i.origin,i.signal].join(' ')).includes(q)):all,visible=found.slice(0,intakeShown);
   if(!found.length)return '<div class="empty"><strong>'+(q?'Nada encontrado':({pending:'Triagem em dia',converted:'Nenhuma entrada convertida',archived:'Nenhuma entrada arquivada'})[intakeFilter])+'</strong>'+(q?'Confira a busca ou troque a etapa.':'Os registros desta etapa aparecem aqui.')+'</div>';
-  return visible.map(i=>'<div class="intakeRow"><div class="sectionHead"><div><small>'+esc(i.origin)+' · '+esc(date(i.created))+'</small><h3>'+esc(i.name)+'</h3></div></div><p>'+esc(i.signal)+'</p><small>'+esc(i.contact)+'</small>'+(i.consent?'<p><small>'+esc(i.consent)+'</small></p>':'')+'<div class="actions">'+(i.status==='pending'?btn('lead:convert:'+i.id,'Criar negociação','primary')+waLink(c,i.name,i.contact,'lead:whats:'+i.id)+btn('lead:archive:'+i.id,'Arquivar'):i.status==='converted'?link('ficha/'+i.dealId,'Abrir negociação'):btn('lead:restore:'+i.id,'Voltar à triagem'))+'</div></div>').join('')+(found.length>visible.length?'<div class="actions">'+btn('lead:more','Mostrar mais '+Math.min(50,found.length-visible.length)+' de '+(found.length-visible.length))+'</div>':'');
+  return visible.map(i=>'<div class="intakeRow"><div class="sectionHead"><div><small>'+esc(i.origin)+' · '+esc(date(i.created))+'</small><h3>'+esc(i.name)+'</h3></div></div><p>'+esc(i.signal)+'</p><small>'+esc(i.contact)+'</small>'+(i.consent?'<p><small>'+esc(i.consent)+'</small></p>':'')+numTag(i.contact)+'<div class="actions">'+(i.status==='pending'?btn('lead:convert:'+i.id,'Criar negociação','primary')+waLink(c,i.name,i.contact,'lead:whats:'+i.id)+btn('lead:archive:'+i.id,'Arquivar'):i.status==='converted'?link('ficha/'+i.dealId,'Abrir negociação'):btn('lead:restore:'+i.id,'Voltar à triagem'))+'</div></div>').join('')+(found.length>visible.length?'<div class="actions">'+btn('lead:more','Mostrar mais '+Math.min(50,found.length-visible.length)+' de '+(found.length-visible.length))+'</div>':'');
 }
 function inboxView(c){
   const items=c.inbox||[];
@@ -210,8 +210,63 @@ function inboxView(c){
     '<div class="tabs" aria-label="Filtrar entradas">'+Object.entries(intakeLabels).map(([k,v])=>'<button data-action="lead:filter:'+k+'" aria-pressed="'+(intakeFilter===k)+'" '+(intakeFilter===k?'aria-current="true"':'')+'>'+v+' · '+items.filter(i=>i.status===k).length+'</button>').join('')+'</div>'+
     '<label>Pesquisar na caixa<input id="intakeQuery" type="search" value="'+esc(intakeQuery)+'" placeholder="Nome, telefone, origem ou setor"></label>'+
     '<div class="split"><section class="entries" id="intakeRows">'+intakeRows(c)+'</section>'+
-    '<aside class="panel"><h2>Receber interessados</h2><p class="muted">'+(mode==='node'&&!demo?'Abra o formulário da campanha para receber solicitações direto nesta caixa.':'Registre indicações e pedidos já recebidos.')+'</p><div class="actions">'+(mode==='node'&&!demo?btn('lead:form','Configurar formulário'):'')+btn('lead:refresh','Atualizar caixa')+'</div></aside></div>';
+    '<aside class="panel"><h2>Receber interessados</h2><p class="muted">'+(mode==='node'&&!demo?'Abra o formulário da campanha para receber solicitações direto nesta caixa.':'Registre indicações e pedidos já recebidos.')+'</p><div class="actions">'+(mode==='node'&&!demo?btn('lead:form','Configurar formulário'):'')+btn('lead:refresh','Atualizar caixa')+'</div>'+(numOn()?'<h2 class="numHead">Número do WhatsApp</h2><div id="numero">'+numBody(c)+'</div>':'')+'</aside></div>';
 }
+/*numero:start*/
+// Número de WhatsApp da empresa, ligado pelo WA-AKG. Só para a conta do grupo.
+let waNum=null,waNumFor='',waNumTimer=0;
+const numOn=()=>waOwner&&!demo&&!local;
+const numLabels={queued:'Na fila do número',unconfirmed:'Envio em andamento',sent:'Mensagem enviada pelo número',replied:'Respondeu no WhatsApp',existing:'Já havia conversa neste número',invalid:'Telefone sem WhatsApp',failed:'Envio não confirmado'};
+function numTag(contact){
+  const p=numOn()&&waNumFor===current()?.id&&waPhone(contact),hit=p&&waNum?.contacts.find(x=>x.phone===p);
+  return hit?'<p><small><b>'+numLabels[hit.state]+'</b>'+(hit.at?' · '+esc(date(hit.at)):'')+'</small></p>':'';
+}
+async function numCall(body){
+  const r=await fetch('/api/faro/whatsapp'+(body?'':'?company='+encodeURIComponent(current().id)),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  const d=await r.json();if(!r.ok)throw Error(d.error||'Não foi possível falar com o número.');return d;
+}
+function numShow(c,view){waNum=view;waNumFor=c.id;const el=$('numero');if(el&&current()?.id===c.id)el.innerHTML=numBody(c)}
+async function numLoad(){const c=current();if(!c||!numOn())return;try{const d=await numCall();if(current()?.id===c.id)numShow(c,d)}catch{}}
+function numStart(){
+  if(!numOn())return;
+  if(waNumFor!==current()?.id)numLoad();
+  if(!waNumTimer)waNumTimer=setInterval(()=>{if(route()==='entradas'&&!document.hidden&&numOn())numLoad()},6000);
+}
+function numBody(c){
+  const n=waNumFor===c.id?waNum:null,stop=label=>'<div class="actions">'+btn('num:disconnect',label)+'</div>';
+  if(!n)return '<p class="muted">Consultando o número…</p>';
+  if(!n.wanted)return '<p class="muted">Ligue um chip desta empresa para o Faro mandar a primeira mensagem sozinho, uma por minuto, em horário comercial.</p><div class="actions">'+btn('num:connect','Conectar número','primary')+'</div>';
+  if(!n.online)return '<p class="muted">O conector do Faro não está respondendo. Ele roda no seu computador, ao lado do WA-AKG. Confira se o computador está ligado.</p>'+stop('Parar de usar o número');
+  if(n.state==='pairing'&&n.qr)return '<p>No celular do chip, abra WhatsApp, Aparelhos conectados, Conectar aparelho, e aponte para o código.</p><img class="qr" alt="Código para conectar o número" src="'+esc(n.qr)+'">'+stop('Cancelar');
+  if(n.state!=='connected')return '<p class="muted">Preparando o código de conexão. Leva alguns segundos.</p>'+stop('Cancelar');
+  const replied=n.contacts.filter(x=>x.state==='replied');
+  return '<p><b>Conectado</b>'+(n.number?' · +'+esc(n.number):'')+'</p>'+
+    '<p>Captação '+(n.enabled?'<b>ligada</b>':'desligada')+' · '+n.sentToday+' de '+n.daily+' hoje · '+n.queued+' na fila</p>'+
+    (n.enabled&&n.queued&&!n.open?'<p class="muted">Fora do horário. Os envios voltam em dia útil, das 8h às 19h.</p>':'')+
+    (replied.length?'<p><b>Responderam:</b> '+replied.map(x=>esc(x.name)).join(', ')+'. Continue a conversa no celular do chip.</p>':'')+
+    '<div class="actions">'+btn('num:campaign','Mensagem e limite','primary')+btn('num:queue','Pôr a triagem na fila')+(n.queued?btn('num:clear','Esvaziar a fila'):'')+btn('num:disconnect','Parar de usar o número')+'</div>';
+}
+async function numAction(action,c){
+  const op=action.slice(4),send=async body=>{const d=await numCall({company:c.id,...body});numShow(c,d.view);return d};
+  if(op==='connect'){await send({op:'connect',name:c.name});note('Preparando o código de conexão.');return}
+  if(op==='disconnect'){modal('Parar de usar o número','<p>O Faro para de enviar por este número e a captação é desligada. Para tirar o chip do WA-AKG, remova o aparelho em Aparelhos conectados no celular.</p>'+submitBtn('Parar de usar'),async()=>{await send({op:'disconnect'})});return}
+  if(op==='clear'){modal('Esvaziar a fila','<p>'+waNum.queued+' contatos saem da fila sem receber mensagem. Quem já recebeu continua registrado.</p>'+submitBtn('Esvaziar'),async()=>{await send({op:'clear'})});return}
+  if(op==='campaign'){
+    modal('Mensagem e limite',field('Primeira mensagem. Use {nome} onde entra o nome do contato','message',waNum.message||waOpening(c,'{nome}'),'textarea',true,'maxlength="700" rows="5"')+
+      field('Máximo de mensagens por dia (até 40)','daily',String(waNum.daily),'number',true,'min="1" max="40" step="1"')+
+      '<label><input type="checkbox" name="enabled" '+(waNum.enabled?'checked':'')+'> Captação ligada</label>'+
+      '<p class="muted">Uma mensagem por minuto, de segunda a sexta, das 8h às 19h. Cada telefone recebe uma vez só.</p>'+submitBtn('Salvar'),
+      async v=>{await send({op:'campaign',message:v.message,daily:Number(v.daily),enabled:v.enabled==='on'})});return;
+  }
+  if(op==='queue'){
+    const leads=(c.inbox||[]).filter(i=>i.status==='pending').map(i=>({name:i.name,contact:i.contact}));
+    if(!leads.length)throw Error('Não há entradas em triagem nesta empresa.');
+    modal('Pôr a triagem na fila','<p>'+leads.length+' entradas em triagem. Entram na fila as que têm telefone e ainda não foram procuradas por este número.</p>'+
+      (waNum.enabled?'':'<p class="muted">A captação está desligada: a fila só anda depois de ligar em Mensagem e limite.</p>')+submitBtn('Pôr na fila'),
+      async()=>{const d=await send({op:'queue',leads});note(d.added+' na fila · '+d.noPhone+' sem telefone · '+d.repeated+' já procuradas.')});return;
+  }
+}
+/*numero:end*/
 async function configureIntake(c){
   const endpoint='/api/forms/'+encodeURIComponent(c.id);
   async function setting(enabled){
@@ -377,7 +432,7 @@ function render(){
   $('root').innerHTML='<div class="shell"><aside class="side"><a href="#mesa" aria-label="Faro, mesa comercial">'+brand+'</a><nav aria-label="Navegação principal">'+nav.map(([k,l])=>'<a href="#'+k+'" '+(selected===k?'aria-current="page"':'')+'>'+l+'</a>').join('')+'</nav><div class="foot">'+(demo?btn('endDemo','Sair da demonstração'):link('apresentacao','Apresentação',''))+(!demo&&!local?btn('logout','Sair'):'')+'</div></aside><div class="frame"><div class="top"><span>'+ (demo?'Dados fictícios':local?'Área pessoal · neste navegador':'Área da conta')+'</span><div class="selectwrap"><label for="org" style="margin:0">Empresa</label><select id="org">'+state.companies.map(b=>'<option value="'+b.id+'" '+(b.id===c?.id?'selected':'')+'>'+esc(b.name)+'</option>').join('')+'</select></div></div><main id="main" class="main" tabindex="-1"><div id="app"></div></main></div></div>';
   const app=$('app');if(!c){app.innerHTML=head('Seu espaço comercial','Comece pela empresa que vai operar no Faro.')+btn('newCompany','Criar primeira empresa','primary');return}
   $('org').onchange=e=>changeCompany(e.target.value);
-  if(p==='entradas')app.innerHTML=inboxView(c);else if(p==='empresas')app.innerHTML=companies();else if(p==='carteira')app.innerHTML=pipeline(c);else if(p.startsWith('ficha/'))app.innerHTML=dossier(c,c.deals.find(d=>d.id===p.slice(6)));
+  if(p==='entradas'){app.innerHTML=inboxView(c);numStart()}else if(p==='empresas')app.innerHTML=companies();else if(p==='carteira')app.innerHTML=pipeline(c);else if(p.startsWith('ficha/'))app.innerHTML=dossier(c,c.deals.find(d=>d.id===p.slice(6)));
   else if(['campanhas','inicio'].includes(p))app.innerHTML=campaign(c);
   else if(planningRoutes.includes(p))window.mountPlanner({...c.plan},plan=>change(s=>s.companies.find(b=>b.id===c.id).plan=plan),{});
   else app.innerHTML=overview(c);
@@ -415,6 +470,7 @@ document.addEventListener('click',async e=>{
  const c=current(),d=c?.deals.find(x=>x.id===route().slice(6));
  try{
  if(a.startsWith('lead:')){await intakeAction(a,c);return}
+ if(a.startsWith('num:')){await numAction(a,c);return}
  if(a==='whats'){if(!d)return;await change(s=>{const t=s.companies.find(x=>x.id===c.id).deals.find(x=>x.id===d.id);if(t.events.length>=500)return;t.events=[...t.events,waEvent()];if(!t.next){t.next='Retornar se não houver resposta';t.due=waDue()}});render();note('Conversa aberta no WhatsApp.');return}
  if(a==='retry'){warn='';await start();return}
  if(a==='demo'){if(!demo){held={state,rev,active};state=sample();demo=true;active=state.companies[0].id;}goto('mesa');return}
