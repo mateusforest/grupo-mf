@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
-import { MF_AUTH_ACCESS_COOKIE, MF_RECOVERY_VERIFIER_COOKIE } from '@/lib/auth/cookies'
+import { getAuthCookieOptions, MF_AUTH_ACCESS_COOKIE, MF_AUTH_REFRESH_COOKIE, MF_RECOVERY_VERIFIER_COOKIE } from '@/lib/auth/cookies'
+import { REFRESH_MAX_AGE, renewSession } from '@/lib/auth/renew.mjs'
 import { getSupabasePublicConfig } from '@/lib/supabase/config'
 
 const PUBLIC_ROUTES = new Set([
@@ -57,7 +58,8 @@ export async function middleware(request: NextRequest) {
       : NextResponse.redirect(new URL('/login', request.url))
   }
 
-  if (!accessToken) {
+  const refreshToken = request.cookies.get(MF_AUTH_REFRESH_COOKIE)?.value
+  if (!accessToken && !refreshToken) {
     return pathname === '/login' || isPublicRoute
       ? NextResponse.next()
       : NextResponse.redirect(buildLoginUrl(request))
@@ -70,25 +72,48 @@ export async function middleware(request: NextRequest) {
     },
   })
 
-  const { data, error } = await supabase.auth.getUser(accessToken)
+  let valid = false
+  if (accessToken) {
+    const { data, error } = await supabase.auth.getUser(accessToken)
+    valid = Boolean(data?.user && !error)
+  }
 
-  if (error || !data.user) {
-    if (isPublicRoute || pathname === '/login') {
-      const response = NextResponse.next()
+  // O token de acesso vale 1 hora. Com o token de renovação, a sessão continua
+  // sem mandar ninguém de volta ao login (era a "queda depois de uma hora").
+  let renewed: Awaited<ReturnType<typeof renewSession>> | null = null
+  if (!valid && refreshToken) {
+    renewed = await renewSession(supabase.auth, refreshToken)
+    valid = renewed.status === 'renewed'
+  }
+
+  if (!valid) {
+    // Falha passageira do Supabase: não apaga a sessão de ninguém.
+    const keep = renewed?.status === 'unavailable'
+    const response = isPublicRoute || pathname === '/login'
+      ? NextResponse.next()
+      : NextResponse.redirect(buildLoginUrl(request))
+    if (!keep) {
       response.cookies.delete(MF_AUTH_ACCESS_COOKIE)
-      return response
+      if (refreshToken) response.cookies.delete(MF_AUTH_REFRESH_COOKIE)
     }
-
-    const response = NextResponse.redirect(buildLoginUrl(request))
-    response.cookies.delete(MF_AUTH_ACCESS_COOKIE)
     return response
   }
 
-  if (pathname === '/login') {
-    return NextResponse.redirect(new URL('/', request.url))
+  const response = pathname === '/login'
+    ? NextResponse.redirect(new URL('/', request.url))
+    : renewed?.status === 'renewed' ? nextWithSession(request, renewed.accessToken, renewed.refreshToken) : NextResponse.next()
+  if (renewed?.status === 'renewed') {
+    response.cookies.set(MF_AUTH_ACCESS_COOKIE, renewed.accessToken, getAuthCookieOptions(renewed.expiresIn))
+    response.cookies.set(MF_AUTH_REFRESH_COOKIE, renewed.refreshToken, getAuthCookieOptions(REFRESH_MAX_AGE))
   }
+  return response
+}
 
-  return NextResponse.next()
+// A página desta mesma requisição já lê o token novo, sem renovar de novo.
+function nextWithSession(request: NextRequest, accessToken: string, refreshToken: string) {
+  request.cookies.set(MF_AUTH_ACCESS_COOKIE, accessToken)
+  request.cookies.set(MF_AUTH_REFRESH_COOKIE, refreshToken)
+  return NextResponse.next({ request: { headers: request.headers } })
 }
 
 export const config = {

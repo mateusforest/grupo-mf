@@ -194,6 +194,22 @@ const waLink=(c,name,contact,action,cl='button')=>{const u=waUrl(c,name,contact)
 const waEvent=()=>({date:today(),note:'WhatsApp aberto com a mensagem de abertura.'});
 const waDue=()=>new Date(Date.now()+2*864e5).toLocaleDateString('sv-SE');
 /*wa:end*/
+/*exp:start*/
+// Planilhas no formato que o Excel brasileiro abre direto (ponto e vírgula, BOM).
+// Texto que começa com = + - @ vira texto puro, para a planilha não executar fórmula.
+function csvCell(v){let t=String(v??'');if(/^[=+\-@\t\r]/.test(t))t="'"+t;return /[";\r\n]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
+function toCsv(rows){return '\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n')+'\r\n'}
+const csvMoney=n=>(Number(n||0)/100).toFixed(2).replace('.',',');
+const csvStages={signal:'Sinal identificado',qualified:'Qualificada',conversation:'Em conversa',proposal:'Proposta',accepted:'Aceita',lost:'Perdida'};
+function dealsCsv(c){return toCsv([['Empresa','Oportunidade','Contato','Origem','Etapa','Valor (R$)','Recebido (R$)','Próxima ação','Retorno','Última anotação'],
+  ...c.deals.map(d=>{const last=d.events[d.events.length-1];return [c.name,d.name,d.contact,d.origin,csvStages[d.stage]||d.stage,csvMoney(d.amount),csvMoney(d.paid),d.next,d.due,last?last.note:'']})])}
+function contactsCsv(c){const st={pending:'Aguardando',converted:'Virou negociação',archived:'Arquivado'};
+  return toCsv([['Empresa','Nome','Contato','Origem','Sinal','Recebido em','Consentimento','Situação'],...(c.inbox||[]).map(x=>[c.name,x.name,x.contact,x.origin,x.signal,String(x.created).slice(0,10),x.consent,st[x.status]||x.status]),
+    ...c.deals.filter(d=>!(c.inbox||[]).some(x=>x.dealId===d.id)).map(d=>[c.name,d.name,d.contact,d.origin,'','','','Negociação: '+(csvStages[d.stage]||d.stage)])])}
+const fileSlug=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'empresa';
+function readBackupFile(text){let f;try{f=JSON.parse(text)}catch{throw Error('O arquivo não é uma cópia do Faro.')}
+  if(!f||f.kind!=='faro-backup'||f.version!==1||!Array.isArray(f.data?.companies))throw Error('O arquivo não é uma cópia do Faro.');return f}
+/*exp:end*/
 const intakeLabels={pending:'Em triagem',converted:'Na carteira',archived:'Arquivadas'};
 let intakeFilter='pending';
 const plain=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -420,7 +436,8 @@ function dossier(c,d){
   if(!d)return head('Ficha indisponível','Confira a empresa selecionada.',link('carteira','Voltar à carteira'));
   return head(esc(d.name),stageNames[d.stage]+' · '+esc(c.name),btn('editDeal','Atualizar ficha','primary'))+'<div class="statgrid">'+[['Valor do negócio',d.amount],['Recebido',d.paid],['Saldo do aceite',d.stage==='accepted'?d.amount-d.paid:0]].map(([k,v])=>'<div class="stat"><small>'+k+'</small><strong>'+fmt(v)+'</strong></div>').join('')+'</div><div class="split"><section class="panel"><h2>Histórico</h2>'+[...d.events].reverse().map(ev=>'<div class="entryTime"><time>'+esc(date(ev.date))+'</time>'+esc(ev.note)+'</div>').join('')+'<div class="actions">'+btn('note','Adicionar nota')+(['proposal','accepted'].includes(d.stage)?btn('proposal','Ver proposta'):'')+(d.stage==='accepted'&&d.paid<d.amount?btn('payment','Registrar recebimento'):'')+'</div></section><aside class="panel"><h2>Próxima ação</h2><p>'+esc(d.next||'A definir')+'</p><small>'+esc(date(d.due))+'</small><div class="labelPair"><small>Contato</small>'+esc(d.contact||'A definir')+'</div>'+(d.stage==='lost'?'':'<div class="actions">'+waLink(c,d.name,d.contact,'whats')+'</div>')+'<div class="labelPair"><small>Origem</small>'+esc(d.origin||'A definir')+'</div></aside></div>';
 }
-function companies(){return head('Empresas','Cada empresa tem sua própria campanha e carteira.',btn('newCompany','Adicionar empresa','primary'))+'<div class="cardStack">'+state.companies.map(c=>'<div class="panel companyCard"><div><h2>'+esc(c.name)+'</h2><small>'+c.deals.length+' negociações · '+esc(c.plan.region||'Região a definir')+'</small></div>'+btn('switch:'+c.id,'Abrir mesa')+'</div>').join('')+'</div>'}
+function companies(){return head('Empresas','Cada empresa tem sua própria campanha e carteira.',btn('newCompany','Adicionar empresa','primary'))+'<div class="cardStack">'+state.companies.map(c=>'<div class="panel companyCard"><div><h2>'+esc(c.name)+'</h2><small>'+c.deals.length+' negociações · '+esc(c.plan.region||'Região a definir')+'</small></div>'+btn('switch:'+c.id,'Abrir mesa')+'</div>').join('')+'</div>'+dataPanel()}
+function dataPanel(){const c=current();if(!c)return '';return '<section class="panel spaced"><h2>Seus dados</h2><p class="muted">Planilhas de '+esc(c.name)+' para abrir no Excel. '+(demo||local?'':'O Faro guarda sozinho uma cópia por dia dos últimos 7 dias.')+'</p><div class="actions">'+btn('exp:deals','Exportar negociações')+btn('exp:contacts','Exportar contatos')+(demo||local?'':'<a class="button" href="/api/faro/backup?baixar=atual" download>Baixar cópia de segurança</a>'+btn('exp:copies','Cópias guardadas')+btn('exp:restore','Restaurar cópia'))+'</div></section>'}
 const planningRoutes=['campanhas','campanha','oferta','criterios','condicoes','canal','fluxo','simulacao','teste-radar','negociacoes','radar','inicio'];
 function campaign(c){return head('Campanha',esc(c.name))+'<div class="cardStack">'+[['campanha','Oferta e público',c.plan.name||'Definir o que será vendido'],['criterios','Critérios do radar',c.plan.signals||'Definir sinais e fontes'],['condicoes','Condições de venda',c.plan.price?'Referência '+fmt(Math.round(c.plan.price*100)):'Definir preço, prazo e pagamento'],['canal','Canal e autonomia',c.plan.channel||'A definir']].map(([p,t,v])=>'<a class="panel dealRow" href="#'+p+'"><div><h3>'+t+'</h3><small>'+esc(v)+'</small></div><span>Abrir</span></a>').join('')+'</div><div class="actions">'+link('teste-radar','Testar radar')+link('simulacao','Testar preço')+link('fluxo','Fluxo de venda')+link('entradas','Abrir captação')+'</div>'}
 function changeCompany(id){active=id;try{sessionStorage.setItem('faro:empresa',id)}catch{}intakeFilter='pending';intakeQuery='';intakeShown=50;viewFilter='todos';query='';goto('mesa')}
@@ -436,6 +453,19 @@ function render(){
   else if(['campanhas','inicio'].includes(p))app.innerHTML=campaign(c);
   else if(planningRoutes.includes(p))window.mountPlanner({...c.plan},plan=>change(s=>s.companies.find(b=>b.id===c.id).plan=plan),{});
   else app.innerHTML=overview(c);
+}
+function saveFile(name,text,type){const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function dataAction(a,c){
+  if(a==='exp:deals'||a==='exp:contacts'){if(!c)return;const deals=a==='exp:deals';saveFile((deals?'faro-negociacoes-':'faro-contatos-')+fileSlug(c.name)+'-'+today()+'.csv',deals?dealsCsv(c):contactsCsv(c),'text/csv;charset=utf-8');note('Planilha baixada.');return}
+  if(a==='exp:copies'){const r=await fetch('/api/faro/backup',{cache:'no-store'});const out=await r.json();if(!r.ok)throw Error(out.error||'Falha ao listar as cópias.');
+    $('dialogTitle').textContent='Cópias guardadas';
+    $('dialogBody').innerHTML=out.copies.length?'<p class="muted">Uma cópia por dia, como a carteira estava antes da primeira alteração do dia.</p><div class="entries">'+out.copies.map(x=>'<div class="item"><div><strong>'+esc(date(x.date))+'</strong><small>'+x.companies+' empresas · '+x.deals+' negociações</small></div><a class="button" href="/api/faro/backup?baixar='+esc(x.date)+'" download>Baixar</a></div>').join('')+'</div><p class="muted spaced">Para voltar a uma delas, baixe o arquivo e use Restaurar cópia.</p>':'<p>Ainda não há cópias. A primeira é feita na próxima alteração da carteira.</p>';
+    $('dialog').showModal();return}
+  if(a==='exp:restore'){modal('Restaurar cópia','<p>A carteira inteira (todas as empresas) volta a ser como está no arquivo. Antes, baixe uma cópia de agora, se quiser guardar.</p><label>Arquivo da cópia<input type="file" name="file" accept=".json,application/json" required></label>'+submitBtn('Restaurar'),async v=>{
+    if(!v.file||!v.file.size)throw Error('Escolha o arquivo da cópia.');if(v.file.size>1500000)throw Error('Arquivo grande demais.');
+    const f=readBackupFile(await v.file.text());
+    if(!confirm('Restaurar a cópia de '+date(String(f.source&&f.source!=='atual'?f.source:f.created))+' com '+f.data.companies.length+' empresas? O que mudou depois dela será substituído.'))throw Error('Restauração cancelada.');
+    await change(s=>{s.companies=structuredClone(f.data.companies)});if(!state.companies.some(x=>x.id===active))active=state.companies[0]?.id||'';note('Cópia restaurada.')});return}
 }
 function dealForm(c,d){
   const isNew=!d;const base=d||newDeal({});
@@ -471,6 +501,7 @@ document.addEventListener('click',async e=>{
  try{
  if(a.startsWith('lead:')){await intakeAction(a,c);return}
  if(a.startsWith('num:')){await numAction(a,c);return}
+ if(a.startsWith('exp:')){await dataAction(a,c);return}
  if(a==='whats'){if(!d)return;await change(s=>{const t=s.companies.find(x=>x.id===c.id).deals.find(x=>x.id===d.id);if(t.events.length>=500)return;t.events=[...t.events,waEvent()];if(!t.next){t.next='Retornar se não houver resposta';t.due=waDue()}});render();note('Conversa aberta no WhatsApp.');return}
  if(a==='retry'){warn='';await start();return}
  if(a==='demo'){if(!demo){held={state,rev,active};state=sample();demo=true;active=state.companies[0].id;}goto('mesa');return}

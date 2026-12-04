@@ -3,6 +3,7 @@ import { isSameOrigin } from '@/lib/auth/internal'
 import { randomUUID } from 'node:crypto'
 import { blank, validState } from '@/lib/commercial/faro-data.mjs'
 import { mergeQueue } from '@/lib/commercial/faro-intake.mjs'
+import { backupDay, needsSnapshot, slotKey, snapshot } from '@/lib/commercial/faro-backup.mjs'
 import { canUseCommercialCenter } from '@/lib/company/owner'
 import { productStore, type ProductStore } from '@/lib/commercial/store'
 import { json } from '@/lib/commercial/views'
@@ -31,6 +32,20 @@ async function absorbQueue(store: ProductStore, key: string, current: { version:
   return { version, data: result.added ? result.data : current.data }
 }
 
+// Antes da primeira gravação do dia, guarda a carteira como estava (7 dias, uma vaga
+// por dia da semana). Se a cópia falhar, a gravação segue: perder o trabalho de
+// agora seria pior do que ficar sem a cópia de hoje.
+async function keepDailyCopy(store: ProductStore, userId: string, key: string) {
+  const { date, slot } = backupDay(new Date().toISOString())
+  const slotName = slotKey(userId, slot)
+  const existing = await store.get(slotName)
+  if (!needsSnapshot(existing?.json(), date)) return
+  const current = await store.get(key)
+  if (!current) return
+  await store.put(slotName, JSON.stringify(snapshot(current.json(), date, new Date().toISOString())),
+    { onlyIf: { etagMatches: existing?.etag ?? '0' } })
+}
+
 async function workspace(request: Request) {
   try {
     const user = await getAuthenticatedUser({ throwOnUnavailable: true })
@@ -50,6 +65,7 @@ async function workspace(request: Request) {
     try { body = JSON.parse(raw) } catch { return json({ error: 'Dados inválidos.' },400) }
     if (!body || !validState(body.data) || typeof body.version !== 'string' || !/^(0|[1-9]\d{0,14})$/.test(body.version))
       return json({ error: 'Confira os dados da carteira.' },400)
+    await keepDailyCopy(store, user.id, key).catch(() => null)
     const saved = await store.put(key,JSON.stringify(body.data),{ onlyIf: { etagMatches: body.version } })
     return saved ? json({ version: saved.etag }) : json({ error: 'Outra janela atualizou a carteira. Reabra a ficha.' },409)
   } catch { return json({ error: 'Não foi possível acessar a carteira.' },503) }
