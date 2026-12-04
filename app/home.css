@@ -5,7 +5,7 @@
   --paper: #f9fafc;
   --slate: #505a6a;
   --rule: #d7dce4;
-  --blue: #1847dc;
+  --blue: var(--mf-brand-blue);
   --ice: #b9c9ff;
   --motion: cubic-bezier(.2,.75,.25,1);
   background: var(--paper);

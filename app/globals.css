@@ -53,6 +53,7 @@
 }
 
 :root {
+  --mf-brand-blue: #1847dc;
   color-scheme: light;
   --ice-navy: #0b2a3d;
   --ice-deep: #104e6f;

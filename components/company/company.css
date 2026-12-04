@@ -351,8 +351,8 @@
 .mf-error {
   padding: 10px;
   border-radius: 6px;
-  background: #fce9e5;
-  color: #932f27;
+  background: #212d45;
+  color: #dae3ff;
   font-size: 11px;
   margin: 10px 0;
 }
@@ -501,7 +501,7 @@
   color: var(--muted-foreground);
 }
 .mf-task-top b[data-status='running'] {
-  color: #13634f;
+  color: var(--ice-deep);
 }
 .mf-tasks article > p {
   font-size: 12px;

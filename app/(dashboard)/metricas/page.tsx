@@ -20,7 +20,7 @@ export default async function MetricsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-widest text-emerald-800">
+          <p className="text-xs uppercase tracking-widest text-[var(--ice-deep)]">
             Grupo MF · Fontes verificadas
           </p>
           <h1 className="mt-2 text-3xl font-semibold">
@@ -47,7 +47,7 @@ export default async function MetricsPage() {
           </div>
         ))}
       </div>
-      <p className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-4 text-sm text-muted-foreground">
+      <p className="rounded-lg border border-border bg-muted p-4 text-sm text-muted-foreground">
         Faturamento, MRR, clientes pagantes e custos de IA só aparecem quando a
         origem fornece esses valores. Contas cadastradas, leads e demonstrações
         não são clientes pagantes nem receita.
@@ -73,7 +73,7 @@ export default async function MetricsPage() {
                   </p>
                 </div>
                 <span
-                  className={`h-fit rounded-full px-2 py-1 text-xs ${!stale && p.health?.status === 'online' ? 'bg-emerald-500/15 text-emerald-800' : 'bg-amber-500/15 text-amber-800'}`}
+                  className={`h-fit rounded-full px-2 py-1 text-xs ${!stale && p.health?.status === 'online' ? 'bg-primary/20 text-[var(--ice-deep)]' : 'bg-muted text-muted-foreground'}`}
                 >
                   {stale
                     ? 'Verificação antiga'
@@ -143,7 +143,7 @@ export default async function MetricsPage() {
               )}
               {p.id && (
                 <Link
-                  className="mt-4 inline-block text-sm text-emerald-800"
+                  className="mt-4 inline-block text-sm text-[var(--ice-deep)]"
                   href={`/produtos/${p.id}`}
                 >
                   Abrir produto →

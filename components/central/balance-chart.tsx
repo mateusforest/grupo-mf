@@ -34,10 +34,10 @@ export function BalanceChart({ points, target, progress }: {
         <span key={tick} style={{top:tick+'%'}}>{scale.format((floor+(94-tick)/85*(ceiling-floor))/100)}</span>)}</div>
       <div className="balance-plot">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="cash-fill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#56deb5" stopOpacity=".30"/><stop offset="1" stopColor="#56deb5" stopOpacity=".015"/></linearGradient></defs>
-        {[15,40,65,90].map(tick=><line key={tick} x1="0" x2="100" y1={tick} y2={tick} stroke="#34443e" strokeDasharray="2 4" vectorEffect="non-scaling-stroke"/>)}
+        <defs><linearGradient id="cash-fill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="var(--ice-deep)" stopOpacity=".30"/><stop offset="1" stopColor="var(--ice-deep)" stopOpacity=".015"/></linearGradient></defs>
+        {[15,40,65,90].map(tick=><line key={tick} x1="0" x2="100" y1={tick} y2={tick} stroke="var(--border)" strokeDasharray="2 4" vectorEffect="non-scaling-stroke"/>)}
         <path d={line+' L'+x(data.length-1)+',100 L'+x(0)+',100 Z'} fill="url(#cash-fill)" />
-        <path d={line} fill="none" stroke="#76edba" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke="var(--ice-deep)" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
       </svg>
       {data.map((point,i)=><button key={point.date} className="balance-point" type="button" style={{left:x(i)+'%',top:y(point.balance)+'%'}} aria-label={shortDate(point.date)+' · '+money(point.balance)} aria-pressed={current.date===point.date} onClick={()=>setSelected(i)} onFocus={()=>setSelected(i)} onMouseEnter={()=>setSelected(i)} />)}
     </div>
