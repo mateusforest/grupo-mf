@@ -3,7 +3,7 @@ const nextConfig = {
   outputFileTracingIncludes: {
     '/api/meta-w/foto': ['./lib/central/assets/m3-cs-frontal.webp'],
     '/faro': ['./lib/commercial/views/faro.html'],
-    '/trato/**': ['./lib/commercial/views/trato.html'],
+    '/trato/**': ['./lib/commercial/views/trato.html', './lib/commercial/trato-core.mjs'],
     '/trato': ['./lib/commercial/views/trato.html'],
   },
   images: {
