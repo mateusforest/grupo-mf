@@ -21,9 +21,9 @@ export default async function HomePage() {
     return (
       <PortalShell personal={showPersonalGoal} email={user?.email}>
         {showPersonalGoal ? (
-          <div className="mf-workspace">
+          <div className="mf-workspace terminal-workspace">
             <header className="desk-heading">
-              <div><p>Control Center</p><h1>Visão do dia</h1></div>
+              <div><h1>Mesa de operação</h1><p>Carteira, caixa e decisões do dia.</p></div>
               <time>{new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date())}</time>
             </header>
             <Suspense fallback={<div className="h-64 animate-pulse rounded-xl border border-border bg-card" aria-hidden="true" />}>

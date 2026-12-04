@@ -54,7 +54,8 @@ function NavLink({ item, active, rail, onNavigate }: { item: DashboardNavItem; a
 }
 
 export function DashboardNavList({ showPersonalGoal, rail = false, onNavigate }: DashboardNavListProps) {
-  const pathname = usePathname()
+  const path = usePathname()
+  const pathname = path === '/previa/mesa' ? '/' : path
   const sections = getDashboardSections(showPersonalGoal)
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
 

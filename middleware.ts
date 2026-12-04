@@ -47,7 +47,8 @@ export async function middleware(request: NextRequest) {
   const config = getSupabasePublicConfig()
   const accessToken = request.cookies.get(MF_AUTH_ACCESS_COOKIE)?.value
   // Downloads públicos dos produtos (por exemplo o Escudo MF): só arquivos .zip desta pasta.
-  const isPublicRoute = PUBLIC_ROUTES.has(pathname) || /^\/ecossistema\/[^/]+$/.test(pathname) ||
+  const isDeskPreview = pathname === '/previa/mesa' && (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development')
+  const isPublicRoute = isDeskPreview || PUBLIC_ROUTES.has(pathname) || /^\/ecossistema\/[^/]+$/.test(pathname) ||
     /^\/downloads\/[a-z0-9][a-z0-9.-]*\.zip$/.test(pathname)
 
   if (!config) {
