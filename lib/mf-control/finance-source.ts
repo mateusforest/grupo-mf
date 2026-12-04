@@ -12,6 +12,7 @@ const nextSteps: Record<string, string> = {
   'eme-spatial': 'Vincular faturas ou recebimentos aos projetos 3D.',
   'helpu-local': 'Identificar a fonte de pedidos pagos ou comissões do marketplace.',
   'spatial-ai': 'Identificar a fonte de cobrança da ferramenta de visão.',
+  zupresa: 'Colocar o token do Mercado Pago na Vercel do Zupresa e abrir a venda do Premium.',
   travelpro: 'Identificar a fonte de pagamentos e assinaturas das agências.',
 }
 

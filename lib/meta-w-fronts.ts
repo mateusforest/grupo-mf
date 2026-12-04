@@ -105,8 +105,8 @@ export const FRONTS: Front[] = [
   },
   {
     id: 'zupresa', name: 'Zupresa (surpresa interativa)', state: 'live', url: 'https://zupresa.higgsfield.app', readiness: 70,
-    missing: 'No ar no Higgsfield: o criador grátis monta até três desafios, gera o link e o envio pelo WhatsApp, e o jogo funciona de ponta a ponta (testado em 02/12). A surpresa vai inteira no link, sem servidor, então quem tiver o link pode decodificar as respostas. A versão Premium de R$ 29,90 está com o checkout desligado, esperando os dados do vendedor e as condições comerciais. Não há código-fonte fora do Higgsfield, só o site publicado. Uma cópia do site publicado, testada fora do Higgsfield, está guardada desde 02/12 no repositório privado mateusforest/zupresa; as rotas de servidor do Premium não vêm nela.',
-    next: 'Definir os dados do vendedor e o meio de pagamento para ligar o Premium, e guardar uma cópia do site publicado.',
+    missing: 'No ar no Higgsfield: o criador grátis monta até três desafios e o jogo funciona de ponta a ponta. Desde 04/12 o Premium de R$ 29,90 está pronto na Vercel (projeto zupresa, PR mateusforest/zupresa#1): compra pelo Mercado Pago, download do Studio com até dez desafios e relatório de vendas ao portal. A venda está fechada até o token do Mercado Pago ser colocado na Vercel.',
+    next: 'Colocar ZUPRESA_MP_ACCESS_TOKEN e GRUPO_MF_REPORT_KEY na Vercel do Zupresa, MF_REPORT_KEY_ZUPRESA no portal, e publicar.',
     waitsOnOwner: true,
   },
   {
